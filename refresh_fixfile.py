@@ -107,7 +107,8 @@ def main():
     if not pw:
         own = [os.path.basename(c["href"])[:-5].replace("%20", " ") for c in cards if c["student"] in ([st["id"]] + st.get("members", []))]
         pw = next((enc[o] for o in own if o in enc), None) or st["name"]
-    secret = pw
+    from pwnorm import norm_pw
+    secret = norm_pw(pw)  # capitals, spaces, accents and Russian letters don't matter (same as build.sh)
     if os.path.exists("private/codes.txt"):
         for line in open("private/codes.txt"):
             if line.lower().startswith(pw.lower() + "="):
@@ -117,8 +118,8 @@ def main():
     open(f"src/exercises/{name}.html", "w", encoding="utf-8").write(s)
     json.dump(cnt, open(f"exercises/{name}.counts.json", "w"), indent=1)
     open(f"exercises/{name}.counts.json", "a").write("\n")
-    instr, ph, err = (("Type your 4-digit code to start.", "4-digit code", "Not quite. Check your code and try again.") if secret != pw
-                      else ("Type your password to start.", "Password", "Not quite. Check the spelling and the capital letter."))
+    instr, ph, err = (("Type your 4-digit code to start.", "4-digit code", "Not quite. Check your code and try again.") if secret != norm_pw(pw)
+                      else ("Type your password to start.", "Password", "Not quite. Check the spelling and try again."))
     subprocess.run(["npx", "staticrypt", f"src/exercises/{name}.html", "--password", secret, "-d", "exercises/", "--remember", "0", "--short", "--template-remember", "Remember me on this device",
                     "-t", "src/password-template.html", "--template-title", "Let's knock out these errors!", "--template-instructions", instr,
                     "--template-button", "Start training", "--template-placeholder", ph, "--template-error", err],

@@ -404,10 +404,9 @@ SALT = open(SALT_FILE).read().strip()
 
 
 def norm(name):
-    # must match the JS normalisation on the landing page
-    n = unicodedata.normalize("NFD", name)
-    n = "".join(ch for ch in n if not unicodedata.combining(ch)).lower().replace("\u0131", "i")
-    return re.sub(r"[^a-z0-9]", "", n)
+    # must match the JS normalisation on the landing page (and pwnorm.py)
+    from pwnorm import norm_pw
+    return norm_pw(name)
 
 
 def slug_for(name):
@@ -817,7 +816,8 @@ LANDING = """<header class="band"><div class="band-in"><img src="logo-vertical-t
 <div class="feat"><span class="n">3</span><b>Your class link</b><span>If we meet on Google Meet, join your lessons from the same page.</span></div></div></main>
 <script>
 var SALT="__SALT__";
-function norm(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\u0131/g,"i").replace(/[^a-z0-9]/g,"");}
+var CYR={"а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"e","ж":"zh","з":"z","и":"i","й":"i","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f","х":"kh","ц":"ts","ч":"ch","ш":"sh","щ":"shch","ъ":"","ы":"y","ь":"","э":"e","ю":"yu","я":"ya"};
+function norm(s){s=s.toLowerCase().replace(/\u0131/g,"i").replace(/./g,function(c){return c in CYR?CYR[c]:c});return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\u0131/g,"i").replace(/[^a-z0-9]/g,"");}
 async function slug(s){var d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(SALT+":"+norm(s)));
 return Array.from(new Uint8Array(d)).map(function(x){return x.toString(16).padStart(2,"0")}).join("").slice(0,16);}
 document.getElementById("f").addEventListener("submit",async function(e){

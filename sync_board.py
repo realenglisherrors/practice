@@ -78,7 +78,8 @@ def homework_passwords():
             if "=" in line:
                 k, v = line.split("=", 1)
                 codes[k.strip().lower()] = v.strip()
-    return {n: codes.get(w.lower(), w) for n, w in pw.items()}
+    from pwnorm import norm_pw  # pages are locked with the normalised name (see build.sh)
+    return {n: norm_pw(codes.get(w.lower(), w)) for n, w in pw.items()}
 
 
 def main():
