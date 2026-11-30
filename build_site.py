@@ -744,13 +744,15 @@ for st in ACTIVE:
             out += f'<div class="sec"><h2>This week</h2></div>{card_html(this[1], "../../")}'
         fix_now = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) >= cur_cycle
         fixc = fix_counts(fix) if fix_now else None  # an old cycle's Fix File: its session counts don't belong on this cycle's sessions
+        push_add = sum(v for k, v in (fixc or {}).get("ses", {}).items() if k > total)  # cards added in Sessions 11 & 12 (Production Push)
+        push_ses = max([k for k, v in (fixc or {}).get("ses", {}).items() if k > total and v] or [0])
         if fix_now:
-            out += fix_card(fix, fixc, latest)
+            out += fix_card(fix, fixc, push_ses or latest)
         out += f'<div class="sec"><h2>Your 12 sessions</h2><small>Each homework appears here when it&rsquo;s ready</small></div><ol class="tl">'
         for n in range(1, total + 1):
             c = bywk.get(n)
             if c:
-                is_cur = (n == latest)
+                is_cur = (n == latest) and not push_ses
                 cls = "cur" if is_cur else "done"
                 add = (fixc or {}).get("ses", {}).get(n, 0)
                 inner = (f'<a class="tl-btn{" cur" if is_cur else ""}" href="../../{c["href"]}">Session {n} Homework &rarr;</a>'
@@ -765,7 +767,8 @@ for st in ACTIVE:
             out += f'<li class="{cls}"><span class="dot">{mark}</span>{inner}</li>'
         fix_old = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) < cur_cycle
         if fix and not fix_old:
-            out += (f'<li class="fixnode"><span class="dot">&#9733;</span><a class="tl-btn cur" href="../../{html.escape(fix)}">Sessions 11 &amp; 12: complete Production Push &rarr;</a></li>'
+            out += (f'<li class="fixnode"><span class="dot">&#9733;</span><a class="tl-btn cur" href="../../{html.escape(fix)}">Sessions 11 &amp; 12: complete Production Push &rarr;</a>'
+                    + (f'<span class="fc-add">+{push_add} cards</span>' if push_add else "") + '</li>'
                     '<li class="note"><span class="dot"></span><span class="soon">We use your Fix File in class for a complete Production Push of everything from the cycle. No new homework.</span></li>')
         else:
             out += ('<li class="fixnode"><span class="dot">&#9733;</span><span class="lbl">Sessions 11 &amp; 12: complete Production Push</span></li>'
