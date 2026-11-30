@@ -587,10 +587,11 @@ def share_section(st):
     shutil.copy(f"{src}/public.png", f"{ROOT}/s/{st['slug']}/share-public.png")
     code = st.get("share_code") or "FROM" + re.sub(r"[^A-Z]", "", st["name"].upper())
     pub = st.get("public_code", "")
-    t1 = ("I just finished 12 sessions with Bianca at Real English Errors and wanted to share. If you'd like to find your own real English errors, "
+    n_ses = int(st.get("homeworks", 10)) + 2
+    t1 = (f"I just finished {n_ses} sessions with Bianca at Real English Errors and wanted to share. If you'd like to find your own real English errors, "
           "she's offering a free consultation to anyone I share this with:\n\U0001F4AC WhatsApp her: wa.me/16047354550\n"
           f"\U0001F4C5 Or book at realenglisherrors.com and use the code {code} at checkout")
-    t2 = ("I just finished 12 sessions with Bianca at Real English Errors. If you'd like to find your own real English errors:\n"
+    t2 = (f"I just finished {n_ses} sessions with Bianca at Real English Errors. If you'd like to find your own real English errors:\n"
           f"\U0001F4C5 Book at realenglisherrors.com and mention the code {pub}")
     def card(title, desc, img, text, name):
         return (f'<div class="sharec"><h3>{title}</h3><p>{desc}</p><img src="{img}" alt="Your results picture" loading="lazy">'
@@ -666,7 +667,7 @@ for st in ACTIVE:
                 bywk = {k[1]: c for k, c in wk if k[0] == cyc}
                 latest = max(bywk)
             total = int(m.get("homeworks", 10))
-            out += '<div class="sec"><h2>Your 12 sessions</h2><small>Each homework appears here when it&rsquo;s ready</small></div><ol class="tl">'
+            out += f'<div class="sec"><h2>Your {total + 2} sessions</h2><small>Each homework appears here when it&rsquo;s ready</small></div><ol class="tl">'
             for n in range(1, total + 1):
                 c = bywk.get(n)
                 if c:
@@ -678,9 +679,9 @@ for st in ACTIVE:
                 else:
                     out += f'<li><span class="dot">{n}</span><span class="lbl">Session {n} Homework</span></li>'
             if st["fixfile"]:
-                out += f'<li class="fixnode"><span class="dot">&#9733;</span><a class="tl-btn cur" href="../../{html.escape(st["fixfile"])}">Sessions 11 &amp; 12: complete Production Push &rarr;</a></li>'
+                out += f'<li class="fixnode"><span class="dot">&#9733;</span><a class="tl-btn cur" href="../../{html.escape(st["fixfile"])}">Sessions {total + 1} &amp; {total + 2}: complete Production Push &rarr;</a></li>'
             else:
-                out += '<li class="fixnode"><span class="dot">&#9733;</span><span class="lbl">Sessions 11 &amp; 12: complete Production Push</span></li>'
+                out += f'<li class="fixnode"><span class="dot">&#9733;</span><span class="lbl">Sessions {total + 1} &amp; {total + 2}: complete Production Push</span></li>'
             out += ('<li class="note"><span class="dot"></span><span class="soon">We use your Fix File in class for a complete Production Push of everything from the cycle. No new homework.</span></li>'
                     "</ol>")
             out += "</section>"
@@ -695,7 +696,7 @@ for st in ACTIVE:
         if st["fixfile"]:
             out += f'<div class="btns" style="margin-top:22px"><a class="btn gold" href="../../{html.escape(st["fixfile"])}">Open our shared Fix File</a></div>'
         else:
-            out += '<p class="desc" style="margin-top:22px;text-align:center">Your shared Fix File opens after session 11.</p>'
+            out += f'<p class="desc" style="margin-top:22px;text-align:center">Your shared Fix File opens after session {total + 1}.</p>'
         os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
         out += keep_pack(st, names)
         out += share_section(st)
@@ -744,11 +745,11 @@ for st in ACTIVE:
             out += f'<div class="sec"><h2>This week</h2></div>{card_html(this[1], "../../")}'
         fix_now = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) >= cur_cycle
         fixc = fix_counts(fix) if fix_now else None  # an old cycle's Fix File: its session counts don't belong on this cycle's sessions
-        push_add = sum(v for k, v in (fixc or {}).get("ses", {}).items() if k > total)  # cards added in Sessions 11 & 12 (Production Push)
+        push_add = sum(v for k, v in (fixc or {}).get("ses", {}).items() if k > total)  # cards added in the Production Push sessions (after the last homework session)
         push_ses = max([k for k, v in (fixc or {}).get("ses", {}).items() if k > total and v] or [0])
         if fix_now:
             out += fix_card(fix, fixc, push_ses or latest)
-        out += f'<div class="sec"><h2>Your 12 sessions</h2><small>Each homework appears here when it&rsquo;s ready</small></div><ol class="tl">'
+        out += f'<div class="sec"><h2>Your {total + 2} sessions</h2><small>Each homework appears here when it&rsquo;s ready</small></div><ol class="tl">'
         for n in range(1, total + 1):
             c = bywk.get(n)
             if c:
@@ -767,11 +768,11 @@ for st in ACTIVE:
             out += f'<li class="{cls}"><span class="dot">{mark}</span>{inner}</li>'
         fix_old = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) < cur_cycle
         if fix and not fix_old:
-            out += (f'<li class="fixnode"><span class="dot">&#9733;</span><a class="tl-btn cur" href="../../{html.escape(fix)}">Sessions 11 &amp; 12: complete Production Push &rarr;</a>'
+            out += (f'<li class="fixnode"><span class="dot">&#9733;</span><a class="tl-btn cur" href="../../{html.escape(fix)}">Sessions {total + 1} &amp; {total + 2}: complete Production Push &rarr;</a>'
                     + (f'<span class="fc-add">+{push_add} cards</span>' if push_add else "") + '</li>'
                     '<li class="note"><span class="dot"></span><span class="soon">We use your Fix File in class for a complete Production Push of everything from the cycle. No new homework.</span></li>')
         else:
-            out += ('<li class="fixnode"><span class="dot">&#9733;</span><span class="lbl">Sessions 11 &amp; 12: complete Production Push</span></li>'
+            out += (f'<li class="fixnode"><span class="dot">&#9733;</span><span class="lbl">Sessions {total + 1} &amp; {total + 2}: complete Production Push</span></li>'
                     '<li class="note"><span class="dot"></span><span class="soon">We use your Fix File in class for a complete Production Push of everything from the cycle. No new homework.</span></li>')
         out += "</ol>"
         older = [(k, c) for k, c in weekly if k[0] < cur_cycle]
