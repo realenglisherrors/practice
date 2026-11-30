@@ -91,6 +91,15 @@ def main():
                     t["next_minutes"] = mins; n += 1
         for t in targets:
             new = sorted(booked.get(i, ()))
+            # A booked class that has now been held leaves the calendar window; keep it as owed unless it's already paid
+            # (Nov 30, 2026: Paula's Nov 23 and Laura's Nov 24 classes vanished from their pages this way).
+            pay = t.get("payment")
+            if pay and pay.get("status") != "via" and (pay.get("paid_dates") or pay.get("owed_dates") or pay.get("payments")):
+                today = datetime.date.today().isoformat()
+                for d in t.get("booked_dates") or []:
+                    if d not in new and d <= today and d not in pay.get("paid_dates", []) and d not in pay.get("owed_dates", []):
+                        pay.setdefault("owed_dates", []).append(d); pay["owed_dates"].sort(); pay["status"] = "due"
+                        print(f"  {t['name']}: class on {d} held, not paid yet -> owed"); n += 1
             if t.get("booked_dates") != new:
                 t["booked_dates"] = new; n += 1
             up = [] if i in NO_NEXT else sorted(upcoming.get(i, ()), key=datetime.datetime.fromisoformat)
