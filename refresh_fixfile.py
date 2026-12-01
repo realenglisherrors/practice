@@ -107,6 +107,8 @@ def main():
     if not pw:
         own = [os.path.basename(c["href"])[:-5].replace("%20", " ") for c in cards if c["student"] in ([st["id"]] + st.get("members", []))]
         pw = next((enc[o] for o in own if o in enc), None) or st["name"]
+    full_pw = pw
+    pw, *alts = pw.split("|")  # "Beatriz|Oscar": locked with the first, the others added after (alt_passwords.py)
     from pwnorm import norm_pw
     secret = norm_pw(pw)  # capitals, spaces, accents and Russian letters don't matter (same as build.sh)
     if os.path.exists("private/codes.txt"):
@@ -124,10 +126,12 @@ def main():
                     "-t", "src/password-template.html", "--template-title", "Let's knock out these errors!", "--template-instructions", instr,
                     "--template-button", "Start training", "--template-placeholder", ph, "--template-error", err],
                    check=True, stdout=subprocess.DEVNULL)
+    if alts:
+        subprocess.run(["python3", "alt_passwords.py", f"exercises/{name}.html", f"src/exercises/{name}.html", *alts], check=True)
     if name not in enc:
         lines = bs.split("\n")
         last = max(i for i, l in enumerate(lines) if l.startswith("encrypt "))
-        lines.insert(last + 1, f'encrypt "{name}"                        "{pw}"')
+        lines.insert(last + 1, f'encrypt "{name}"                        "{full_pw}"')
         open("build.sh", "w", encoding="utf-8").write("\n".join(lines))
 
     if st.get("fixfile") != href:

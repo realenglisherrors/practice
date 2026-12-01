@@ -71,7 +71,7 @@ def homework_passwords():
     """exercise name -> password, read from build.sh (and private/codes.txt when a student has a code)."""
     pw = {}
     for name, who in re.findall(r'^encrypt\s+"([^"]+)"\s+"([^"]+)"', open(f"{ROOT}/build.sh").read(), re.M):
-        pw[name] = who
+        pw[name] = who.split("|")[0]  # "Beatriz|Oscar": the page is locked with the first
     codes = {}
     if os.path.exists(f"{ROOT}/private/codes.txt"):
         for line in open(f"{ROOT}/private/codes.txt"):
