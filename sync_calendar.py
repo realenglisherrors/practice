@@ -63,6 +63,8 @@ def main():
     for e in events:
         if "T" not in (e.get("start") or ""):
             continue  # all-day events (holidays, reminders) are never classes
+        if "?" in (e.get("summary") or ""):  # "Dasha?" = not confirmed yet (Bianca, Dec 7, 2026): not a class until the ? goes
+            print(f"  (skipped unconfirmed event '{e['summary']}' on {e['start'][:10]})"); continue
         ids = match(e["summary"], e["start"])
         if not ids:
             print(f"  (skipped calendar event '{e['summary']}': no matching student)"); continue
