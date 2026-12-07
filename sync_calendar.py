@@ -108,6 +108,13 @@ def main():
             up = [] if i in NO_NEXT else sorted(upcoming.get(i, ()), key=datetime.datetime.fromisoformat)
             if t.get("upcoming_classes") != up:  # every class in the next 28 days: the page shows the next one by itself
                 t["upcoming_classes"] = up; n += 1
+    # A calendar-synced student with no future class left in the calendar: clear the stale list, so the page stops
+    # promising classes that were cancelled (Dec 7, 2026: Olga's page still showed Dec 7/14/21 after they were removed).
+    for s in students:
+        if s.get("calendar_sync") and s["id"] not in best and pair_of.get(s["id"]) not in best and not s.get("members") and s["id"] != "sm":
+            if s.get("upcoming_classes") or s.get("booked_dates"):
+                print(f"  {s['name']}: no classes left in the calendar, cleared the upcoming list"); n += 1
+                s["upcoming_classes"], s["booked_dates"] = [], []
     if not n:
         print("  site already matches the calendar")
     if not apply:
