@@ -58,7 +58,7 @@ def main():
                and day_ok(s.get("calendar_days"), start) and (not alias or day_ok(s.get("calendar_names_days"), start))]
         return sorted(set(ids))
     now = datetime.datetime.now(datetime.timezone.utc)
-    best, booked, upcoming = {}, {}, {}
+    best, booked, upcoming, held = {}, {}, {}, {}
     horizon = now + datetime.timedelta(days=28)
     for e in events:
         if "T" not in (e.get("start") or ""):
@@ -68,6 +68,8 @@ def main():
             print(f"  (skipped calendar event '{e['summary']}': no matching student)"); continue
         when = datetime.datetime.fromisoformat(e["start"])
         if when <= now:
+            for i in ids:  # a class in the calendar that has started = held (Bianca: not in the calendar = canceled, unpaid)
+                held.setdefault(i, set()).add(raw_day(e["start"]))
             continue
         for i in ids:
             if when <= horizon:
@@ -93,11 +95,12 @@ def main():
             new = sorted(booked.get(i, ()))
             # A booked class that has now been held leaves the calendar window; keep it as owed unless it's already paid
             # (Nov 30, 2026: Paula's Nov 23 and Laura's Nov 24 classes vanished from their pages this way).
+            # Only if the calendar still shows it (Dec 7, 2026): a class deleted from the calendar was canceled and is not charged.
             pay = t.get("payment")
             if pay and pay.get("status") != "via" and (pay.get("paid_dates") or pay.get("owed_dates") or pay.get("payments")):
                 today = datetime.date.today().isoformat()
                 for d in t.get("booked_dates") or []:
-                    if d not in new and d <= today and d not in pay.get("paid_dates", []) and d not in pay.get("owed_dates", []):
+                    if d not in new and d <= today and d in held.get(i, ()) and d not in pay.get("paid_dates", []) and d not in pay.get("owed_dates", []):
                         pay.setdefault("owed_dates", []).append(d); pay["owed_dates"].sort(); pay["status"] = "due"
                         print(f"  {t['name']}: class on {d} held, not paid yet -> owed"); n += 1
             if t.get("booked_dates") != new:
