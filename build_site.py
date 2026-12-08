@@ -54,7 +54,7 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 .ptiles span{font-size:.78rem;color:var(--dim)}
 .ptiles .due{background:var(--gold-soft)}.ptiles .due b{color:#8a6d1c}
 .pdetail h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px;font-weight:700}
-.prow{background:var(--bg);border-radius:14px;padding:10px 12px;margin-bottom:6px}
+.prow{background:var(--bg);border-radius:14px;padding:10px 12px;margin-bottom:6px}.prow.due{background:var(--gold-soft)}.prow.due b{color:#8a6d1c}
 .prow>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .prow b{font-size:1rem;color:var(--navy);font-weight:800}.prow span{font-size:.85rem;color:var(--navy);font-weight:600}
 .prow small{display:block;margin-top:3px;font-size:.78rem;color:var(--dim);line-height:1.4}
@@ -510,17 +510,20 @@ var pays=(P.pays||[]).slice().sort(function(x,y){return x.date<y.date?1:-1}),pai
 if(!(pays.length||paid.length||owed.length)){var m0=bar.querySelector(".more"),t0=bar.querySelector("summary small");if(m0)m0.remove();if(t0)t0.remove();return}
 var due=owed.slice();cal.forEach(function(d){if(d<td&&paid.indexOf(d)<0&&due.indexOf(d)<0)due.push(d)});due.sort();
 var pre=paid.filter(function(d){return d>=td}).sort(),cov={};
-/* prepay students: once nothing is prepaid, the next block of N classes is due (oldest unpaid first, then upcoming calendar classes) */
-var N=+P.prepay||0,blk=[];if(N&&!pre.length){blk=due.concat(cal.filter(function(d){return d>=td&&paid.indexOf(d)<0&&due.indexOf(d)<0})).sort().slice(0,N)}pays.forEach(function(p){(p.dates||[]).forEach(function(d){cov[d]=1})});
+/* prepay students: the unpaid classes (held first, then upcoming calendar classes) are grouped into blocks of N; a block is due once its first class has been held */
+var N=+P.prepay||0,blks=[];if(N&&!pre.length){var seq=due.concat(cal.filter(function(d){return d>=td&&paid.indexOf(d)<0&&due.indexOf(d)<0})).sort();for(var i=0;i<seq.length&&blks.length<2;i+=N)blks.push(seq.slice(i,i+N))}
+var nowBlks=blks.filter(function(b){return b[0]<=td}).length;pays.forEach(function(p){(p.dates||[]).forEach(function(d){cov[d]=1})});
 var earlier=paid.filter(function(d){return !cov[d]}).sort();
-var h='<div class="ptiles">'+(blk.length?'<div class="due"><small>Next payment due</small><b>'+c(N)+'</b><span>'+(blk[0]<td?'Due now':'Due by '+f(blk[0]))+'. Covers '+f(blk[0])+' to '+f(blk[blk.length-1])+(due.length?' ('+due.length+' already held)':'')+'</span></div>':'<div class="'+(due.length?"due":"")+'"><small>You owe</small><b>'+(due.length?c(due.length):"Nothing")+'</b>'+(due.length?'<span>'+fl(due)+'</span>':'<span>All held classes are paid</span>')+'</div>')
+var h='<div class="ptiles"><div class="'+(due.length?"due":"")+'"><small>You owe</small><b>'+(due.length?c(due.length):"Nothing")+'</b>'+(due.length?'<span>'+fl(due)+'</span>':'<span>All held classes are paid</span>')+'</div>'
 +'<div><small>Prepaid</small><b>'+c(pre.length)+'</b>'+(pre.length?'<span>'+fl(pre)+'</span>':'<span>None left</span>')+'</div></div>';
+if(blks.length){h+='<h4>'+(blks.length>1?'Next payments':'Next payment')+'</h4>';blks.forEach(function(b,i){var held=b.filter(function(d){return d<td}).length;
+h+='<div class="prow'+(b[0]<=td?' due':'')+'"><div><b>'+(b[0]<=td?'Due now':'Due by '+f(b[0]))+'</b><span>'+c(N)+'</span></div><small>Covers '+f(b[0])+' to '+f(b[b.length-1])+(held?' ('+c(held)+' already held)':'')+(b.length<N?' and the following classes':'')+'</small></div>'})}
 if(pays.length||earlier.length){h+='<h4>Your payments</h4>';
 pays.forEach(function(p){h+='<div class="prow"><div><b>'+f(p.date)+'</b><span>'+c(p.classes)+'</span></div>'+((p.dates&&p.dates.length)?'<small>Paid for: '+fl(p.dates)+'</small>':'')+'</div>'});
 if(earlier.length)h+='<div class="prow"><div><b>Earlier</b><span>'+c(earlier.length)+'</span></div><small>Paid for: '+fl(earlier)+'</small></div>'}
 bar.querySelector(".pdetail").innerHTML=h;
-var hd=bar.querySelector(".pb-head");hd.textContent=blk.length?"Next payment due: "+c(N):due.length?"You owe "+c(due.length):(pre.length?c(pre.length)+" prepaid":"All your classes are paid");
-bar.classList.toggle("due",due.length>0||blk.length>0);bar.querySelector("summary i").innerHTML=(due.length||blk.length)?"!":"&#10003;"})()</script>"""
+var hd=bar.querySelector(".pb-head");hd.textContent=due.length?"You owe "+c(due.length)+(nowBlks?" \u00b7 "+(nowBlks>1?nowBlks+" payments":"payment")+" due":""):blks.length?"Next payment due: "+c(N)+" by "+f(blks[0][0]):(pre.length?c(pre.length)+" prepaid":"All your classes are paid");
+bar.classList.toggle("due",due.length>0||nowBlks>0);bar.querySelector("summary i").innerHTML=(due.length||nowBlks)?"!":"&#10003;"})()</script>"""
 
 
 def pay_bar(pay, booked=None):
@@ -611,7 +614,9 @@ def keep_pack(st, members=None):
             f'<div class="btns" style="margin-top:14px"><a class="btn" href="{html.escape(name)}" download><i></i>Download my work</a></div>')
 
 
-WHATSAPP, EMAIL = "16047354550", "biamtakacs@gmail.com"
+# Bianca's contact details live in private/contact.json (gitignored), not in this file: {"whatsapp": "1604...", "email": "..."}
+_contact = json.load(open(f"{ROOT}/private/contact.json"))
+WHATSAPP, EMAIL = _contact["whatsapp"], _contact["email"]
 TQ = [("start", "When we started, what did you want to change about your English?", ""),
       ("now", "What feels different now?", "A moment when you noticed it is perfect."),
       ("fix", "Is there a fix you catch yourself using?", "Your Fix File can jog your memory."),
@@ -632,8 +637,10 @@ def share_section(st):
     if not (os.path.exists(f"{src}/code.png") and os.path.exists(f"{src}/public.png")):
         return ""
     os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
-    shutil.copy(f"{src}/code.png", f"{ROOT}/s/{st['slug']}/share-with-code.png")
-    shutil.copy(f"{src}/public.png", f"{ROOT}/s/{st['slug']}/share-public.png")
+    for a, b in (("code.png", "share-with-code.png"), ("public.png", "share-public.png")):
+        # plain read/write: macOS fcopyfile fails with "Resource deadlock avoided" on Desktop files (iCloud / file provider)
+        with open(f"{src}/{a}", "rb") as fi, open(f"{ROOT}/s/{st['slug']}/{b}", "wb") as fo:
+            shutil.copyfileobj(fi, fo)
     code = st.get("share_code") or "FROM" + re.sub(r"[^A-Z]", "", st["name"].upper())
     pub = st.get("public_code", "")
     n_ses = int(st.get("homeworks", 10)) + 2
