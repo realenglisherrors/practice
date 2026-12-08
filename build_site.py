@@ -219,7 +219,7 @@ HEAD = """<!DOCTYPE html>
 {robots}<title>{title}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>{css}</style></head><body>
+<style>{css}</style>{extra}</head><body>
 """
 DEMO_NB = """<style>
 .nbov{position:fixed;inset:0;z-index:100;background:#fffdf8;display:none;flex-direction:column;font-family:'Montserrat',system-ui,sans-serif}
@@ -257,6 +257,55 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")o.classList.
 def present_js(st):
     return DEMO_NB if st["id"] == "sm" else ""
 TAIL = '<footer>Real students. Real errors. Real fixes.</footer></body></html>\n'
+
+# --- installable student pages (home-screen icon) -------------------------------------------
+# Each student's hub page gets its own manifest, so the icon opens straight to their page.
+# No offline caching on purpose: homework results must always reach Bianca.
+PWA_HEAD = """<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3C518A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="{short}">
+<link rel="apple-touch-icon" href="../../pwa/apple-touch-icon.png">
+"""
+PWA_CSS = """
+.inst{display:none;align-items:center;gap:14px;background:var(--card);border-radius:16px;padding:14px 18px;margin:28px 0 0;box-shadow:var(--shadow)}
+.inst.on{display:flex}
+.inst img{width:44px;height:44px;border-radius:11px;flex-shrink:0}
+.inst b{display:block;font-family:'Montserrat',system-ui,sans-serif;font-weight:800;font-size:.95rem}
+.inst small{display:block;color:var(--dim);font-size:.8rem;line-height:1.45;margin-top:2px}
+.inst button{margin-left:auto;flex-shrink:0;border:0;border-radius:999px;padding:10px 18px;background:var(--navy2);color:#fff;font:700 .82rem 'Montserrat',system-ui,sans-serif;cursor:pointer}
+@media(max-width:600px){.inst{flex-wrap:wrap}.inst button{margin-left:0;width:100%}}
+@media(display-mode:standalone){.inst{display:none!important}}
+"""
+PWA_SW = "self.addEventListener('install',function(){self.skipWaiting()});self.addEventListener('fetch',function(){});\n"
+
+def pwa_files(slug, short, name):
+    """Writes s/<slug>/manifest.webmanifest and a pass-through service worker (no caching)."""
+    os.makedirs(f"{ROOT}/s/{slug}", exist_ok=True)
+    man = {"name": f"{name} · Real English Errors", "short_name": short, "id": "./", "start_url": "./", "scope": "./",
+           "display": "standalone", "background_color": "#ffffff", "theme_color": "#3C518A",
+           "icons": [{"src": "../../pwa/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                     {"src": "../../pwa/icon-512.png", "sizes": "512x512", "type": "image/png"},
+                     {"src": "../../pwa/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}]}
+    json.dump(man, open(f"{ROOT}/s/{slug}/manifest.webmanifest", "w"), indent=1, ensure_ascii=False)
+    open(f"{ROOT}/s/{slug}/sw.js", "w").write(PWA_SW)
+
+def pwa_hint():
+    """Card that offers the install: a button where the browser allows a prompt, step-by-step text on iPhone. Hidden once installed."""
+    return ('<div class="inst" id="inst"><img src="../../pwa/icon-192.png" alt=""><div><b>Keep this page on your home screen</b>'
+            '<small id="insttxt">Then your homework is one tap away, like an app.</small></div><button id="instbtn" type="button">Add to home screen</button></div>'
+            '<script>(function(){var c=document.getElementById("inst"),t=document.getElementById("insttxt"),b=document.getElementById("instbtn"),ev=null;'
+            'if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)return;'
+            'var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);'
+            'if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});'
+            'addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;c.classList.add("on");b.style.display=""});'
+            'b.onclick=function(){if(ev){ev.prompt();ev=null}};'
+            'if(ios){var saf=/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS/.test(ua);'
+            't.textContent=saf?"Tap the Share button below, then \\u201cAdd to Home Screen\\u201d.":"Open this page in Safari, tap Share, then \\u201cAdd to Home Screen\\u201d.";'
+            'b.style.display="none";c.classList.add("on")}'
+            'addEventListener("appinstalled",function(){c.classList.remove("on")});})()</script>')
 
 
 def week_key(card):
@@ -646,7 +695,8 @@ shutil.rmtree(f"{ROOT}/s", ignore_errors=True)
 for st in ACTIVE:
     if st.get("members"):
         names = [next(x for x in students if x["id"] == m) for m in st["members"]]
-        out = HEAD.format(robots='<meta name="robots" content="noindex">\n', title=f"{html.escape(st['name'])} · Real English Errors", css=CSS)
+        out = HEAD.format(robots='<meta name="robots" content="noindex">\n', title=f"{html.escape(st['name'])} · Real English Errors", css=CSS + PWA_CSS,
+                          extra=PWA_HEAD.format(short=html.escape(st['name'], quote=True)))
         btn = (f'<div class="btns"><a class="btn" href="../../exercises/meet-{st["id"]}.html"><i></i>Join our class on Google Meet</a></div>' if st["meet"] else "")
         out += ('<header class="band"><div class="band-in"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">'
                 f'<div><p class="eyebrow">Your shared page</p><h1 class="hi">Hi, {html.escape(st["name"])}</h1>'
@@ -700,11 +750,13 @@ for st in ACTIVE:
         os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
         out += keep_pack(st, names)
         out += share_section(st)
+        out += pwa_hint()
         out += "</main>" + TAIL.replace("</body>", NEXT_JS + (pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else "") + present_js(st) + "</body>")
         # the pair's own name AND each member's first name open this same page
         for sl in {st["slug"]} | {m["slug"] for m in names}:
             os.makedirs(f"{ROOT}/s/{sl}", exist_ok=True)
             open(f"{ROOT}/s/{sl}/index.html", "w").write(out)
+            pwa_files(sl, st["name"], st["name"])
         continue
     if st["id"] in {m for x in students for m in x.get("members", [])}:
         continue  # members of a shared page have no individual page
@@ -713,7 +765,8 @@ for st in ACTIVE:
     fix = st.get("fixfile", "")
     extra = [c for c in mine if not week_key(c) and c["href"] != fix]
     esc = html.escape(st["name"])
-    out = HEAD.format(robots='<meta name="robots" content="noindex">\n', title=f"{esc} · Real English Errors", css=CSS)
+    out = HEAD.format(robots='<meta name="robots" content="noindex">\n', title=f"{esc} · Real English Errors", css=CSS + PWA_CSS,
+                      extra=PWA_HEAD.format(short=html.escape(st['name'].split()[0], quote=True)))
     btns = ""
     if st["meet"]:
         btns += f'<a class="btn" href="../../exercises/meet-{st["id"]}.html"><i></i>Join my class on Google Meet</a>'
@@ -805,9 +858,11 @@ for st in ACTIVE:
     os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
     out += keep_pack(st)
     out += share_section(st)
+    out += pwa_hint()
     out += "</main>" + TAIL.replace("</body>", NEXT_JS + (pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else "") + present_js(st) + "</body>")
     os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
     open(f"{ROOT}/s/{st['slug']}/index.html", "w").write(out)
+    pwa_files(st["slug"], st["name"].split()[0], st["name"])
 
 LANDING = """<header class="band"><div class="band-in"><img src="logo-vertical-transparent.png" alt="Real English Errors: Real students. Real errors. Real fixes.">
 <div><p class="eyebrow">Student page</p><h1>Your homework, <em>all in one place</em></h1>
@@ -842,7 +897,7 @@ for st in ACTIVE:
                         "hw_title": wk[0][1]["title"] if wk else ""}
 json.dump(_links, open(f"{ROOT}/private/site_links.json", "w"), indent=1, ensure_ascii=False)
 
-idx = HEAD.format(robots='<meta name="robots" content="noindex">\n', title="Real English Errors", css=CSS)
+idx = HEAD.format(robots='<meta name="robots" content="noindex">\n', title="Real English Errors", css=CSS, extra="")
 idx += LANDING.replace("__SALT__", SALT) + TAIL
 open(f"{ROOT}/index.html", "w").write(idx)
 print(f"Built index + {len(students)} student pages, {len(cards)} cards")
