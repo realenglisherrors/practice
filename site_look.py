@@ -46,6 +46,28 @@ LEN_JS = LEN_START + r"""
     ||cardPages.some(function(p){return (p.blocks||[]).some(function(b){return b.kind==="pron"&&((b.examples||[]).length>2||(b.items||[]).some(function(i){return (i.examples||[]).length>2;}));});});
   if(!hasLong) return;
   try{mode=localStorage.getItem(key)||"long";}catch(e){}
+  /* minutes for each version, same weights as the top bar (box = its mins or 1, reading tick 3, other tick 0.3, tap or rating 0.35); counted before Short strips the card prompts */
+  var E=(function(){
+    var t=0, cut=0;
+    function boxes(ts){ var s=0; (ts||[]).forEach(function(k){ s+=(k.mins||1); }); return s; }
+    DATA.pages.forEach(function(p){
+      if(p.type==="lessons"){
+        var card=cardPages.indexOf(p)>-1;
+        (p.blocks||[]).forEach(function(b){
+          if(b.items){ b.items.forEach(function(i){ if(i.practice&&i.tasks&&i.tasks.length) t+=boxes(i.tasks); }); }
+          else if(b.practice&&b.tasks&&b.tasks.length){ var m=boxes(b.tasks); t+=m; if(card&&b.kind!=="pron") cut+=m; }
+          if(b.aloud) t+=(b.rate?0.35:0.3);
+        });
+      } else {
+        if(p.type==="fill") (p.items||[]).forEach(function(q){ t+=0.35*(q.blanks||[]).length; });
+        if(p.type==="fixit") t+=0.35*(p.items||[]).length;
+        if(p.type==="choose"){ (p.items||[]).forEach(function(q){ t+=0.35*(q.slots||[]).length; }); if(p.aloud) t+=0.3; }
+        if(p.type==="reading"&&p.tick) t+=3;
+        if(p.practice&&p.tasks&&p.tasks.length) t+=boxes(p.tasks);
+      }
+    });
+    return {long:Math.max(1,Math.ceil(t)), short:Math.max(1,Math.ceil(t-cut))};
+  })();
   if(mode==="short"){
     cardPages.forEach(function(p){
       (p.blocks||[]).forEach(function(b){
@@ -58,7 +80,7 @@ LEN_JS = LEN_START + r"""
   }
   var host=document.querySelector(".top-inner"); if(!host) return;
   var w=document.createElement("div"); w.className="lenswitch"; w.setAttribute("role","group"); w.setAttribute("aria-label","Homework length");
-  [["short","Short · ~25 min"],["long","Long · ~45 min"]].forEach(function(o){
+  [["short","Short · ~"+E.short+" min"],["long","Long · ~"+E.long+" min"]].forEach(function(o){
     var b=document.createElement("button"); b.type="button"; b.textContent=o[1]; b.setAttribute("aria-pressed",String(mode===o[0]));
     b.onclick=function(){ if(mode===o[0]) return; try{localStorage.setItem(key,o[0]);}catch(e){} location.reload(); };
     w.appendChild(b);
