@@ -33,7 +33,8 @@ def payment_from_board(b):
     if b.get("payVia"):
         return {"status": "via", "via": b["payVia"]}
     paid = sorted({d for p in b.get("payments", []) for d in p.get("dates", [])})
-    owed = sorted(set(b.get("owed", [])) - set(paid))
+    free = sorted(set(b.get("free", [])) - set(paid))  # classes Bianca doesn't charge for (e.g. her scheduling error): never owed
+    owed = sorted(set(b.get("owed", [])) - set(paid) - set(free))
     thru = max([x for x in paid + [b.get("paidThrough", "")] if x], default="")
     if not (paid or owed or thru):
         return None
@@ -44,6 +45,8 @@ def payment_from_board(b):
         out = {"status": "paid", "through": fmt_day(thru)}
     if paid or owed:
         out["paid_dates"], out["owed_dates"] = paid, owed
+    if free:
+        out["free_dates"] = free
     # when each payment was made and how many classes it bought. Never an amount: the site shows classes, not prices.
     recs = [{"date": p["date"], "classes": p.get("classes") or len(p.get("dates", [])), "dates": sorted(p.get("dates", []))} for p in b.get("payments", []) if p.get("date")]
     if recs:

@@ -102,7 +102,7 @@ def main():
             if pay and pay.get("status") != "via" and (pay.get("paid_dates") or pay.get("owed_dates") or pay.get("payments")):
                 today = datetime.date.today().isoformat()
                 for d in t.get("booked_dates") or []:
-                    if d not in new and d <= today and d in held.get(i, ()) and d not in pay.get("paid_dates", []) and d not in pay.get("owed_dates", []):
+                    if d not in new and d <= today and d in held.get(i, ()) and d not in pay.get("paid_dates", []) and d not in pay.get("owed_dates", []) and d not in pay.get("free_dates", []):
                         pay.setdefault("owed_dates", []).append(d); pay["owed_dates"].sort(); pay["status"] = "due"
                         print(f"  {t['name']}: class on {d} held, not paid yet -> owed"); n += 1
             if t.get("booked_dates") != new:

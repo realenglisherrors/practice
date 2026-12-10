@@ -506,7 +506,7 @@ def next_chip(st):
 PAY_JS = """<script>(function(){var bar=document.querySelector(".paybar[data-pay]");if(!bar)return;var P;try{P=JSON.parse(bar.getAttribute("data-pay"))}catch(e){return}
 var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],n=new Date(),td=n.getFullYear()+"-"+("0"+(n.getMonth()+1)).slice(-2)+"-"+("0"+n.getDate()).slice(-2);
 function f(d){return M[+d.slice(5,7)-1]+" "+(+d.slice(8))}function fl(a){return a.map(f).join(", ")}function c(k){return k+(k==1?" class":" classes")}
-var pays=(P.pays||[]).slice().sort(function(x,y){return x.date<y.date?1:-1}),paid=P.paid||[],owed=P.owed||[],cal=P.cal||[];
+var pays=(P.pays||[]).slice().sort(function(x,y){return x.date<y.date?1:-1}),paid=P.paid||[],owed=P.owed||[],free=P.free||[],cal=(P.cal||[]).filter(function(d){return free.indexOf(d)<0});
 if(!(pays.length||paid.length||owed.length)){var m0=bar.querySelector(".more"),t0=bar.querySelector("summary small");if(m0)m0.remove();if(t0)t0.remove();return}
 var due=owed.slice();cal.forEach(function(d){if(d<td&&paid.indexOf(d)<0&&due.indexOf(d)<0)due.push(d)});due.sort();
 var pre=paid.filter(function(d){return d>=td}).sort(),cov={};
@@ -522,6 +522,7 @@ h+='<div class="prow due"><div><b>Due now</b><span>'+c(nowDue)+'</span></div><sm
 else h+='<div class="prow"><div><b>Due by '+f(nxt[0])+'</b><span>'+c(N)+'</span></div><small>Your next '+c(N)+from+'</small></div>'}
 if(pays.length||earlier.length){h+='<h4>Your payments</h4>';
 pays.forEach(function(p){h+='<div class="prow"><div><b>'+f(p.date)+'</b><span>'+c(p.classes)+'</span></div>'+((p.dates&&p.dates.length)?'<small>Paid for: '+fl(p.dates)+'</small>':'')+'</div>'});
+if(free.length)h+='<div class="prow"><div><b>No charge</b><span>'+c(free.length)+'</span></div><small>'+fl(free)+'</small></div>';
 if(earlier.length)h+='<div class="prow"><div><b>Earlier</b><span>'+c(earlier.length)+'</span></div><small>Paid for: '+fl(earlier)+'</small></div>'}
 bar.querySelector(".pdetail").innerHTML=h;
 var hd=bar.querySelector(".pb-head");hd.textContent=due.length?"You owe "+c(due.length)+(needPre?" + "+c(N)+" to prepay":""):needPre?"Next payment: "+c(N)+(nxt.length?" by "+f(nxt[0]):""):(pre.length?c(pre.length)+" prepaid":"All your classes are paid");
@@ -541,7 +542,7 @@ def pay_bar(pay, booked=None):
     else:
         head = "Payments"
     pays = pay.get("payments") or []
-    data = {"pays": pays, "paid": pay.get("paid_dates", []), "owed": pay.get("owed_dates", []), "cal": booked or [], "prepay": pay.get("prepay")}
+    data = {"pays": pays, "paid": pay.get("paid_dates", []), "owed": pay.get("owed_dates", []), "cal": booked or [], "prepay": pay.get("prepay"), "free": pay.get("free_dates", [])}
     due = pay.get("status") == "due"
     show = pay.get("status") != "via" and (data["paid"] or data["owed"] or pays or (pay.get("status") == "info" and data["cal"]))
     more = '<div class="more"><div class="pdetail"></div><p class="pnote">Questions about your payments? Message Bianca.</p></div>' if show else ""
