@@ -254,6 +254,23 @@ DEMO_NB = """<style>
 var a=document.createElement("button");a.type="button";a.className="btn gold";a.innerHTML="<i></i>Present notebook";h.appendChild(a);
 var o=document.getElementById("nbov");a.onclick=function(){o.classList.add("on")};document.getElementById("nbx").onclick=function(){o.classList.remove("on")};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")o.classList.remove("on")})})()</script>"""
+SITE_BOOK = "https://www.realenglisherrors.com/booking-calendar/real-english-errors-12-week-cycle"
+
+
+def site_block(st):
+    """Students who joined through realenglisherrors.com ("site": true): their booking links, top of the page. Everyone else: nothing."""
+    if not st.get("site"):
+        return ""
+    return ('<div class="sec"><h2>Your sessions</h2></div><div class="hero-card sitebk">'
+            '<div class="btns"><a class="btn gold" href="' + SITE_BOOK + '">Book your sessions</a>'
+            '<a class="btn ghost" href="https://www.realenglisherrors.com/my-bookings">My bookings</a>'
+            '<a class="btn ghost" href="https://www.realenglisherrors.com/my-subscriptions">My plan</a></div>'
+            '<p class="desc">Move a session up to 1 hour before it starts, within the same week. My bookings and My plan ask you to log in.</p></div>'
+            '<style>.sitebk .btns{margin-top:0!important}.sitebk .btn{box-shadow:none;min-height:46px;justify-content:center}'
+            '.sitebk .btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy)}'
+            '@media(max-width:600px){.sitebk .btns{flex-direction:column}.sitebk .btn{width:100%}}</style>')
+
+
 def present_js(st):
     return DEMO_NB if st["id"] == "sm" else ""
 TAIL = '<footer>Real students. Real errors. Real fixes.</footer></body></html>\n'
@@ -712,7 +729,7 @@ for st in ACTIVE:
                 f'<div><p class="eyebrow">Your shared page</p><h1 class="hi">Hi, {html.escape(st["name"])}</h1>'
                 + ('<p class="lede">One page for your shared class: payments and one shared homework each session.</p>' if st.get("shared_homework") else
                    '<p class="lede">One page for your shared class: payments for everyone, and a homework column each.</p>') +
-                f'{btn}</div>{next_chip(st)}</div></header><main class="main">')
+                f'{btn}</div>{next_chip(st)}</div></header><main class="main">' + site_block(st))
         # shared_homework: one homework page per session for the whole pair (cards use the pair's id), so one column
         cols = [dict(st, name="Your homework")] if st.get("shared_homework") else names
         out += '<div class="duo">' if len(cols) > 1 else '<div>'
@@ -792,7 +809,7 @@ for st in ACTIVE:
     out += ('<header class="band"><div class="band-in"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">'
             f'<div><p class="eyebrow">Your personal page</p><h1 class="hi">Hi, {esc}</h1>'
             f'<p class="lede">{lede}</p>'
-            f'{btns}</div>{next_chip(st)}</div></header><main class="main">')
+            f'{btns}</div>{next_chip(st)}</div></header><main class="main">' + site_block(st))
     if weekly:
         cur_cycle = max(k[0] for k, _ in weekly)
         this = weekly[0]
