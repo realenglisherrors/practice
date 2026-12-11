@@ -8,7 +8,7 @@ START, END = "<!--ree-site-look-->", "<!--/ree-site-look-->"
 BLOCK = START + """
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-body,button,input,textarea,select{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif}
+body,button,input,textarea,select{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif!important}
 h1,h2,h3,.term,.grp-term,.pc-h,.edit .now,.hw-title{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif!important;font-weight:800!important;letter-spacing:-.02em!important}
 .pc-h{font-size:23px!important;line-height:1.2!important}
 .card{border:0!important;border-radius:24px!important;box-shadow:none!important}
