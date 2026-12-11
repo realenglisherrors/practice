@@ -6,24 +6,27 @@ Generated from restyle.py (the repo runs restyle.py over src/exercises on every 
 import glob, re, sys
 START, END = "<!--ree-site-look-->", "<!--/ree-site-look-->"
 BLOCK = START + """
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-body,button,input,textarea,select{font-family:"Inter","Helvetica Neue",Arial,sans-serif}
-h1,h2,h3,.hw-title{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif!important;font-weight:800!important;letter-spacing:-.02em!important}
-.term,.grp-term,.pc-h,.edit .now,.dlab,.pp-h,.step b,.verb{font-family:"Inter","Helvetica Neue",Arial,sans-serif!important;font-weight:700!important;letter-spacing:-.01em!important}
+body,button,input,textarea,select{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif}
+h1,h2,h3,.term,.grp-term,.pc-h,.edit .now,.hw-title{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif!important;font-weight:800!important;letter-spacing:-.02em!important}
 .pc-h{font-size:23px!important;line-height:1.2!important}
 .card{border:0!important;border-radius:24px!important;box-shadow:none!important}
 .pp-row{grid-template-columns:4.6em 1fr 5.8em!important}.pp-n{white-space:nowrap}
 .lenswitch{display:flex;gap:6px;margin-top:9px}.lenswitch button{flex:1;border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 10px;font:700 12.5px "Montserrat",sans-serif;cursor:pointer}.lenswitch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .hw-logo{border-radius:0!important;box-shadow:none!important}
 .btn{border-radius:999px!important;font-weight:700}
+.edit .was:has(s,.miss){text-decoration:none!important;color:var(--ink)!important}
+.edit .was s{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px;font-weight:700}
+.edit .was .miss{color:var(--bad);font-weight:800;padding:0 2px}
+.edit .now u{text-decoration:underline;text-decoration-color:#D9AE4A;text-decoration-thickness:3px;text-underline-offset:4px}
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--paper:#FFFFFF;--card:#F5F6FA;--line:#E3E7F0;--accent:#3C518A;--accent-soft:#E6EAF4;--mark:#DDE5F8;--pc-goldbg:#EAEEF6;--pc-goldtrack:#D3DAEA}}
 :root[data-theme="light"]{--paper:#FFFFFF;--card:#F5F6FA;--line:#E3E7F0;--accent:#3C518A;--accent-soft:#E6EAF4;--mark:#DDE5F8;--pc-goldbg:#EAEEF6;--pc-goldtrack:#D3DAEA}
 </style>
 """ + END
 FIX = START.replace("-->","-fix-->")  # unused marker kept simple
 FIXCSS = """<style>
-:root{--display:"Montserrat","Helvetica Neue",Arial,sans-serif;--body:"Inter","Helvetica Neue",Arial,sans-serif}
+:root{--display:"Montserrat","Helvetica Neue",Arial,sans-serif;--body:"Montserrat","Helvetica Neue",Arial,sans-serif}
 .logo,.hero .logo{border-radius:0!important;box-shadow:none!important}
 .hero .logo{width:auto!important;max-width:150px!important;max-height:210px!important;opacity:.38}
 @media(max-width:600px){.hero .logo{max-width:84px!important;max-height:116px!important}}
@@ -46,6 +49,28 @@ LEN_JS = LEN_START + r"""
     ||cardPages.some(function(p){return (p.blocks||[]).some(function(b){return b.kind==="pron"&&((b.examples||[]).length>2||(b.items||[]).some(function(i){return (i.examples||[]).length>2;}));});});
   if(!hasLong) return;
   try{mode=localStorage.getItem(key)||"long";}catch(e){}
+  /* minutes for each version, same weights as the top bar (box = its mins or 1, reading tick 3, other tick 0.3, tap or rating 0.35); counted before Short strips the card prompts */
+  var E=(function(){
+    var t=0, cut=0;
+    function boxes(ts){ var s=0; (ts||[]).forEach(function(k){ s+=(k.mins||1); }); return s; }
+    DATA.pages.forEach(function(p){
+      if(p.type==="lessons"){
+        var card=cardPages.indexOf(p)>-1;
+        (p.blocks||[]).forEach(function(b){
+          if(b.items){ b.items.forEach(function(i){ if(i.practice&&i.tasks&&i.tasks.length) t+=boxes(i.tasks); }); }
+          else if(b.practice&&b.tasks&&b.tasks.length){ var m=boxes(b.tasks); t+=m; if(card&&b.kind!=="pron") cut+=m; }
+          if(b.aloud) t+=(b.rate?0.35:0.3);
+        });
+      } else {
+        if(p.type==="fill") (p.items||[]).forEach(function(q){ t+=0.35*(q.blanks||[]).length; });
+        if(p.type==="fixit") t+=0.35*(p.items||[]).length;
+        if(p.type==="choose"){ (p.items||[]).forEach(function(q){ t+=0.35*(q.slots||[]).length; }); if(p.aloud) t+=0.3; }
+        if(p.type==="reading"&&p.tick) t+=3;
+        if(p.practice&&p.tasks&&p.tasks.length) t+=boxes(p.tasks);
+      }
+    });
+    return {long:Math.max(1,Math.ceil(t)), short:Math.max(1,Math.ceil(t-cut))};
+  })();
   if(mode==="short"){
     cardPages.forEach(function(p){
       (p.blocks||[]).forEach(function(b){
@@ -58,7 +83,7 @@ LEN_JS = LEN_START + r"""
   }
   var host=document.querySelector(".top-inner"); if(!host) return;
   var w=document.createElement("div"); w.className="lenswitch"; w.setAttribute("role","group"); w.setAttribute("aria-label","Homework length");
-  [["short","Short · ~25 min"],["long","Long · ~45 min"]].forEach(function(o){
+  [["short","Short · ~"+E.short+" min"],["long","Long · ~"+E.long+" min"]].forEach(function(o){
     var b=document.createElement("button"); b.type="button"; b.textContent=o[1]; b.setAttribute("aria-pressed",String(mode===o[0]));
     b.onclick=function(){ if(mode===o[0]) return; try{localStorage.setItem(key,o[0]);}catch(e){} location.reload(); };
     w.appendChild(b);
