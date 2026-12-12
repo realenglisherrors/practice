@@ -724,7 +724,7 @@ for st in ACTIVE:
         names = [next(x for x in students if x["id"] == m) for m in st["members"]]
         out = HEAD.format(robots='<meta name="robots" content="noindex">\n', title=f"{html.escape(st['name'])} · Real English Errors", css=CSS + PWA_CSS,
                           extra=PWA_HEAD.format(short=html.escape(st['name'], quote=True)))
-        btn = (f'<div class="btns"><a class="btn" href="../../exercises/meet-{st["id"]}.html"><i></i>Join our class on Google Meet</a></div>' if st["meet"] else "")
+        btn = (f'<div class="btns"><a class="btn" href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener"><i></i>Join our class on Google Meet</a></div>' if st["meet"] else "")
         out += ('<header class="band"><div class="band-in"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">'
                 f'<div><p class="eyebrow">Your shared page</p><h1 class="hi">Hi, {html.escape(st["name"])}</h1>'
                 + ('<p class="lede">One page for your shared class: payments and one shared homework each session.</p>' if st.get("shared_homework") else
@@ -796,7 +796,7 @@ for st in ACTIVE:
                       extra=PWA_HEAD.format(short=html.escape(st['name'].split()[0], quote=True)))
     btns = ""
     if st["meet"]:
-        btns += f'<a class="btn" href="../../exercises/meet-{st["id"]}.html"><i></i>Join my class on Google Meet</a>'
+        btns += f'<a class="btn" href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener"><i></i>Join my class on Google Meet</a>'
     fix_is_old = bool(fix) and bool(weekly) and int(st.get("fixfile_cycle", 1)) < max(k[0] for k, _ in weekly)
     if fix and not fix_is_old and not weekly:
         btns += f'<a class="btn gold" href="../../{html.escape(fix)}">Open my Fix File</a>'
