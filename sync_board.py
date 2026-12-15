@@ -118,6 +118,8 @@ def main():
         if pay and pay.get("status") == old.get("status") == "paid" and "paid_dates" not in pay and backwards(old["through"], pay["through"]):
             print(f"  ! {s['name']}: board says paid through {pay['through']}, the page says {old['through']}: kept the page (fix the board)")
             pay = None
+        if pay and old.get("prepay"):  # the board has no prepay field: keep the site's (e.g. Beatriz & Oscar prepay 8)
+            pay["prepay"] = old["prepay"]
         if pay:
             new["payment"] = pay
         for t in targets:
