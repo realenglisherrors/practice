@@ -1,10 +1,12 @@
 {
- "total": 14,
+ "total": 51,
  "by": {
-  "grammar": 5,
-  "vocab": 9
+  "grammar": 13,
+  "vocab": 31,
+  "pron": 7
  },
  "ses": {
-  "1": 14
+  "1": 34,
+  "2": 17
  }
 }
