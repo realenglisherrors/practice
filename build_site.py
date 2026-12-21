@@ -325,6 +325,9 @@ def pwa_hint():
             'addEventListener("appinstalled",function(){c.classList.remove("on")});})()</script>')
 
 
+WORD = "Cycle"  # set per student from students.json "cycle_word" (e.g. "Round" for a second round)
+
+
 def week_key(card):
     if "week" in card:
         return (int(card.get("cycle", 1)), int(card["week"]))
@@ -336,7 +339,7 @@ def week_key(card):
 
 def week_label(k):
     cycle, wk = k
-    return f"Week {wk}" if cycle == 1 else f"Cycle {cycle} · Week {wk}"
+    return f"Week {wk}" if cycle == 1 else f"{WORD} {cycle} · Week {wk}"
 
 
 def highlights(desc):
@@ -392,7 +395,7 @@ def row_html(c, k, href_prefix):
     # k: (cycle, week) or None for extra practice
     if k:
         badge = f'<span class="badge">{k[1]}</span>' if k[0] == 1 else f'<span class="badge alt">{k[0]}&middot;{k[1]}</span>'
-        label = f"Session {k[1]}" if k[0] == 1 else f"Cycle {k[0]} &middot; Session {k[1]}"
+        label = f"Session {k[1]}" if k[0] == 1 else f"{WORD} {k[0]} &middot; Session {k[1]}"
     else:
         badge = '<span class="badge alt">&#9733;</span>'
         label = c["title"]
@@ -612,7 +615,7 @@ def keep_pack(st, members=None):
         if c["student"] in ids and c["href"] != st.get("fixfile") and c["href"] not in seen and os.path.exists(f"{ROOT}/{c['href']}".replace("%20", " ")):
             k = week_key(c)
             who = next((m["name"] for m in members if m["id"] == c["student"]), "") if members else ""
-            nm = (f"Cycle {k[0]} " if k and k[0] > 1 else "") + (f"Session {k[1]} Homework" if k else c["title"])
+            nm = (f"{WORD} {k[0]} " if k and k[0] > 1 else "") + (f"Session {k[1]} Homework" if k else c["title"])
             seen.add(c["href"])
             files.append((f"{ROOT}/{c['href']}".replace("%20", " "), f"Homework/{(who + ' - ') if who else ''}{nm}.html"))
     if st.get("fixfile") and os.path.exists(f"{ROOT}/{st['fixfile']}"):
@@ -787,6 +790,7 @@ for st in ACTIVE:
         continue
     if st["id"] in {m for x in students for m in x.get("members", [])}:
         continue  # members of a shared page have no individual page
+    WORD = st.get("cycle_word", "Cycle")
     mine = [c for c in cards if c["student"] == st["id"]]
     weekly = sorted(((week_key(c), c) for c in mine if week_key(c)), key=lambda x: x[0], reverse=True)
     fix = st.get("fixfile", "")
@@ -797,7 +801,8 @@ for st in ACTIVE:
     btns = ""
     if st["meet"]:
         btns += f'<a class="btn" href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener"><i></i>Join my class on Google Meet</a>'
-    fix_is_old = bool(fix) and bool(weekly) and int(st.get("fixfile_cycle", 1)) < max(k[0] for k, _ in weekly)
+    st_cycle = int(st.get("cycle", 1))  # the cycle (round) the student is on now, from the board
+    fix_is_old = bool(fix) and bool(weekly) and int(st.get("fixfile_cycle", 1)) < max([k[0] for k, _ in weekly] + [st_cycle])
     if fix and not fix_is_old and not weekly:
         btns += f'<a class="btn gold" href="../../{html.escape(fix)}">Open my Fix File</a>'
     btns = f'<div class="btns">{btns}</div>' if btns else ""
@@ -811,13 +816,18 @@ for st in ACTIVE:
             f'<p class="lede">{lede}</p>'
             f'{btns}</div>{next_chip(st)}</div></header><main class="main">' + site_block(st))
     if weekly:
-        cur_cycle = max(k[0] for k, _ in weekly)
+        cur_cycle = max([k[0] for k, _ in weekly] + [st_cycle])
         this = weekly[0]
         total = int(st.get("homeworks", 10))
         bywk = {k[1]: c for k, c in weekly if k[0] == cur_cycle}
         nohw = {int(n) for n in st.get("no_homework", []) if int(n) not in bywk}  # sessions held with no homework (this cycle)
-        latest = max(set(bywk) | nohw)
-        if latest in nohw:
+        latest = max(set(bywk) | nohw | {0})
+        if latest == 0:  # a new round, before its first class: welcome them to it; the earlier round sits in the archive below
+            out += (f'<div class="sec"><h2>{WORD} {cur_cycle}</h2></div><div class="hero-card"><span class="now">{WORD} {cur_cycle}</span>'
+                    f'<div class="title">{WORD} {cur_cycle} starts at our next class</div>'
+                    f'<div class="subtitle">Your first {WORD} {cur_cycle} homework appears here after it</div>'
+                    f'<p class="desc">Everything from {WORD} {cur_cycle - 1} is saved below in your archive, with its Fix File.</p></div>')
+        elif latest in nohw:
             out += ('<div class="sec"><h2>This week</h2></div><div class="hero-card"><span class="now">This week</span>'
                     f'<div class="title">No homework this week</div><div class="subtitle">Session {latest} was a class-only session</div>'
                     '<p class="desc">Take a few minutes before our next class to look through your Fix File, or go back to any earlier homework below.</p></div>')
@@ -829,7 +839,7 @@ for st in ACTIVE:
         push_ses = max([k for k, v in (fixc or {}).get("ses", {}).items() if k > total and v] or [0])
         if fix_now:
             out += fix_card(fix, fixc, push_ses or latest)
-        out += f'<div class="sec"><h2>Your {total + 2} sessions</h2><small>Each homework appears here when it&rsquo;s ready</small></div><ol class="tl">'
+        out += f'<div class="sec"><h2>{(WORD + " " + str(cur_cycle) + ": your") if cur_cycle > 1 and "cycle_word" in st else "Your"} {total + 2} sessions</h2><small>Each homework appears here when it&rsquo;s ready</small></div><ol class="tl">'
         for n in range(1, total + 1):
             c = bywk.get(n)
             if c:
@@ -860,14 +870,14 @@ for st in ACTIVE:
         if older or fix_old or prev:
             n_old = len(older) + (1 if fix_old else 0) + (1 if prev else 0)
             out += (f'<details class="arch"><summary><h2>Your archive</h2>'
-                    f'<small>Previous cycle{"s" if cur_cycle > 2 else ""} &middot; {n_old} item{"s" if n_old != 1 else ""}</small>'
+                    f'<small>Previous {WORD.lower()}{"s" if cur_cycle > 2 else ""} &middot; {n_old} item{"s" if n_old != 1 else ""}</small>'
                     f'<span class="chev" aria-hidden="true"></span></summary><div class="rows">')
             if prev:
                 out += (f'<a class="row" href="../../{html.escape(prev["href"])}"><span class="badge alt">&#9733;</span>'
-                        f'<span class="wk">Cycle {prev["cycle"]} Fix File</span><span class="sub">Final review</span><span class="go">&rarr;</span></a>')
+                        f'<span class="wk">{WORD} {prev["cycle"]} Fix File</span><span class="sub">Final review</span><span class="go">&rarr;</span></a>')
             if fix_old:
                 out += (f'<a class="row" href="../../{html.escape(fix)}"><span class="badge alt">&#9733;</span>'
-                        f'<span class="wk">Cycle {st["fixfile_cycle"]} Fix File</span><span class="sub">Final review</span><span class="go">&rarr;</span></a>')
+                        f'<span class="wk">{WORD} {st["fixfile_cycle"]} Fix File</span><span class="sub">Final review</span><span class="go">&rarr;</span></a>')
             out += "".join(row_html(c, k, "../../") for k, c in older)
             out += "</div></details>"
     if extra and (not on_cycle or st.get("show_practice")):
