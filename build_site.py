@@ -342,7 +342,7 @@ def week_label(k):
     return f"Week {wk}" if cycle == 1 else f"{WORD} {cycle} · Week {wk}"
 
 
-def highlights(desc):
+def highlights(desc, done=False):
     """Turn the prose description into a few bullets; fall back to the paragraph."""
     t = html.unescape(re.sub(r"<[^>]+>", "", desc))
     m = re.search(r"then practi[cs]e with (.+?)(?:,? and send| ?\. Then send|\.$)", t, re.I)
@@ -365,7 +365,8 @@ def highlights(desc):
         lis = "".join(f'<li><b>{html.escape(l)}</b> {html.escape(x)}</li>' for l, x in items)
     if practice:
         lis += f'<li><b>Practice</b> {html.escape(practice)}</li>'
-    lis += '<li><b>Finish</b> by sending your results to Bianca by email and WhatsApp</li>'
+    if not done:  # the results are already in once the review is live
+        lis += '<li><b>Finish</b> by sending your results to Bianca by email and WhatsApp</li>'
     return f'<ul class="hl">{lis}</ul>'
 
 
@@ -383,12 +384,18 @@ def display_title(c):
     return f"Session {k[1]} Homework" if k else c["title"]
 
 
+def reviewed(c):
+    """Bianca's review of this homework is live: a review always comes with a blank copy of the page (build.sh, publish_page.py)."""
+    p = c["href"].removesuffix(".html") + "-blank.html"
+    return any(os.path.exists(x) for x in (f"{ROOT}/src/{p}", f"{ROOT}/{p}"))
+
+
 def card_html(c, href_prefix):
     chips = "".join(f'<span class="chip">{x}</span>' for x in c["chips"])
     return (f'<a class="hero-card" href="{href_prefix}{c["href"]}"><span class="now">This week</span>'
             f'<div class="title">{display_title(c)}</div><div class="subtitle">{c["subtitle"]}</div>'
-            f'{highlights(c["desc"])}'
-            f'<span class="cta">Start this week&rsquo;s homework &rarr;</span></a>')
+            f'{highlights(c["desc"], reviewed(c))}'
+            f'<span class="cta">{"Review" if reviewed(c) else "Start"} this week&rsquo;s homework &rarr;</span></a>')
 
 
 def row_html(c, k, href_prefix):
