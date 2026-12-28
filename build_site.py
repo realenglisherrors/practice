@@ -508,14 +508,33 @@ a{display:inline-block;margin-top:18px;padding:14px 26px;border-radius:999px;bac
 <body><div><h1 style="font-weight:600;margin:0 0 6px">Joining your class&hellip;</h1><p style="opacity:.8;margin:0">If nothing happens, tap the button.</p>
 <a id="go" href="__URL__">Open Google Meet</a></div>
 <script>setTimeout(function(){location.replace(document.getElementById("go").href)},400)</script></body></html>"""
+# Website students: every class booked on realenglisherrors.com has its own Meet link, so the page opens the link of the class that is
+# next (or on now). The links come from the calendar (sync_calendar.py, "class_links") and stay behind the student's password.
+MEET_NEXT = """<script>(function(){var L=__LINKS__,n=new Date(),k=L.filter(function(x){return new Date(x.end)>n})[0],g=document.getElementById("go"),p=document.querySelector("p");
+if(k){var d=new Date(k.start);p.textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})+", "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});g.href=k.link;setTimeout(function(){location.replace(k.link)},400)}
+else{document.querySelector("h1").textContent="No class booked yet";p.textContent="Your class link is here as soon as your next class is booked.";g.textContent="Open your schedule"}})()</script>"""
+
+
+def has_meet(st):
+    """A Join button: one fixed link ("meet"), or a website student, whose link is the next class's own."""
+    return bool(st.get("meet") or st.get("site"))
+
+
+def meet_page(st):
+    if st.get("meet"):
+        return MEET_PAGE.replace("__URL__", html.escape(st["meet"], quote=True))
+    links = json.dumps(sorted(st.get("class_links") or [], key=lambda x: x["start"])).replace("<", "\\u003c")
+    return re.sub(r"<script>[\s\S]*?</script>", lambda m: MEET_NEXT.replace("__LINKS__", links), MEET_PAGE).replace("__URL__", SITE_BOOK)
+
+
 os.makedirs(f"{ROOT}/private/meet", exist_ok=True)
 for _f in os.listdir(f"{ROOT}/private/meet"):
     os.remove(f"{ROOT}/private/meet/{_f}")
 _lines = []
 _members = {m for x in students for m in x.get("members", [])}
 for _st in ACTIVE:
-    if _st["meet"] and _st["id"] not in _members:
-        open(f"{ROOT}/private/meet/meet-{_st['id']}.html", "w").write(MEET_PAGE.replace("__URL__", html.escape(_st["meet"], quote=True)))
+    if has_meet(_st) and _st["id"] not in _members:
+        open(f"{ROOT}/private/meet/meet-{_st['id']}.html", "w").write(meet_page(_st))
         _lines.append(f"meet-{_st['id']}|{_st.get('meet_pw', _st['name'])}")
 open(f"{ROOT}/private/meet/list.txt", "w").write("\n".join(_lines) + ("\n" if _lines else ""))
 
@@ -850,7 +869,7 @@ def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
     tools = (f'<section class="tools" aria-label="Your things"><div class="tb">{tools}<button type="button" class="fold" aria-expanded="true" aria-label="Show or hide the buttons"><span>More</span><i></i></button></div>'
              + "".join(f'<div class="panel" id="{i}" hidden>{h}</div>' for i, _, h in panels) + "</section>") if tools else ""
     dates = st.get("next_class") or st.get("upcoming_classes")
-    join = f'<a href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener">Join</a>' if st.get("meet") else ""
+    join = f'<a href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener">Join</a>' if has_meet(st) else ""
     bar = f'<div class="joinbar"><small></small>{join}</div>' if (join or dates) and not over else ""
     return (photo_css() + '<header class="topp"><div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar
             + f'</div><h1 class="who">{who}</h1>' + (floor_chart(prog) if prog else "") + steps + "</header>" + tools + road
@@ -883,11 +902,11 @@ def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
     if week > total and not over and fix:
         out += step_card(ses(week), "Fix File", "Look through it before our class", **fixgo, attrs=" data-alt")
     dates = st.get("next_class") or st.get("upcoming_classes")
-    if dates or (not over and (st.get("meet") or not latest)):
+    if dates or (not over and (has_meet(st) or not latest)):
         n = week + 1
         z = f' data-z="{e(st["tz"])}"' if st.get("tz") else ""
         out += step_card(ses(n) if n <= total + 2 and not over else "", "Production Push" if total < n <= total + 2 and not over else "Next class", "" if latest else "Your first homework appears here after it",
-                         "Join" if st.get("meet") else "", f"../../exercises/meet-{st['id']}.html" if st.get("meet") else "",
+                         "Join" if has_meet(st) else "", f"../../exercises/meet-{st['id']}.html" if has_meet(st) else "",
                          attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}')
     if over:
         out += step_card(ses(min(week, total + 2)), "Your picture is complete", "", "Share", opens="rest" if sharing else "share", attrs=" data-end")
@@ -924,7 +943,7 @@ for st in ACTIVE:
         names = [next(x for x in students if x["id"] == m) for m in st["members"]]
         out = HEAD.format(look=look_links(), robots='<meta name="robots" content="noindex">\n', title=f"{html.escape(st['name'])} · Real English Errors", css=CSS + PWA_CSS,
                           extra=PWA_HEAD.format(short=html.escape(st['name'], quote=True)))
-        btn = (f'<div class="btns"><a class="btn" href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener"><i></i>Join our class on Google Meet</a></div>' if st["meet"] else "")
+        btn = (f'<div class="btns"><a class="btn" href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener"><i></i>Join our class on Google Meet</a></div>' if has_meet(st) else "")
         out += ('<header class="band"><div class="band-in"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">'
                 f'<div><p class="eyebrow">Your shared page</p><h1 class="hi">Hi, {html.escape(st["name"])}</h1>'
                 + ('<p class="lede">One page for your shared class: payments and one shared homework each session.</p>' if st.get("shared_homework") else
@@ -1050,14 +1069,14 @@ for st in ACTIVE:
         pwa_files(st["slug"], st["name"].split()[0], st["name"])
         continue
     btns = ""
-    if st["meet"]:
+    if has_meet(st):
         btns += f'<a class="btn" href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener"><i></i>Join my class on Google Meet</a>'
     if fix:
         btns += f'<a class="btn gold" href="../../{html.escape(fix)}">Open my Fix File</a>'
     btns = f'<div class="btns">{btns}</div>' if btns else ""
     on_cycle = bool(weekly)
     lede = (("This week&rsquo;s homework, every week before it, and your class link: everything you need between lessons, in one place."
-             if st["meet"] else "This week&rsquo;s homework and every week before it: everything you need between lessons, in one place.")
+             if has_meet(st) else "This week&rsquo;s homework and every week before it: everything you need between lessons, in one place.")
             if on_cycle else ("Your homework, your Fix File and your next class: everything you need between lessons, in one place."
                               if st.get("start") else "Your practice exercises, all in one place."))
     out += ('<header class="band"><div class="band-in"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">'
@@ -1070,7 +1089,7 @@ for st in ACTIVE:
         out += "</div>"
     if not on_cycle and st.get("start"):  # enrolled, cycle not started yet: welcome them, never the sales box
         out += ('<div class="sec"><h2>Welcome</h2></div><div class="hero-card"><span class="now">Your 12-session cycle</span>'
-                '<div class="title">We&rsquo;re about to start</div>'
+                f'<div class="title">{"Your cycle has started" if st.get("first_class") else "We&rsquo;re about to start"}</div>'
                 '<ul class="hl"><li><b>After every class</b> your homework appears here, made from your own errors</li>'
                 '<li><b>Your Fix File</b> grows with every session, so the corrections stay</li>'
                 '<li><b>Your next class</b> is always in the top corner of this page</li></ul></div>')
