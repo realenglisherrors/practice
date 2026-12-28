@@ -173,8 +173,8 @@ background:var(--top);color:var(--top-ink);overflow-x:clip}
 .calm .topbar{display:flex;align-items:flex-start}
 .calm .topbar img{width:44px;height:auto;display:block;margin-right:auto}
 .calm .joinbar{display:flex;align-items:center;gap:12px;min-height:44px}
-.calm .joinbar small{font-size:var(--t-s);line-height:1.3;text-align:right;color:var(--top-soft)}
-.calm .joinbar a{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--ceil);color:var(--ceil);font-size:var(--t-s);font-weight:700;text-decoration:none}
+.calm .joinbar small{font-size:15px;font-weight:600;line-height:1.35;text-align:right;color:#fff}
+.calm .joinbar a{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ceil);color:var(--top);font-size:15px;font-weight:700;white-space:nowrap;text-decoration:none}
 .calm .joinbar[hidden]{display:none}
 .calm .who{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .calm .flc{margin-top:30px}

@@ -860,7 +860,7 @@ def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
     tools = (f'<section class="tools" aria-label="Your things"><div class="tb">{tools}<button type="button" class="fold" aria-expanded="true" aria-label="Show or hide the buttons"><span>More</span><i></i></button></div>'
              + "".join(f'<div class="panel" id="{i}" hidden>{h}</div>' for i, _, h in panels) + "</section>") if tools else ""
     dates = st.get("next_class") or st.get("upcoming_classes")
-    join = f'<a href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener">Join</a>' if st.get("meet") else ""
+    join = f'<a href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener">Join class</a>' if st.get("meet") else ""
     bar = f'<div class="joinbar"><small></small>{join}</div>' if (join or dates) and not over else ""
     return (photo_css() + '<header class="topp"><div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar
             + f'</div><h1 class="who">{who}</h1>' + (floor_chart(prog) if prog else "") + steps + "</header>" + tools + road
