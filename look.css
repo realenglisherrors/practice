@@ -1,0 +1,121 @@
+/* look.css: the one place for the look of every student page, in light mode and dark mode.
+   Every page links to this file on the practice site, so one change here reaches every student at once
+   (and carries a copy inside, used only when the file can't load, such as a downloaded page with no internet).
+   Change it only in student-files; publish.sh checks it with look_check.py and puts it live.
+   Each page says what it is in data-ree on its <html> tag (site_look.py and build_site.py put it there):
+     "homework"  weekly homework and the homework review ("preply" = the pink version for Preply students)
+     "fixfile"   Fix File, review copy and final Fix File, vocab review
+     "cards"     shares the Fix File's card styles (Fix Files and some practice pages)
+     "page"      every homework, Fix File and practice page: shared shapes and letters
+     "hub"       the student's own page and the front page
+     "door"      the password page
+     "old"       a few early practice pages made before dark mode
+   Light or dark follows the phone or computer. data-theme on <html> forces one (used for previews). */
+
+/* ---------- colours: practice pages with a design of their own keep it, on the site's white and blue ---------- */
+@media (prefers-color-scheme:light){:root[data-ree~="page"]:not([data-theme="dark"]){--paper:#FFFFFF;--card:#F5F6FA;--line:#E3E7F0;--accent:#3C518A;--accent-soft:#E6EAF4;--mark:#DDE5F8}}
+:root[data-ree~="page"][data-theme="light"]{--paper:#FFFFFF;--card:#F5F6FA;--line:#E3E7F0;--accent:#3C518A;--accent-soft:#E6EAF4;--mark:#DDE5F8}
+
+/* ---------- colours: homework ---------- */
+:root[data-ree~="homework"]{
+--paper:#FFFFFF;--card:#F5F6FA;--ink:#1F2A4D;--muted:#5B6687;--line:#E3E7F0;--accent:#3C518A;--accent-soft:#E6EAF4;--on-accent:#FFFFFF;
+--mark:#DDE5F8;--fx:#FFF1B8;--pc-goldtxt:#80600F;--carry:#A34E12;--pc-goldbg:#EAEEF6;--pc-goldtrack:#D3DAEA;--hero:#3C518A;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-ree~="homework"]:not([data-theme="light"]){
+--paper:#131A2E;--card:#1D2746;--ink:#E8ECF7;--muted:#9AA5C6;--line:#2E3A60;--accent:#A9B8E6;--accent-soft:#26325A;--on-accent:#131A2E;
+--mark:#4A4326;--fx:#5A4E1C;--pc-goldtxt:#E2BC5A;--carry:#F0A167;--pc-goldbg:#26325A;--pc-goldtrack:#3A4672;--hero:#24305A;color-scheme:dark}}
+:root[data-ree~="homework"][data-theme="dark"]{
+--paper:#131A2E;--card:#1D2746;--ink:#E8ECF7;--muted:#9AA5C6;--line:#2E3A60;--accent:#A9B8E6;--accent-soft:#26325A;--on-accent:#131A2E;
+--mark:#4A4326;--fx:#5A4E1C;--pc-goldtxt:#E2BC5A;--carry:#F0A167;--pc-goldbg:#26325A;--pc-goldtrack:#3A4672;--hero:#24305A;color-scheme:dark}
+
+/* Preply version: pink labels */
+:root[data-ree~="preply"]{--pc-goldtxt:#B32E68}
+@media (prefers-color-scheme:dark){:root[data-ree~="preply"]:not([data-theme="light"]){--pc-goldtxt:#FF9CC2}}
+:root[data-ree~="preply"][data-theme="dark"]{--pc-goldtxt:#FF9CC2}
+
+/* ---------- colours: Fix File ---------- */
+:root[data-ree~="fixfile"]{
+--bg:#FFFFFF;--tint:#F3F5FA;--surface:#FFFFFF;--fg:#1F2A4D;--navy:#3C518A;--muted:#5B6687;--line:#DADEE9;--gold:#80600F;--mid:#80600F;--gold-soft:#E6EAF4;
+--ok:#3C518A;--ok-soft:#E6EAF4;--hero:#3C518A;--easy:#E6F4EA;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-ree~="fixfile"]:not([data-theme="light"]){
+--bg:#131A2E;--tint:#1A2340;--surface:#1D2746;--fg:#E8ECF7;--navy:#A9B8E6;--muted:#9AA5C6;--line:#2E3A60;--gold:#E0B65A;--mid:#E0B65A;--gold-soft:#26325A;
+--ok:#A9B8E6;--ok-soft:#26325A;--hero:#24305A;--easy:#1D3A28;color-scheme:dark}}
+:root[data-ree~="fixfile"][data-theme="dark"]{
+--bg:#131A2E;--tint:#1A2340;--surface:#1D2746;--fg:#E8ECF7;--navy:#A9B8E6;--muted:#9AA5C6;--line:#2E3A60;--gold:#E0B65A;--mid:#E0B65A;--gold-soft:#26325A;
+--ok:#A9B8E6;--ok-soft:#26325A;--hero:#24305A;--easy:#1D3A28;color-scheme:dark}
+
+/* ---------- colours: the student's own page ---------- */
+:root[data-ree~="hub"]{
+--bg:#FFFFFF;--card:#F5F6FA;--ink:#1F2A4D;--body-text:#4B5B70;--dim:#5A6378;--border:#DCE1EB;--fill:#1F2A4D;--fill-hover:#3C518A;--on-fill:#FFFFFF;
+--link:#3C518A;--gold-soft:#E6EAF4;--on-soft:#3C518A;--goldtxt:#80600F;--chip:#E7EBF3;--okbg:#E3F3E7;--oktxt:#1F7A3A;--msg:#B0413E;--field:#FFFFFF;
+--band:linear-gradient(135deg,#1F2A4D 0%,#3C518A 62%,#6F81A8 100%);--panel:#1F2A4D;
+--shadow:0 1px 2px rgba(31,42,77,.05),0 8px 24px rgba(31,42,77,.08);color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-ree~="hub"]:not([data-theme="light"]){
+--bg:#131A2E;--card:#1D2746;--ink:#E8ECF7;--body-text:#C3CBE6;--dim:#9AA5C6;--border:#2E3A60;--fill:#A9B8E6;--fill-hover:#C3CEF0;--on-fill:#131A2E;
+--link:#A9B8E6;--gold-soft:#26325A;--on-soft:#C3CEF0;--goldtxt:#E0B65A;--chip:#26325A;--okbg:#1D3A28;--oktxt:#7FD1A6;--msg:#E88F7D;--field:#131A2E;
+--band:linear-gradient(135deg,#1A2340 0%,#24305A 62%,#3C518A 100%);--panel:#24305A;
+--shadow:0 1px 2px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-ree~="hub"][data-theme="dark"]{
+--bg:#131A2E;--card:#1D2746;--ink:#E8ECF7;--body-text:#C3CBE6;--dim:#9AA5C6;--border:#2E3A60;--fill:#A9B8E6;--fill-hover:#C3CEF0;--on-fill:#131A2E;
+--link:#A9B8E6;--gold-soft:#26325A;--on-soft:#C3CEF0;--goldtxt:#E0B65A;--chip:#26325A;--okbg:#1D3A28;--oktxt:#7FD1A6;--msg:#E88F7D;--field:#131A2E;
+--band:linear-gradient(135deg,#1A2340 0%,#24305A 62%,#3C518A 100%);--panel:#24305A;
+--shadow:0 1px 2px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}
+
+/* ---------- colours: the password page ---------- */
+:root[data-ree~="door"]{
+--paper:#FFFFFF;--card:#F5F6FA;--ink:#1F2A4D;--muted:#5A6378;--line:#DCE1EB;--field:#FFFFFF;--navy:#3C518A;color-scheme:light}
+@media (prefers-color-scheme:dark){:root[data-ree~="door"]:not([data-theme="light"]){
+--paper:#131A2E;--card:#1D2746;--ink:#E8ECF7;--muted:#9AA5C6;--line:#2E3A60;--field:#131A2E;--navy:#24305A;color-scheme:dark}}
+:root[data-ree~="door"][data-theme="dark"]{
+--paper:#131A2E;--card:#1D2746;--ink:#E8ECF7;--muted:#9AA5C6;--line:#2E3A60;--field:#131A2E;--navy:#24305A;color-scheme:dark}
+[data-ree~="door"] .staticrypt-form .staticrypt-decrypt-button{color:#1F2A4D}
+
+/* ---------- early practice pages: the light page turned dark, pictures kept as they are ---------- */
+@media (prefers-color-scheme:dark){:root[data-ree~="old"]:not([data-theme="light"]){filter:invert(.92) hue-rotate(180deg);background:#fff}
+:root[data-ree~="old"]:not([data-theme="light"]) img{filter:invert(1) hue-rotate(180deg)}}
+
+/* ---------- shapes and letters: homework and Fix Files ---------- */
+:where([data-ree~="page"]) :is(body,button,input,textarea,select){font-family:"Montserrat","Helvetica Neue",Arial,sans-serif!important}
+:where([data-ree~="page"]) h1,:where([data-ree~="page"]) h2,:where([data-ree~="page"]) h3,:where([data-ree~="page"]) .term,:where([data-ree~="page"]) .grp-term,:where([data-ree~="page"]) .pc-h,:where([data-ree~="page"]) .edit .now,:where([data-ree~="page"]) .hw-title{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif!important;font-weight:800!important;letter-spacing:-.02em!important}
+:where([data-ree~="page"]) .pc-h{font-size:23px!important;line-height:1.2!important}
+:where([data-ree~="page"]) .card{border:0!important;border-radius:24px!important;box-shadow:none!important}
+:where([data-ree~="page"]) .pp-row{grid-template-columns:4.6em 1fr 5.8em!important}
+:where([data-ree~="page"]) .pp-n{white-space:nowrap}
+:where([data-ree~="page"]) .lenswitch{display:flex;gap:6px;margin-top:9px}
+:where([data-ree~="page"]) .lenswitch button{flex:1;border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 10px;font:700 12.5px "Montserrat",sans-serif;cursor:pointer}
+:where([data-ree~="page"]) .lenswitch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+:where([data-ree~="page"]) .hw-logo{border-radius:0!important;box-shadow:none!important}
+:where([data-ree~="page"]) .btn{border-radius:999px!important;font-weight:700}
+:where([data-ree~="page"]) .edit .was:has(s,.miss){text-decoration:none!important;color:var(--ink)!important}
+:where([data-ree~="page"]) .edit .was s{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px;font-weight:700}
+:where([data-ree~="page"]) .edit .was .miss{color:var(--bad);font-weight:800;padding:0 2px}
+:where([data-ree~="page"]) .edit .now u{text-decoration:underline;text-decoration-color:#D9AE4A;text-decoration-thickness:3px;text-underline-offset:4px}
+
+/* ---------- Fix File cards ---------- */
+:root[data-ree~="cards"]{--display:"Montserrat","Helvetica Neue",Arial,sans-serif;--body:"Montserrat","Helvetica Neue",Arial,sans-serif}
+:where([data-ree~="cards"]) .logo,:where([data-ree~="cards"]) .hero .logo{border-radius:0!important;box-shadow:none!important}
+:where([data-ree~="cards"]) .hero .logo{width:auto!important;max-width:150px!important;max-height:210px!important;opacity:.38}
+@media(max-width:600px){:where([data-ree~="cards"]) .hero .logo{max-width:84px!important;max-height:116px!important}}
+:where([data-ree~="cards"]) .hint{font-style:normal!important}
+:where([data-ree~="cards"]) .rev,:where([data-ree~="cards"]) .tier,:where([data-ree~="cards"]) .pushsum,:where([data-ree~="cards"]) .send,:where([data-ree~="cards"]) .gift,:where([data-ree~="cards"]) .msg{border:0!important;border-radius:20px!important;background:var(--tint)!important}
+:where([data-ree~="cards"]) .card{background:var(--surface)!important}
+:where([data-ree~="cards"]) .card.easy,:where([data-ree~="cards"]) .card.g{background:var(--easy,#E6F4EA)!important;box-shadow:inset 0 0 0 2px #2f8a4e!important}
+
+/* ---------- easy to read in both modes ---------- */
+:where([data-ree~="homework"]) .hw-hero{background:var(--hero)!important}
+:where([data-ree~="homework"]) .edit .now mark.fx{background:var(--fx);color:var(--ink)}
+:where([data-ree~="fixfile"]) .hero{background:var(--hero)}
+:where([data-ree~="cards"]) .hint{opacity:1}
+:where([data-ree~="fixfile"]) .chip small{opacity:1}
+:where([data-ree~="fixfile"]) :is(.plan,.boardhead,.thanks) .eyebrow{color:var(--gold)}
+:where([data-ree~="fixfile"]) .orig summary{opacity:1}
+:where([data-ree~="fixfile"]) .steps li::before{background:#D9AE4A}
+:where([data-ree~="fixfile"]) .cbtn.wa{background:#D9AE4A;border-color:#D9AE4A}
+:where([data-ree~="fixfile"]) .card.kept{opacity:.85}
+:where([data-ree~="fixfile"]) .card.kept .orig summary{opacity:1}
+:where([data-ree~="fixfile"]) .card.seen{background:var(--ok-soft)!important;opacity:.88}
+:where([data-ree~="fixfile"]) .seenbtn{border-color:var(--navy);color:var(--navy)}
+:where([data-ree~="fixfile"]) .seenbtn[aria-pressed="true"]{background:var(--navy);color:var(--bg)}
+:where([data-ree~="fixfile"]) .rprog{color:var(--navy)}
+:where([data-ree~="fixfile"]) .meter i.g{background:var(--navy)!important}
+:where([data-ree~="homework"]) body.rv-on .rvbtn{color:var(--on-accent)!important}
+:where([data-ree~="homework"]) .pc-num{color:var(--pc-goldtxt)!important}
