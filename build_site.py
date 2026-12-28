@@ -796,7 +796,7 @@ if(D.used){t(String(D.num),78,520,"800 140px","#FFFFFF");t(D.reach?"final push s
 var top=690,tall=450,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),shape=function(d,shut){var q=new Path2D();q.addPath(new Path2D(d+(shut?"V240H0Z":"")),m);return q};
 x.fillStyle="rgba(255,255,255,.07)";x.fill(shape(D.c,1));
 if(D.used){x.fillStyle=D.green?"rgba(74,162,88,.7)":"rgba(255,255,255,.2)";x.fill(shape(D.f,1))}
-if(D.reach){var g=x.createLinearGradient(W*(D.reach-.07),0,W*(D.reach+.07),0);g.addColorStop(0,"rgba(74,162,88,.7)");g.addColorStop(1,"rgba(74,162,88,0)");x.fillStyle=g;x.fill(shape(D.f,1))}
+if(D.reach){var g=x.createLinearGradient(W*(D.reach-.02),0,W*(D.reach+.06),0);g.addColorStop(0,"rgba(74,162,88,.7)");g.addColorStop(1,"rgba(74,162,88,0)");x.fillStyle=g;x.fill(shape(D.f,1))}
 x.strokeStyle="#EFBB49";x.lineWidth=6;x.stroke(shape(D.c));
 if(D.used)t("ceiling "+D.worked,W-60,top+tall*(1-D.tall)-28,"600 34px","#FFFFFF","right");
 t("realenglisherrors.com",W/2,1262,"700 34px","#FFFFFF","center");
@@ -848,7 +848,7 @@ def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
     share = ""
     if prog:
         wk, worked, used = prog["hist"][-1]
-        ceil, floor, tall, _ = mountain(prog)
+        ceil, floor, tall = mountain(prog)
         n = prog["cycle"]
         line = (f"I just finished {n} sessions of working on my own English errors with Bianca." if prog.get("day") == 2 else
                 f"I'm in session {wk} of {n} of working on my own English errors with Bianca.")

@@ -3,7 +3,7 @@
 Usage: python3 site_look.py page.html [more.html ...]   (works anywhere: repo, Cowork, claude.ai sandbox)
 Generated from restyle.py (the repo runs restyle.py over src/exercises on every build.sh)."""
 
-import glob, re, sys
+import glob, math, re, sys
 START, END = "<!--ree-site-look-->", "<!--/ree-site-look-->"
 LOOK_URL = "https://realenglisherrors.github.io/practice/look.css"
 FONT = '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
@@ -234,13 +234,19 @@ def after_final(p, final):
     used, total = int(final["used"]), max(int(final.get("total") or 0), p["hist"][-1][1], int(final["used"]))
     w = n if day == 2 else n - 1
     floor = used if day == 2 else max(p["hist"][-1][2], used)
-    # how far the green goes: the same share of the mountain as the number says (102 of 157 = 65% of the width). By weeks it stopped at 45%
-    # and looked like less than the student did (Bianca, Dec 28, 2026: "the green doesn't look right either").
-    reach = 1 if day == 2 else used / total
-    return {**p, "hist": [h for h in p["hist"] if h[0] < w] + [[w, total, floor]], "eye": f"Week {w} of {n}", "day": day, "push_used": used, "reach": reach}
+    # Day 1: how far the push got. The classes that were tested take their share of the width (105 of 157 cards = 67%), so the green looks like the number.
+    # A last class that is mostly not green was cut off by the end of the lesson: only its green cards count as tested.
+    by = sorted([int(a), int(b), int(c)] for a, b, c in final.get("by") or [] if int(c))
+    done = len(by) if day == 2 else max([i + 1 for i, x in enumerate(by) if x[1]] or [0])
+    if by and day == 1 and done and by[done - 1][1] / by[done - 1][2] < .75:
+        a, b, c = by[done - 1]
+        by[done - 1:done] = [[a, b, b], [a, 0, c - b]]
+    reach = 1 if day == 2 else sum(x[2] for x in by[:done]) / sum(x[2] for x in by) if by else used / total
+    return {**p, "hist": [h for h in p["hist"] if h[0] < w] + [[w, total, floor]], "eye": f"Week {w} of {n}", "day": day, "push_used": used, "reach": reach,
+            "by": by, "done": done}
 
 
-EDGE = .07  # how soft the end of the green is after Push day 1, as a share of the width (no hard wall)
+EDGE = (.02, .06)  # where the green fades out after Push day 1, before and after the last tested card, as shares of the width (no hard wall)
 MW, MH = 390, 240  # the mountain is drawn in this box and stretched to the width of the page
 
 
@@ -266,14 +272,45 @@ def mountain(p):
             h = (v[0] - u[0]) / 3
             o += f"C{u[0] + h:.1f},{u[1] + m[i] * h:.1f} {v[0] - h:.1f},{v[1] - m[i + 1] * h:.1f} {v[0]:.1f},{v[1]:.1f}"
         return o
-    return curve([(X(w), Y(t)) for w, t, _ in rows]), curve([(X(w), Y(f)) for w, _, f in rows]), tall, X
+    if p.get("by"):
+        return push_mountain(p["by"], p["done"], p["reach"], tall, curve) + (tall,)
+    return curve([(X(w), Y(t)) for w, t, _ in rows]), curve([(X(w), Y(f)) for w, _, f in rows]), tall
+
+
+GAP = 14  # the smallest gap, so that one missed card can be seen
+
+
+def push_mountain(by, done, reach, tall, curve):
+    """The two lines in the final push. The gap shows only the push (Bianca, Dec 28, 2026: "it should still show a gap where one exists for areas she
+    didn't solidify"): it opens in a class where a tested card was not Easy, as deep as the share of that class's cards, and closes where all were Easy.
+    Cards not tested yet are no gap: the gray part goes up to the gold line."""
+    total, left = sum(x[2] for x in by), len(by) - done
+    xs, ys, v = [0], [0], 0
+    for i, (_, _, c) in enumerate(by):
+        v += c
+        xs.append(MW * (reach * (i + 1) / done if i < done else reach + (1 - reach) * (i + 1 - done) / left))
+        ys.append(MH * tall * v / total)
+    ceil = curve([(x, MH - y) for x, y in zip(xs, ys)])
+    # the same curve, point by point, lowered inside each class that has a gap
+    N = [float(x) for x in re.findall(r"-?[\d.]+", ceil)]
+    pts, at = [], (N[0], N[1])
+    for i, (_, a, c) in enumerate(by):
+        q = [at] + [(N[k], N[k + 1]) for k in range(2 + 6 * i, 8 + 6 * i, 2)]
+        miss = 1 - a / c if i < done else 0
+        for k in range(1 if i else 0, 13):
+            t = k / 12
+            x, y = (sum(w * z[e] for w, z in zip(((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3), q)) for e in (0, 1))
+            deep = min(max(miss * (MH - y), GAP), MH - y) if miss else 0
+            pts.append((x, y + deep * math.sin(math.pi * t) ** 2))
+        at = q[3]
+    return ceil, "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
 
 def floor_chart(p):
     """The chart as HTML: one main number, the mountain with the gold ceiling line, the ceiling's number at its end. After Push day 1 the number is
     the push so far, so it matches the green (Bianca: "This looks slightly too crazy"). Nothing moves
     (Bianca, Dec 28, 2026: "let's get rid of animations just for now")."""
-    ceil, floor, tall, _ = mountain(p)
+    ceil, floor, tall = mountain(p)
     week, worked, used = p["hist"][-1]
     n, day, pushed, reach = p["cycle"], p.get("day"), p.get("push_used") or 0, p.get("reach") or 0
     shut = f"V{MH}H0Z"
@@ -282,7 +319,7 @@ def floor_chart(p):
     return (f'<div class="flc{" green" if day == 2 else ""}"><b class="flc-n{"" if num else " off"}">{num}</b><span class="flc-l">{words}</span>'
             + f'<div class="flc-m"><svg viewBox="0 0 {MW} {MH}" preserveAspectRatio="none" role="img" aria-label="{alt}">'
             f'<path class="flc-band" d="{ceil}{shut}"/>' + (f'<path class="flc-fl" d="{floor}{shut}"/>' if used else "")
-            + (f'<linearGradient id="flc-k" gradientUnits="userSpaceOnUse" x1="{MW * (reach - EDGE):.1f}" x2="{MW * (reach + EDGE):.1f}"><stop class="flc-s"/><stop class="flc-s" offset="1" stop-opacity="0"/></linearGradient>'
+            + (f'<linearGradient id="flc-k" gradientUnits="userSpaceOnUse" x1="{MW * (reach - EDGE[0]):.1f}" x2="{MW * (reach + EDGE[1]):.1f}"><stop class="flc-s"/><stop class="flc-s" offset="1" stop-opacity="0"/></linearGradient>'
                f'<path class="flc-r" fill="url(#flc-k)" d="{floor}{shut}"/>' if day == 1 and reach else "")
             + f'<path class="flc-cl" d="{ceil}"/></svg><span class="flc-c" aria-hidden="true" style="bottom:{tall * 100:.1f}%">ceiling {worked}</span></div></div>')
 
