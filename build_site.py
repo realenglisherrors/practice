@@ -752,7 +752,7 @@ function get(k){try{return localStorage.getItem(k)}catch(x){return null}}
 if(c){next=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).filter(function(x){return x>now-50*6e4}).sort(function(a,b){return a-b})[0];
 if(next){var z=c.getAttribute("data-z"),o={weekday:"short",month:"short",day:"numeric"},t={hour:"numeric",minute:"2-digit"};if(z){o.timeZone=z;t.timeZone=z}
 var D=next.toLocaleDateString("en-US",o),T=next.toLocaleTimeString("en-US",t);if(D===now.toLocaleDateString("en-US",o))D="Today";$("p",c).textContent=D+" \\u00b7 "+T;
-$("small",J).innerHTML="";$("small",J).append(D,document.createElement("br"),T)}}
+if(J){$("small",J).innerHTML="";$("small",J).append(D,document.createElement("br"),T)}}}
 var f=h&&h.getAttribute("data-hw"),rev=h&&h.getAttribute("data-rev")==="1",sent=h&&!rev&&get("ree-sent:"+f),cur=$(".rm .cur");
 /* the one step for now */
 function pick(){
