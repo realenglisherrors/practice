@@ -8,7 +8,7 @@ Sources of truth:
 Run:  python3 build_site.py
 """
 import datetime, json, re, html, os, shutil, hashlib, secrets, unicodedata
-from site_look import MW, after_final, floor_chart, look_links, mountain, progress_of
+from site_look import after_final, floor_chart, look_links, mountain, progress_of
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 students = json.load(open(f"{ROOT}/private/students.json"))
@@ -791,13 +791,13 @@ function draw(){if(!logo.complete||!logo.naturalWidth)return;var W=1080,H=1350,c
 x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,84,84,132,132*logo.naturalHeight/logo.naturalWidth);
 function t(s,px,y,f,col,al){x.font=f+" "+F;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,px,y)}
 t(D.week,84,372,"600 34px","#FFFFFF");
-if(D.used){t(String(D.used),76,540,"800 180px","#FFFFFF");t("my new floor",84,600,"600 38px","#FFFFFF")}else{t(String(D.worked),76,540,"800 180px","#EFBB49");t("my ceiling",84,600,"600 38px","#FFFFFF")}
+if(D.used){t(String(D.num),78,520,"800 140px","#FFFFFF");t(D.reach?"final push so far":"my new floor",84,600,"600 38px","#FFFFFF")}else{t(String(D.worked),78,520,"800 140px","#EFBB49");t("my ceiling",84,600,"600 38px","#FFFFFF")}
 /* the same mountain as on the page */
 var top=690,tall=450,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),shape=function(d,shut){var q=new Path2D();q.addPath(new Path2D(d+(shut?"V240H0Z":"")),m);return q};
-x.fillStyle="rgba(255,255,255,.14)";x.fill(shape(D.c,1));
-if(D.used){x.fillStyle=D.green?"#4AA258":"#FFFFFF";x.fill(shape(D.f,1))}
-if(D.reach){x.save();x.beginPath();x.rect(0,top,W*D.reach,tall);x.clip();x.fillStyle="#4AA258";x.fill(shape(D.f,1));x.restore()}
-x.strokeStyle="#EFBB49";x.lineWidth=10;x.stroke(shape(D.c));
+x.fillStyle="rgba(255,255,255,.07)";x.fill(shape(D.c,1));
+if(D.used){x.fillStyle=D.green?"rgba(74,162,88,.7)":"rgba(255,255,255,.2)";x.fill(shape(D.f,1))}
+if(D.reach){var g=x.createLinearGradient(W*(D.reach-.07),0,W*(D.reach+.07),0);g.addColorStop(0,"rgba(74,162,88,.7)");g.addColorStop(1,"rgba(74,162,88,0)");x.fillStyle=g;x.fill(shape(D.f,1))}
+x.strokeStyle="#EFBB49";x.lineWidth=6;x.stroke(shape(D.c));
 if(D.used)t("ceiling "+D.worked,W-60,top+tall*(1-D.tall)-28,"600 34px","#FFFFFF","right");
 t("realenglisherrors.com",W/2,1262,"700 34px","#FFFFFF","center");
 c.toBlob(function(o){if(o)file=new File([o],"my-english.png",{type:"image/png"})},"image/png")}
@@ -848,12 +848,12 @@ def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
     share = ""
     if prog:
         wk, worked, used = prog["hist"][-1]
-        ceil, floor, tall, X = mountain(prog)
+        ceil, floor, tall, _ = mountain(prog)
         n = prog["cycle"]
         line = (f"I just finished {n} sessions of working on my own English errors with Bianca." if prog.get("day") == 2 else
                 f"I'm in session {wk} of {n} of working on my own English errors with Bianca.")
-        data = {"week": f"Session {wk} of {n}", "c": ceil, "f": floor, "tall": round(tall, 3), "used": used, "worked": worked, "green": prog.get("day") == 2,
-                "reach": round(min(1, X(prog["reach"]) / MW), 3) if prog.get("day") == 1 and prog.get("reach") else 0, "text": line + "\nrealenglisherrors.com"}
+        data = {"week": f"Session {wk} of {n}", "c": ceil, "f": floor, "tall": round(tall, 3), "used": used, "num": prog["push_used"] if prog.get("day") == 1 else used, "worked": worked, "green": prog.get("day") == 2,
+                "reach": round(prog["reach"], 3) if prog.get("day") == 1 else 0, "text": line + "\nrealenglisherrors.com"}
         share = f"<button type=\"button\" id=\"share\" data-s='{e(json.dumps(data), quote=True)}'>Share</button>"
     panels = [x for x in panels if x[2]]
     tools = "".join(f'<button type="button" data-open="{i}" aria-controls="{i}" aria-expanded="false">{lbl}</button>' for i, lbl, _ in panels) + share

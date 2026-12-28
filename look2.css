@@ -147,18 +147,19 @@
 
 /* ---------- the floor and ceiling chart: homework, and the student's own page (white floor on navy there). Nothing moves ---------- */
 [data-ree~="preply"]{--ceil:#FF7AAC;--ceil-num:#FF7AAC}
-[data-ree~="hub"] .flc{--floor:#FFFFFF;--floor-num:#FFFFFF;--ink:#FFFFFF;--muted:#FFFFFF;--under:rgba(255,255,255,.14)}
+[data-ree~="hub"] .flc{--floor:#FFFFFF;--floor-num:#FFFFFF;--ink:#FFFFFF;--muted:#FFFFFF;--under:rgba(255,255,255,.07)}
 .flc.green{--floor:var(--done)}
 .flc-n{display:block;font:800 var(--t-big)/1 "Montserrat",sans-serif;letter-spacing:-.03em;color:var(--floor-num);font-variant-numeric:lining-nums}
 .flc-n.off{opacity:.4}
-.flc-l,.flc-p{display:block;margin-top:4px;font:600 var(--t)/1.3 "Montserrat",sans-serif;color:var(--ink)}
-.flc-p{margin-top:0;font-size:var(--t-s);font-weight:500;color:var(--muted)}
+.flc-l{display:block;margin-top:4px;font:600 var(--t)/1.3 "Montserrat",sans-serif;color:var(--ink)}
 .flc-m{position:relative;height:150px;margin-top:14px}
 .flc-m svg{display:block;width:100%;height:100%;overflow:visible}
 .flc-band{fill:var(--under,var(--accent-soft))}
-.flc-fl{fill:var(--floor)}
-.flc-r{fill:var(--done)}
-.flc-cl{fill:none;stroke:var(--ceil);stroke-width:3.5px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.flc-fl{fill:var(--floor);fill-opacity:.2}
+.flc.green .flc-fl{fill-opacity:.7}
+.flc-r{fill-opacity:.7}
+.flc-s{stop-color:var(--done)}
+.flc-cl{fill:none;stroke:var(--ceil);stroke-width:2px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .flc-c{position:absolute;right:0;margin-bottom:9px;font:500 var(--t-s)/1.2 "Montserrat",sans-serif;color:var(--ink)}
 .flc-todo{margin:14px 0 0;font-size:var(--t)}
 
@@ -177,8 +178,8 @@ background:var(--top);color:var(--top-ink);overflow-x:clip}
 .calm .joinbar[hidden]{display:none}
 .calm .who{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .calm .flc{margin-top:30px}
-.calm .flc-n{font-size:calc(var(--t-big)*3);letter-spacing:-.05em;margin-left:-.05em}
-.calm .flc-m{width:100vw;margin:22px 0 0 calc(50% - 50vw);height:230px}
+.calm .flc-n{font-size:calc(var(--t-big)*1.6);letter-spacing:-.03em;margin-left:-.03em}
+.calm .flc-m{width:100vw;margin:10px 0 0 calc(50% - 50vw);height:132px}
 .calm .flc-c{right:max(28px,calc(50vw - 212px))}
 .calm .steps{margin:28px -14px 0}
 .calm .topbar+.who+.steps{margin-top:60px}
