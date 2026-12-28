@@ -8,7 +8,7 @@ Sources of truth:
 Run:  python3 build_site.py
 """
 import datetime, json, re, html, os, shutil, hashlib, secrets, unicodedata
-from site_look import look_links
+from site_look import MW, after_final, floor_chart, look_links, mountain, progress_of
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 students = json.load(open(f"{ROOT}/private/students.json"))
@@ -259,12 +259,20 @@ var a=document.createElement("button");a.type="button";a.className="btn gold";a.
 var o=document.getElementById("nbov");a.onclick=function(){o.classList.add("on")};document.getElementById("nbx").onclick=function(){o.classList.remove("on")};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")o.classList.remove("on")})})()</script>"""
 SITE_BOOK = "https://www.realenglisherrors.com/booking-calendar/real-english-errors-12-week-cycle"
+SITE_AREA = "https://www.realenglisherrors.com/students"  # the student area on the website: calendar, move a class, a week off, plan
 
 
 def site_block(st):
     """Students who joined through realenglisherrors.com ("site": true): their booking links, top of the page. Everyone else: nothing."""
     if not st.get("site"):
         return ""
+    if st.get("new_page"):
+        return ('<div class="sec"><h2>Your schedule</h2></div><div class="hero-card sitebk">'
+                '<div class="btns"><a class="btn gold" href="' + SITE_AREA + '">Open your schedule</a></div>'
+                '<p class="desc">Book, move a class, take a week off or see your plan, on the website.</p></div>'
+                '<style>.sitebk .btns{margin-top:0!important}.sitebk .btn{box-shadow:none;min-height:46px;justify-content:center}'
+                '.sitebk .btn.ghost{background:transparent;border:2px solid var(--fill);color:var(--ink)}'
+                '@media(max-width:600px){.sitebk .btns{flex-direction:column}.sitebk .btn{width:100%}}</style>')
     return ('<div class="sec"><h2>Your sessions</h2></div><div class="hero-card sitebk">'
             '<div class="btns"><a class="btn gold" href="' + SITE_BOOK + '">Book your sessions</a>'
             '<a class="btn ghost" href="https://www.realenglisherrors.com/my-bookings">My bookings</a>'
@@ -734,6 +742,192 @@ document.getElementById("tcp").onclick=function(ev){{ev.preventDefault();if(empt
 }})()</script>"""
 
 
+# --- the student's own page (Bianca, Dec 28, 2026): "something so clean and intuitive that it's motivating and a pleasure to use" ---
+# The first screen is the mountain and the one step for now. Under it "Your roadmap": every session, words first, faint until it is done. Join is always
+# at the top with the next class. Fix File, Payments and Share are buttons on the front; the archive and the rest are at the end. Nothing moves. Shapes and colours: look.css.
+CALM_JS = """<script>(function(){
+var $=function(q,e){return (e||document).querySelector(q)},all=function(q,e){return [].slice.call((e||document).querySelectorAll(q))};
+var S=$(".steps"),K=all(".jc",S),c=$("[data-t]",S),h=$("[data-hw]",S),alt=$("[data-alt]",S),end=$("[data-end]",S),J=$(".joinbar"),now=new Date(),next=null;
+function get(k){try{return localStorage.getItem(k)}catch(x){return null}}
+if(c){next=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).filter(function(x){return x>now-50*6e4}).sort(function(a,b){return a-b})[0];
+if(next){var z=c.getAttribute("data-z"),o={weekday:"short",month:"short",day:"numeric"},t={hour:"numeric",minute:"2-digit"};if(z){o.timeZone=z;t.timeZone=z}
+var D=next.toLocaleDateString("en-US",o),T=next.toLocaleTimeString("en-US",t);if(D===now.toLocaleDateString("en-US",o))D="Today";$("p",c).textContent=D+" \\u00b7 "+T;
+$("small",J).innerHTML="";$("small",J).append(D,document.createElement("br"),T)}}
+var f=h&&h.getAttribute("data-hw"),rev=h&&h.getAttribute("data-rev")==="1",sent=h&&!rev&&get("ree-sent:"+f),cur=$(".rm .cur");
+/* the one step for now */
+function pick(){
+if(end&&!next)return end;
+if(next&&next-now<60*6e4)return c;                      /* an hour before class until it ends: Join */
+if(alt)return alt;                                      /* no homework this session, or the final sessions: the Fix File */
+if(!h)return c||K[0];
+if(rev)return get("ree-seen:"+f)?c||h:h;
+if(sent)return c||h;
+var due=h.getAttribute("data-due");
+return due&&now-new Date(due+"T23:59:59")>864e5?c||h:h}
+if(sent){$("p",h).textContent="Sent";$("a",h).textContent="Open";if(cur)cur.className="done"}
+if(rev)all('a[href$="'+f+'"]').forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("ree-seen:"+f,"1")}catch(x){}})});
+var N=pick();K.forEach(function(k){k.hidden=k!==N});
+if(J)J.hidden=N===c;                                    /* one Join at a time */
+if(N===h&&rev){var r=$(".rm li[data-l] .rv");if(r)r.classList.add("nw")}
+if(N===c||N===alt){var p=$(".rm [data-push]");if(p)p.className="cur"}
+/* the buttons on the front: a tap opens the part under them, another tap closes it; the arrow folds the buttons away (remembered on this phone) */
+var G=$(".tools"),B=all("[data-open]",G),P=all(".panel",G),F=$(".fold",G);
+function open(id){P.forEach(function(p){p.hidden=p.id!==id});B.forEach(function(b){b.setAttribute("aria-expanded",String(b.getAttribute("data-open")===id))})}
+B.forEach(function(b){b.onclick=function(){open(b.getAttribute("aria-expanded")==="true"?"":b.getAttribute("data-open"))}});
+function fold(on){G.classList.toggle("shut",on);F.setAttribute("aria-expanded",String(!on));if(on)open("")}
+F.onclick=function(){var on=!G.classList.contains("shut");fold(on);try{localStorage.setItem("ree-fold",on?"1":"")}catch(x){}};
+if(get("ree-fold"))fold(true);
+if($(".paybar.due")){G.classList.add("due");var q=$('[data-open="p-pay"]',G);q.classList.add("due");q.setAttribute("aria-label","Payments: something to pay")}
+all("[data-go]").forEach(function(b){b.onclick=function(){if(b.getAttribute("data-go")==="share")$("#share").click();else $("#rest").scrollIntoView()}});
+var pd=$(".paybar details");if(pd)pd.open=true;
+addEventListener("pageshow",function(e){if(e.persisted)location.reload()});
+})()</script>"""
+
+SHARE_PIC_JS = """<script>(function(){
+/* Share: a picture of where the student is now, and one line of text. No price, no code, no steps (Bianca: "I don't want it just to feel like an ad"). */
+var b=document.getElementById("share");if(!b)return;var D=JSON.parse(b.getAttribute("data-s")),file=null;
+var logo=new Image();logo.onload=draw;logo.src=document.querySelector(".topbar img").src;if(document.fonts)document.fonts.load("800 40px Montserrat").then(draw,draw);
+function draw(){if(!logo.complete||!logo.naturalWidth)return;var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),F="Montserrat, Arial, sans-serif";
+x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,84,84,132,132*logo.naturalHeight/logo.naturalWidth);
+function t(s,px,y,f,col,al){x.font=f+" "+F;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,px,y)}
+t(D.week,84,372,"600 34px","#FFFFFF");
+if(D.used){t(String(D.used),76,540,"800 180px","#FFFFFF");t("my new floor",84,600,"600 38px","#FFFFFF")}else{t(String(D.worked),76,540,"800 180px","#EFBB49");t("my ceiling",84,600,"600 38px","#FFFFFF")}
+/* the same mountain as on the page */
+var top=690,tall=450,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),shape=function(d,shut){var q=new Path2D();q.addPath(new Path2D(d+(shut?"V240H0Z":"")),m);return q};
+x.fillStyle="rgba(255,255,255,.14)";x.fill(shape(D.c,1));
+if(D.used){x.fillStyle=D.green?"#4AA258":"#FFFFFF";x.fill(shape(D.f,1))}
+if(D.reach){x.save();x.beginPath();x.rect(0,top,W*D.reach,tall);x.clip();x.fillStyle="#4AA258";x.fill(shape(D.f,1));x.restore()}
+x.strokeStyle="#EFBB49";x.lineWidth=10;x.stroke(shape(D.c));
+if(D.used)t("ceiling "+D.worked,W-60,top+tall*(1-D.tall)-28,"600 34px","#FFFFFF","right");
+t("realenglisherrors.com",W/2,1262,"700 34px","#FFFFFF","center");
+c.toBlob(function(o){if(o)file=new File([o],"my-english.png",{type:"image/png"})},"image/png")}
+b.onclick=function(){if(!file)return;var say=function(m){var o=b.textContent;b.textContent=m;setTimeout(function(){b.textContent=o},2200)};
+if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:D.text}).catch(function(){});return}
+var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click();
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(D.text).then(function(){say("Saved, text copied")},function(){say("Picture saved")});else say("Picture saved")};
+})()</script>"""
+
+
+def homework_source(c):
+    """The homework page before it is locked: its numbers and due date are read from it. "" when it is not here."""
+    for f in (f"{ROOT}/src/{c['href']}".replace("%20", " "),):
+        if os.path.exists(f):
+            return open(f, encoding="utf-8").read()
+    return ""
+
+
+def due_of(src):
+    """(day as 2026-12-27 or "", words) from a homework's own Due line, which already follows the calendar."""
+    m = re.search(r'class="due">Due: ([^<]+)<', src)
+    if not m:
+        return "", ""
+    d, made = re.search(r"([A-Z][a-z]+) (\d{1,2})$", m[1]), re.search(r'"date":\s*"([A-Z][a-z]+ \d{1,2}, \d{4})"', src)
+    try:
+        start = datetime.datetime.strptime(made[1], "%B %d, %Y")
+        day = datetime.datetime.strptime(f"{d[1]} {d[2]}, {start.year}", "%B %d, %Y")
+        if (start - day).days > 180:
+            day = day.replace(year=start.year + 1)
+        return f"{day:%Y-%m-%d}", f"Due {day:%a, %b} {day.day}"
+    except (TypeError, ValueError):
+        return "", f"Due {m[1]}"
+
+
+def photo_css():
+    """Bianca's round photo for the homework reviews on the roadmap: the same one as in the homework review (private/review_only.html)."""
+    try:
+        m = re.search(r"data:image/jpeg;base64,[A-Za-z0-9+/=]+", open(f"{ROOT}/private/review_only.html", encoding="utf-8").read())
+    except OSError:
+        m = None
+    return f"<style>.rm .rv.on i{{background-image:url({m[0]})}}</style>" if m else ""
+
+
+def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
+    """The first screen (Join, mountain, the step for now), the buttons that open their part in place, the roadmap, and what is seldom needed (rest)
+    at the end. panels: [(id, label, html)], empty ones are left out."""
+    e = html.escape
+    share = ""
+    if prog:
+        wk, worked, used = prog["hist"][-1]
+        ceil, floor, tall, X = mountain(prog)
+        n = prog["cycle"]
+        line = (f"I just finished {n} sessions of working on my own English errors with Bianca." if prog.get("day") == 2 else
+                f"I'm in session {wk} of {n} of working on my own English errors with Bianca.")
+        data = {"week": f"Session {wk} of {n}", "c": ceil, "f": floor, "tall": round(tall, 3), "used": used, "worked": worked, "green": prog.get("day") == 2,
+                "reach": round(min(1, X(prog["reach"]) / MW), 3) if prog.get("day") == 1 and prog.get("reach") else 0, "text": line + "\nrealenglisherrors.com"}
+        share = f"<button type=\"button\" id=\"share\" data-s='{e(json.dumps(data), quote=True)}'>Share</button>"
+    panels = [x for x in panels if x[2]]
+    tools = "".join(f'<button type="button" data-open="{i}" aria-controls="{i}" aria-expanded="false">{lbl}</button>' for i, lbl, _ in panels) + share
+    tools = (f'<section class="tools" aria-label="Your things"><div class="tb">{tools}<button type="button" class="fold" aria-expanded="true" aria-label="Show or hide the buttons"><span>More</span><i></i></button></div>'
+             + "".join(f'<div class="panel" id="{i}" hidden>{h}</div>' for i, _, h in panels) + "</section>") if tools else ""
+    dates = st.get("next_class") or st.get("upcoming_classes")
+    join = f'<a href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener">Join</a>' if st.get("meet") else ""
+    bar = f'<div class="joinbar"><small></small>{join}</div>' if (join or dates) and not over else ""
+    return (photo_css() + '<header class="topp"><div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar
+            + f'</div><h1 class="who">{who}</h1>' + (floor_chart(prog) if prog else "") + steps + "</header>" + tools + road
+            + (f'<section class="rest" id="rest">{rest}</section>' if rest else "")
+            + CALM_JS + (SHARE_PIC_JS if share else ""))
+
+
+def step_card(ses, title, line="", button="", href="", opens="", attrs=""):
+    """One possible step for now: which session, what it is, one line, one button. The page shows one of them (CALM_JS)."""
+    b = (f'<a href="{href}"{" target=_blank rel=noopener" if "/meet-" in href else ""}>{button}</a>' if href else
+         f'<button type="button" data-go="{opens}">{button}</button>' if opens else "")
+    return f'<section class="jc"{attrs}>{f"<small>{ses}</small>" if ses else ""}<h2>{title}</h2><p>{line}</p>{b}</section>'
+
+
+def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
+    """Every step that can be the one for now: the newest homework or its review, the Fix File, the next class, the finished picture."""
+    e = html.escape
+    ses = lambda n: (f"{name} &middot; " if name else "") + f"Session {n} of {total + 2}"
+    fixgo = dict(button="Open my Fix File", href=f"../../{e(fix)}") if fix else {}
+    out = ""
+    c = bywk.get(latest)
+    if c:
+        rev, day, due = reviewed(c), "", ""
+        if not rev:
+            day, due = due_of(homework_source(c))
+        out += step_card(ses(latest), "Homework review" if rev else "Homework", "" if rev else due, "See my review" if rev else "Start", f"../../{c['href']}",
+                         attrs=f' data-hw="{e(c["href"].split("/")[-1])}" data-rev="{int(rev)}" data-due="{day}"')
+    elif latest and week == latest:
+        out += step_card(ses(latest), "No homework this session", "Look through your Fix File" if fix else "", **fixgo, attrs=" data-alt")
+    if week > total and not over and fix:
+        out += step_card(ses(week), "Fix File", "Look through it before our class", **fixgo, attrs=" data-alt")
+    dates = st.get("next_class") or st.get("upcoming_classes")
+    if dates or (not over and (st.get("meet") or not latest)):
+        n = week + 1
+        z = f' data-z="{e(st["tz"])}"' if st.get("tz") else ""
+        out += step_card(ses(n) if n <= total + 2 and not over else "", "Production Push" if total < n <= total + 2 and not over else "Next class", "" if latest else "Your first homework appears here after it",
+                         "Join" if st.get("meet") else "", f"../../exercises/meet-{st['id']}.html" if st.get("meet") else "",
+                         attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}')
+    if over:
+        out += step_card(ses(min(week, total + 2)), "Your picture is complete", "", "Share", opens="rest" if sharing else "share", attrs=" data-end")
+    return f'<div class="steps">{out}</div>'
+
+
+def roadmap(bywk, latest, total, week, fix, over, sharing):
+    """Every session of the round, words first (Bianca, Dec 28, 2026: "Like they see the full roadmap", "I just don't think I want it to be all pictures",
+    "Only homework is bigger and homework review is smaller", "the homework should be a button and then the review a little off to the side. Maybe same row?"). Faint = not yet, gold = now, white = done. No class here: Join is at the top."""
+    e = html.escape
+    li = lambda cls, n, body, attrs="": f'<li class="{cls}"{attrs}><b>{n}</b><div>{body}</div></li>'
+    word = lambda t, href="": f'<a class="hw bt" href="../../{e(href)}">{t}</a>' if href else f'<span class="hw{" bt" if t == "Homework" else ""}">{t}</span>'
+    out = ""
+    for n in range(1, total + 1):
+        c = bywk.get(n)
+        if not c:
+            out += li("done", n, '<span class="hw no">No homework</span>') if n <= max(latest, min(week, total)) else li("", n, word("Homework") + '<span class="rv"><i></i><span>Review</span></span>')
+            continue
+        rev = reviewed(c)
+        # an older homework whose review never went on the page shows no empty place for it
+        r = (f'<a class="rv on" aria-label="Homework review" href="../../{e(c["href"])}"><i></i><span>Review</span></a>' if rev else
+             '<span class="rv"><i></i><span>Review</span></span>' if n >= latest - 1 else "")
+        out += li("cur" if n == latest and not rev and week <= total else "done", n, word("Homework", c["href"]) + r, " data-l" if n == latest else "")
+    for n in range(total + 1, total + 3):
+        out += li("done" if week >= n or over else "", n, '<span class="hw">Production Push</span>', " data-push" if n == week + 1 and not over else "")
+    out += li("done end" if over else "end", "", word("Your finished Fix File", fix if over else ""))
+    out += li("done end" if over else "end", "", f'<button type="button" class="hw bt" data-go="{"rest" if sharing else "share"}">Your picture</button>' if over else word("Your picture"))
+    return f'<main class="rm"><h2>Your roadmap</h2><ol>{out}</ol></main>'
+
+
 shutil.rmtree(f"{ROOT}/s", ignore_errors=True)
 for st in ACTIVE:
     if st.get("members"):
@@ -811,6 +1005,62 @@ for st in ACTIVE:
     esc = html.escape(st["name"])
     out = HEAD.format(look=look_links(), robots='<meta name="robots" content="noindex">\n', title=f"{esc} · Real English Errors", css=CSS + PWA_CSS,
                       extra=PWA_HEAD.format(short=html.escape(st['name'].split()[0], quote=True)))
+    if weekly and st.get("new_page"):  # the calm page, one student at a time: "new_page": true in private/students.json (calm_page above, look2.css)
+        out = HEAD.format(look=look_links("look2.css"), robots='<meta name="robots" content="noindex">\n', title=f"{esc} · Real English Errors",
+                          css=(CSS + PWA_CSS).replace("--gold:#D9AE4A", "--gold:#EFBB49"), extra=PWA_HEAD.format(short=html.escape(st['name'].split()[0], quote=True)))
+        st_cycle = int(st.get("cycle", 1))  # the cycle (round) the student is on now, from the board
+        cur_cycle = max([k[0] for k, _ in weekly] + [st_cycle])
+        this = weekly[0]
+        total = int(st.get("homeworks", 10))
+        bywk = {k[1]: c for k, c in weekly if k[0] == cur_cycle}
+        nohw = {int(n) for n in st.get("no_homework", []) if int(n) not in bywk}  # sessions held with no homework (this cycle)
+        latest = max(set(bywk) | nohw | {0})
+        fix_now = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) >= cur_cycle
+        fixc = fix_counts(fix) if fix_now else None  # an old cycle's Fix File: its session counts don't belong on this cycle's sessions
+        push_ses = max([k for k, v in (fixc or {}).get("ses", {}).items() if k > total and v] or [0])
+        # the chart's numbers: the newest homework of this round that carries them
+        srcs = [homework_source(c) for k, c in weekly if k[0] == cur_cycle]
+        prog = next((x for x in map(progress_of, srcs) if x), None)
+        sharing = share_section(st)
+        arch = ""
+        final = st.get("final_push") if prog and int((st.get("final_push") or {}).get("cycle", 1)) == cur_cycle else None
+        over = bool(sharing) or bool(final and int(final.get("day", 2)) == 2)
+        fix_old = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) < cur_cycle
+        older = [(k, c) for k, c in weekly if k[0] < cur_cycle]
+        prev = st.get("fixfile_prev") or {}  # a finished cycle's Fix File, once "fixfile" points at the current cycle's
+        if older or fix_old or prev:
+            n_old = len(older) + (1 if fix_old else 0) + (1 if prev else 0)
+            arch += (f'<details class="arch"><summary><h2>Your archive</h2>'
+                    f'<small>Previous {WORD.lower()}{"s" if cur_cycle > 2 else ""} &middot; {n_old} item{"s" if n_old != 1 else ""}</small>'
+                    f'<span class="chev" aria-hidden="true"></span></summary><div class="rows">')
+            if prev:
+                arch += (f'<a class="row" href="../../{html.escape(prev["href"])}"><span class="badge alt">&#9733;</span>'
+                        f'<span class="wk">{WORD} {prev["cycle"]} Fix File</span><span class="sub">Final review</span><span class="go">&rarr;</span></a>')
+            if fix_old:
+                arch += (f'<a class="row" href="../../{html.escape(fix)}"><span class="badge alt">&#9733;</span>'
+                        f'<span class="wk">{WORD} {st["fixfile_cycle"]} Fix File</span><span class="sub">Final review</span><span class="go">&rarr;</span></a>')
+            arch += "".join(row_html(c, k, "../../") for k, c in older)
+            arch += "</div></details>"
+        practice = ('<div class="sec"><h2>Practice</h2></div><div class="rows">' + "".join(row_html(c, None, "../../") for c in extra) + "</div>") if extra and st.get("show_practice") else ""
+        more = (('<div class="btns"></div>' if st["id"] == "sm" else "") + sharing + keep_pack(st) + arch + practice + pwa_hint())  # .btns: where the Sample page's notebook button goes
+        week = max(latest, push_ses, total + int(final.get("day", 2)) if final else 0)
+        eye = " &middot; ".join(x for x in [esc, f"{WORD} {cur_cycle}" if cur_cycle > 1 and "cycle_word" in st else "",
+                                            f"Session {week} of {total + 2}" if week else ""] if x)
+        if final:
+            prog = after_final(prog, final)
+        rnd = f"{WORD} {cur_cycle}" if cur_cycle > 1 and "cycle_word" in st else ""
+        fx = fix if fix_now else ""
+        steps = steps_now(st, bywk, latest, total, week, fx, over, bool(sharing), rnd)
+        out = out.replace("<body>", '<body class="calm">')
+        out += calm_page(st, eye, prog, steps, roadmap(bywk, latest, total, week, fx, over, bool(sharing)), [
+            ("p-fix", "Fix File", fix_card(fix, fixc, push_ses or latest) if fix_now else ""),
+            ("p-pay", "Payments", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else ""),
+            ("p-ses", "Schedule", site_block(st))], more, over)
+        out += TAIL.replace("</body>", present_js(st) + "</body>")
+        os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
+        open(f"{ROOT}/s/{st['slug']}/index.html", "w").write(out)
+        pwa_files(st["slug"], st["name"].split()[0], st["name"])
+        continue
     btns = ""
     if st["meet"]:
         btns += f'<a class="btn" href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener"><i></i>Join my class on Google Meet</a>'

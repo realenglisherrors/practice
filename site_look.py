@@ -9,24 +9,25 @@ LOOK_URL = "https://realenglisherrors.github.io/practice/look.css"
 FONT = '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
 
 
-def _look():
+def _look(name="look.css"):
     """look.css: beside this script in the repo, otherwise the live one (so this script also works in the skill sandbox)."""
     import os, urllib.request
     try:
-        return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "look.css"), encoding="utf-8").read()
+        return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), encoding="utf-8").read()
     except OSError:
-        return urllib.request.urlopen(LOOK_URL, timeout=20).read().decode()
+        return urllib.request.urlopen(LOOK_URL.replace("look.css", name), timeout=20).read().decode()
 
 
-LOOK = None
+LOOK = {}
 
 
-def look_links():
-    """The shared look (colours, light and dark mode, shapes): the live look.css, and a copy that is switched on only if it can't load."""
-    global LOOK
-    LOOK = LOOK or re.sub(r"/\*.*?\*/\s*", "", _look(), flags=re.S).strip()
-    return (f'<style id="ree-look-copy" media="not all">\n{LOOK}\n</style>\n'
-            f'<link rel="stylesheet" href="{LOOK_URL}" onerror="document.getElementById(\'ree-look-copy\').media=\'all\'">')
+def look_links(name="look.css"):
+    """The shared look (colours, light and dark mode, shapes): the live look.css, and a copy that is switched on only if it can't load.
+    name: "look2.css" for a student's own page with the new look."""
+    if name not in LOOK:
+        LOOK[name] = re.sub(r"/\*.*?\*/\s*", "", _look(name), flags=re.S).strip()
+    return (f'<style id="ree-look-copy" media="not all">\n{LOOK[name]}\n</style>\n'
+            f'<link rel="stylesheet" href="{LOOK_URL.replace("look.css", name)}" onerror="document.getElementById(\'ree-look-copy\').media=\'all\'">')
 
 
 def kind(s):
@@ -190,6 +191,101 @@ def fix_marks(s):
     i = s.find('const DATA = {')
     s = s[:i] + FX_JS.strip() + '\n' + s[i:]
     return s.replace('</head>', FX_CSS + '</head>', 1)
+
+
+# --- the floor and ceiling chart (Bianca, Dec 28, 2026): for now only on the student's own page, new look ---
+# Gold = "your ceiling" (everything worked on), blue = "your new floor" (used naturally). Made from the numbers every homework already carries
+# (progress.history: [week, worked on, used naturally]), so no homework has to be written differently. Colours and shapes are in look.css.
+# Homework pages keep the bar chart for now (see CLAUDE.md, "One student at a time").
+
+def progress_of(s):
+    """The progress numbers inside a homework page: history, the old chart's words, the Production Push rows. None when the page has none."""
+    import html, json
+    m = re.search(r'"progress"\s*:\s*\{', s)
+    if not m:
+        return None
+    try:
+        o = json.JSONDecoder().raw_decode(s[m.end() - 1:])[0]
+        hist = [[int(a), int(b), int(c)] for a, b, c in o.get("history") or []]
+    except Exception:
+        return None
+    if not hist:
+        return None
+    old = o.get("chart") or ""
+    text = html.unescape(re.sub(r"<[^>]+>", "", " ".join(re.findall(r'<p class="pc-sub">(.*?)</p>', old))))
+    last = re.search(r"Last class, you used (\d+) of (\d+)", text)
+    todo = re.search(r"This (?:week|session), (\d+) to (practice|learn)", text)
+    eye = re.search(r'class="pc-eye">(.*?)</p>', old)
+    eye = html.unescape(eye[1]).split(" · ", 1)[-1] if eye else ""
+    cyc = int(o.get("cycle") or 12)
+    return {"hist": hist, "cycle": max(cyc, hist[-1][0]), "last": last and (int(last[1]), int(last[2])),
+            "todo": (int(todo[1]), todo[2]) if todo else (hist[-1][1] - hist[-1][2], "practice"),
+            "eye": eye if "SESSIONS" in eye else f"Week {hist[-1][0]} of {max(cyc, hist[-1][0])}",
+            "push": [(int(w), int(a), int(b)) for w, a, b in
+                     re.findall(r'<div class="pp-row[^"]*"><span>\w+ (\d+)</span>.*?class="pp-n">(\d+) of (\d+)</span>', old)]}
+
+
+def after_final(p, final):
+    """The numbers from the final Production Push. It starts with the session 1 cards and goes in order (Bianca, Dec 28, 2026), so after day 1
+    (final["day"] 1) the mountain is green from the left as far as that day got; after day 2 it goes on to the last session with the real result, all green
+    (Bianca: "I also want the mountain final push to show", "as in that can turn green").
+    final: {"day": 1 or 2, "used": 150, "total": 157, "by": [[session it was found, used naturally, all], ...]}; "by" can be missing."""
+    n, day = p["cycle"], int(final.get("day", 2))
+    used, total = int(final["used"]), max(int(final.get("total") or 0), p["hist"][-1][1], int(final["used"]))
+    w = n if day == 2 else n - 1
+    floor = used if day == 2 else max(p["hist"][-1][2], used)
+    # how far the push got, in weeks: up to the last week with a card used naturally. A week that is mostly green counts as done.
+    by = sorted(map(tuple, final.get("by") or []))
+    at = max([i for i, x in enumerate(by) if x[1]] or [-1])
+    reach = n if day == 2 else p["hist"][-1][0] * used / total
+    if day == 1 and by:
+        share = by[at][1] / by[at][2] if at >= 0 else 0
+        reach = 0 if at < 0 else by[at][0] if share >= .75 else by[at][0] - 1 + share
+    return {**p, "hist": [h for h in p["hist"] if h[0] < w] + [[w, total, floor]], "eye": f"Week {w} of {n}", "day": day, "push_used": used, "reach": reach, "by": by}
+
+
+MW, MH = 390, 240  # the mountain is drawn in this box and stretched to the width of the page
+
+
+def mountain(p):
+    """The two lines of the chart as SVG paths: (ceiling, floor, how high the ceiling ends, 0 to 1). The mountain always goes from edge to edge
+    and gets taller every session (Bianca, Dec 28, 2026: no gray bars for the weeks to come)."""
+    hist, n = p["hist"], p["cycle"]
+    first = hist[0][0] - 1  # a page can start later in the cycle
+    rows = ([[first, 0, 0]] if first == 0 or len(hist) == 1 else []) + hist
+    week, worked, _ = rows[-1]
+    tall = .4 + .6 * min(1, (week - 1) / max(1, n - 1))
+    X = lambda w: MW * (w - rows[0][0]) / (week - rows[0][0])
+    Y = lambda v: MH - MH * tall * v / (worked or 1)
+
+    def curve(q):
+        if len(q) == 2:  # the first session: one small hill
+            (x0, y0), (x1, y1) = q
+            return f"M{x0:.1f},{y0:.1f}C{x0 + (x1 - x0) * .4:.1f},{y0:.1f} {x0 + (x1 - x0) * .6:.1f},{y1:.1f} {x1:.1f},{y1:.1f}"
+        d = [(v[1] - u[1]) / (v[0] - u[0]) for u, v in zip(q, q[1:])]
+        m = [d[0]] + [0 if u * v <= 0 else 2 * u * v / (u + v) for u, v in zip(d, d[1:])] + [d[-1]]
+        o = f"M{q[0][0]:.1f},{q[0][1]:.1f}"
+        for i, (u, v) in enumerate(zip(q, q[1:])):
+            h = (v[0] - u[0]) / 3
+            o += f"C{u[0] + h:.1f},{u[1] + m[i] * h:.1f} {v[0] - h:.1f},{v[1] - m[i + 1] * h:.1f} {v[0]:.1f},{v[1]:.1f}"
+        return o
+    return curve([(X(w), Y(t)) for w, t, _ in rows]), curve([(X(w), Y(f)) for w, _, f in rows]), tall, X
+
+
+def floor_chart(p):
+    """The chart as HTML: the floor as the big number, the mountain with the gold ceiling line, the ceiling's number at its end. Nothing moves
+    (Bianca, Dec 28, 2026: "let's get rid of animations just for now")."""
+    ceil, floor, tall, X = mountain(p)
+    week, worked, used = p["hist"][-1]
+    n, day, pushed, reach = p["cycle"], p.get("day"), p.get("push_used") or 0, p.get("reach") or 0
+    shut = f"V{MH}H0Z"
+    alt = f"Session {week} of {n}. Your ceiling: {worked} worked on. Your new floor: {used} used naturally." + (f" Final Production Push so far: {pushed}." if day == 1 else "")
+    return (f'<div class="flc{" green" if day == 2 else ""}"><b class="flc-n{"" if used else " off"}">{used}</b><span class="flc-l">your new floor</span>'
+            + (f'<span class="flc-p">{pushed} in the final push so far</span>' if day == 1 else "")
+            + f'<div class="flc-m"><svg viewBox="0 0 {MW} {MH}" preserveAspectRatio="none" role="img" aria-label="{alt}">'
+            f'<path class="flc-band" d="{ceil}{shut}"/>' + (f'<path class="flc-fl" d="{floor}{shut}"/>' if used else "")
+            + (f'<clipPath id="flc-k"><rect width="{min(MW, X(reach)):.1f}" height="{MH}"/></clipPath><path class="flc-r" clip-path="url(#flc-k)" d="{floor}{shut}"/>' if day == 1 and reach else "")
+            + f'<path class="flc-cl" d="{ceil}"/></svg><span class="flc-c" aria-hidden="true" style="bottom:{tall * 100:.1f}%">ceiling {worked}</span></div></div>')
 
 
 def site_look(s):
