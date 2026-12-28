@@ -8,18 +8,19 @@ Sources of truth:
 Run:  python3 build_site.py
 """
 import datetime, json, re, html, os, shutil, hashlib, secrets, unicodedata
+from site_look import look_links
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 students = json.load(open(f"{ROOT}/private/students.json"))
 cards = json.load(open(f"{ROOT}/private/cards.json"))
 
 CSS = """
-:root{--bg:#fff;--card:#F5F6FA;--navy:#1F2A4D;--navy2:#3C518A;--gold:#D9AE4A;--gold-soft:#E6EAF4;--dim:#5A6378;--border:#DCE1EB;
---shadow:0 1px 2px rgba(31,42,77,.05),0 8px 24px rgba(31,42,77,.08);}
+/* the other colours, light and dark, are in look.css */
+:root{--gold:#D9AE4A;--on-gold:#1F2A4D}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
-.band{background:linear-gradient(135deg,#1F2A4D 0%,#3C518A 62%,#6F81A8 100%);color:#fff;padding:40px 20px 76px;position:relative;overflow:hidden}
+body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
+.band{background:var(--band);color:#fff;padding:40px 20px 76px;position:relative;overflow:hidden}
 .band:after{content:"";position:absolute;right:-90px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(217,174,74,.28),rgba(217,174,74,0) 68%)}
 .band-in{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:34px;position:relative;z-index:1}
 .band img{width:168px;height:auto;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28);flex-shrink:0}
@@ -33,34 +34,34 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;backgroun
 .nextc i{font-style:normal;font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;display:block}
 @media(max-width:600px){.nextc{top:-22px;font-size:.66rem}.nextc b{font-size:.85rem}}
 .pay{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;margin:0 0 18px;box-shadow:var(--shadow);font-size:.95rem}
-.pay i{font-style:normal;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:#e3f3e7;color:#1f7a3a;flex-shrink:0}
-.pay.due i{background:var(--gold-soft);color:#3C518A}
+.pay i{font-style:normal;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--okbg);color:var(--oktxt);flex-shrink:0}
+.pay.due i{background:var(--gold-soft);color:var(--on-soft)}
 .pay small{color:var(--dim);display:block;font-size:.8rem}
 .pstrip{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pstrip span{min-width:46px;height:26px;padding:0 8px;border-radius:13px;border:2px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--dim);box-sizing:border-box}
 .pstrip .p{background:#2f7d4f;border-color:#2f7d4f;color:#fff;font-weight:700}
-.pstrip .h{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--navy)}
-.paybar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--border);box-shadow:0 -4px 18px rgba(31,42,77,.08);padding-bottom:env(safe-area-inset-bottom)}
-.paybar details{max-width:860px;margin:0 auto}
+.pstrip .h{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--fill)}
+/* in the page, not floating: some phone browsers (links opened inside an app) put a fixed bar in the middle of the screen, over the buttons */
+.paybar{background:var(--card);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
 .paybar summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:.84rem}
 .paybar summary::-webkit-details-marker{display:none}
-.paybar summary i{font-style:normal;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.72rem;background:#e3f3e7;color:#1f7a3a;flex-shrink:0}
-.paybar.due summary i{background:var(--gold-soft);color:#3C518A}
-.paybar summary small{color:var(--dim);margin-left:auto;font-size:.74rem}
+.paybar summary i{font-style:normal;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.72rem;background:var(--okbg);color:var(--oktxt);flex-shrink:0}
+.paybar.due summary i{background:var(--gold-soft);color:var(--on-soft)}
+.paybar summary small{color:var(--dim);margin-left:auto;font-size:.74rem;white-space:nowrap}
+.pb-arr{display:inline-block;transition:transform .2s}.paybar details[open] .pb-arr{transform:rotate(180deg)}
 .ptiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:2px 0 12px}
 .ptiles>div{background:var(--bg);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
 .ptiles small{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
-.ptiles b{font-size:1.25rem;line-height:1.15;color:var(--navy);font-weight:800}
+.ptiles b{font-size:1.25rem;line-height:1.15;color:var(--ink);font-weight:800}
 .ptiles span{font-size:.78rem;color:var(--dim)}
-.ptiles .due{background:var(--gold-soft)}.ptiles .due b{color:#8a6d1c}
+.ptiles .due{background:var(--gold-soft)}.ptiles .due b{color:var(--goldtxt)}
 .pdetail h4{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:14px 0 6px;font-weight:700}
-.prow{background:var(--bg);border-radius:14px;padding:10px 12px;margin-bottom:6px}.prow.due{background:var(--gold-soft)}.prow.due b{color:#8a6d1c}
+.prow{background:var(--bg);border-radius:14px;padding:10px 12px;margin-bottom:6px}.prow.due{background:var(--gold-soft)}.prow.due b{color:var(--goldtxt)}
 .prow>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.prow b{font-size:1rem;color:var(--navy);font-weight:800}.prow span{font-size:.85rem;color:var(--navy);font-weight:600}
+.prow b{font-size:1rem;color:var(--ink);font-weight:800}.prow span{font-size:.85rem;color:var(--ink);font-weight:600}
 .prow small{display:block;margin-top:3px;font-size:.78rem;color:var(--dim);line-height:1.4}
 .pnote{margin:10px 0 0}
-.paybar .more{max-height:60vh;overflow:auto;padding:0 20px 12px;font-size:.8rem;color:var(--dim)}
-body:has(.paybar){padding-bottom:56px}
+.paybar .more{padding:0 20px 12px;font-size:.8rem;color:var(--dim)}
 .pay .legend{font-size:.72rem;color:var(--dim);margin-top:6px}
 .main:has(.duo){max-width:1040px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
@@ -69,10 +70,10 @@ body:has(.paybar){padding-bottom:56px}
 .lede{font-size:.98rem;color:rgba(255,255,255,.82);margin-top:12px;max-width:34em}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 .btn{display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:999px;text-decoration:none;font-weight:600;font-size:.88rem;
-background:#fff;color:var(--navy);box-shadow:0 2px 10px rgba(0,0,0,.18);transition:transform .12s}
+background:#fff;color:#1F2A4D;box-shadow:0 2px 10px rgba(0,0,0,.18);transition:transform .12s}
 .btn:hover,.btn:focus{transform:translateY(-1px);outline:none}
 .btn i{width:9px;height:9px;border-radius:50%;background:#2fa36b;display:inline-block}
-.btn.gold{background:var(--gold)}.btn.gold i{background:var(--navy)}
+.btn.gold{background:var(--gold)}.btn.gold i{background:var(--on-gold)}
 @media(max-width:600px){.band{padding:30px 20px 70px}.band-in{flex-direction:column;text-align:center;gap:22px}.band img{width:132px}.btns{justify-content:center}.lede{margin-left:auto;margin-right:auto}}
 .main{max-width:860px;margin:-30px auto 0;padding:0 20px 56px;position:relative;z-index:2}
 .sec{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px;margin:36px 0 12px}
@@ -81,14 +82,14 @@ background:#fff;color:var(--navy);box-shadow:0 2px 10px rgba(0,0,0,.18);transiti
 .sec small{font-size:.74rem;color:var(--dim);letter-spacing:.04em}
 a.hero-card{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:16px;padding:22px 24px 20px;box-shadow:var(--shadow);border:1px solid var(--border);border-left:5px solid var(--gold);transition:box-shadow .15s,transform .15s}
 a.hero-card:hover,a.hero-card:focus{outline:none;transform:translateY(-2px);box-shadow:0 2px 6px rgba(31,42,77,.08),0 14px 34px rgba(31,42,77,.14)}
-.now{display:inline-block;font-size:.64rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#3C518A;background:var(--gold-soft);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+.now{display:inline-block;font-size:.64rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--on-soft);background:var(--gold-soft);border-radius:999px;padding:3px 10px;margin-bottom:10px}
 .hero-card .title{font-variant-numeric:lining-nums;font-family:'Montserrat',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;font-size:1.9rem;font-weight:600;line-height:1.1}
 .subtitle{font-size:.82rem;color:var(--dim);font-style:italic;margin-top:2px}
-.desc{font-size:.86rem;color:#4b5b70;line-height:1.6;margin-top:12px}
+.desc{font-size:.86rem;color:var(--body-text);line-height:1.6;margin-top:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.chip{font-size:.68rem;color:#52627a;padding:3px 10px;border-radius:999px;background:#E7EBF3;font-weight:500}
-.cta{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:11px 22px;border-radius:999px;background:var(--navy);color:#fff;font-weight:600;font-size:.9rem}
-.hero-card:hover .cta{background:var(--navy2)}
+.chip{font-size:.68rem;color:var(--dim);padding:3px 10px;border-radius:999px;background:var(--chip);font-weight:500}
+.cta{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:11px 22px;border-radius:999px;background:var(--fill);color:var(--on-fill);font-weight:600;font-size:.9rem}
+.hero-card:hover .cta{background:var(--fill-hover)}
 details.arch{margin-top:36px}
 details.arch summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding:2px 0}
 details.arch summary::-webkit-details-marker{display:none}
@@ -98,56 +99,56 @@ details.arch summary small{font-size:.74rem;color:var(--dim);letter-spacing:.04e
 details.arch[open] .chev{transform:rotate(-135deg);top:2px}
 details.arch summary:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
 .hl{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
-.hl li{position:relative;padding-left:22px;font-size:.88rem;color:#3f4f66;line-height:1.5}
+.hl li{position:relative;padding-left:22px;font-size:.88rem;color:var(--body-text);line-height:1.5}
 .hl li:before{content:"";position:absolute;left:3px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--gold)}
-.hl li b{color:var(--navy);margin-right:4px}
-.promo{margin-top:40px;background:linear-gradient(135deg,#1F2A4D,#3C518A);color:#fff;border-radius:18px;padding:26px 26px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hl li b{color:var(--ink);margin-right:4px}
+.promo{margin-top:40px;background:var(--band);color:#fff;border-radius:18px;padding:26px 26px 24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .promo h2{font-family:'Montserrat',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;font-size:1.9rem;font-weight:600;line-height:1.1;margin-top:2px}
 .promo .pl{color:rgba(255,255,255,.82);margin-top:10px;font-size:.95rem}
 .promo .pl em{color:var(--gold);font-style:italic}
 .promo .hl li{color:rgba(255,255,255,.9)}
 .promo .hl li b{color:#fff}
-.promo .cta{background:var(--gold);color:var(--navy);text-decoration:none;margin-top:20px}
+.promo .cta{background:var(--gold);color:var(--on-gold);text-decoration:none;margin-top:20px}
 .promo .cta:hover{background:#E4BC5E}
 .rows{display:flex;flex-direction:column;gap:8px}
 a.row{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 16px;transition:border-color .15s,transform .15s}
 a.row:hover,a.row:focus{border-color:var(--gold);outline:none;transform:translateX(2px)}
-.badge{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.8rem;flex-shrink:0}
-.badge.alt{background:var(--gold-soft);color:#3C518A}
+.badge{width:38px;height:38px;border-radius:50%;background:var(--fill);color:var(--on-fill);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.8rem;flex-shrink:0}
+.badge.alt{background:var(--gold-soft);color:var(--on-soft)}
 .row .wk{font-weight:600;font-size:.92rem}
 .row .sub{font-size:.74rem;color:var(--dim);flex:1}
-.row .go{color:var(--gold);font-weight:700;font-size:1.1rem}
+.row .go{color:var(--goldtxt);font-weight:700;font-size:1.1rem}
 .enter-card{background:var(--card);border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--border);padding:24px 24px 22px}
 .enter-card label{display:block;font-family:'Montserrat',system-ui,sans-serif;font-weight:800;letter-spacing:-.02em;font-size:1.5rem;font-weight:600}
 .enter-card p.hint{font-size:.84rem;color:var(--dim);margin-top:2px}
 .enter{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.enter input{flex:1;min-width:190px;font:inherit;font-size:1.05rem;padding:13px 20px;border:2px solid var(--border);border-radius:999px;background:#fff;color:var(--navy)}
+.enter input{flex:1;min-width:190px;font:inherit;font-size:1.05rem;padding:13px 20px;border:2px solid var(--border);border-radius:999px;background:var(--field);color:var(--ink)}
 .enter input:focus{outline:none;border-color:var(--gold)}
-.enter button{font:inherit;font-weight:600;font-size:.95rem;padding:13px 26px;border:0;border-radius:999px;background:var(--navy);color:#fff;cursor:pointer}
-.enter button:hover{background:var(--navy2)}
-.msg{min-height:1.3em;margin-top:10px;font-size:.84rem;color:#b0413e}
+.enter button{font:inherit;font-weight:600;font-size:.95rem;padding:13px 26px;border:0;border-radius:999px;background:var(--fill);color:var(--on-fill);cursor:pointer}
+.enter button:hover{background:var(--fill-hover)}
+.msg{min-height:1.3em;margin-top:10px;font-size:.84rem;color:var(--msg)}
 .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
 @media(max-width:640px){.feats{grid-template-columns:1fr}}
 .feat{background:transparent;border:1px solid var(--border);border-radius:14px;padding:16px 18px}
 .feat b{display:block;font-size:.9rem;margin-bottom:3px}
 .feat span{font-size:.8rem;color:var(--dim)}
-.feat .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--gold-soft);color:#3C518A;font-weight:700;font-size:.78rem;align-items:center;justify-content:center;margin-bottom:8px}
+.feat .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--gold-soft);color:var(--on-soft);font-weight:700;font-size:.78rem;align-items:center;justify-content:center;margin-bottom:8px}
 .tl{position:relative;list-style:none;margin:6px 0 0 6px;padding:0}
 .tl:before{content:"";position:absolute;left:15px;top:14px;bottom:14px;width:2px;background:linear-gradient(var(--gold),var(--border))}
 .tl li{position:relative;display:flex;align-items:center;gap:14px;padding:7px 0}
-.dot{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;background:var(--bg);border:2px solid var(--border);color:#9aa4b2;z-index:1}
-.tl .done .dot{background:var(--navy);border-color:var(--navy);color:#fff}
-.tl .cur .dot{background:var(--gold);border-color:var(--gold);color:var(--navy);box-shadow:0 0 0 5px var(--gold-soft)}
-.tl .lbl{font-size:.88rem;color:#8b97a8}
+.dot{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;background:var(--bg);border:2px solid var(--border);color:var(--dim);z-index:1}
+.tl .done .dot{background:var(--fill);border-color:var(--fill);color:var(--on-fill)}
+.tl .cur .dot{background:var(--gold);border-color:var(--gold);color:var(--on-gold);box-shadow:0 0 0 5px var(--gold-soft)}
+.tl .lbl{font-size:.88rem;color:var(--dim)}
 .tl .done .lbl{color:var(--dim)}
-a.tl-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;font-size:.88rem;padding:9px 18px;border-radius:999px;background:var(--navy);color:#fff;transition:transform .12s}
-a.tl-btn:hover,a.tl-btn:focus{transform:translateX(2px);outline:none;background:var(--navy2)}
-a.tl-btn.cur{background:var(--gold);color:var(--navy)}
-.tl .soon{font-size:.7rem;color:#aab3c0;margin-left:2px}
+a.tl-btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;font-size:.88rem;padding:9px 18px;border-radius:999px;background:var(--fill);color:var(--on-fill);transition:transform .12s}
+a.tl-btn:hover,a.tl-btn:focus{transform:translateX(2px);outline:none;background:var(--fill-hover)}
+a.tl-btn.cur{background:var(--gold);color:var(--on-gold)}
+.tl .soon{font-size:.7rem;color:var(--dim);margin-left:2px}
 .tl .note{padding-top:0}.tl .note .dot{visibility:hidden;height:0}.tl .note .soon{margin-left:0;max-width:30em;line-height:1.4}
-.tl .fixnode .dot{border-color:var(--gold);color:#3C518A;background:var(--gold-soft)}
-.tl .fixnode .lbl{color:#8a6d1c;font-weight:600}
-footer{text-align:center;padding:8px 20px 40px;font-size:.72rem;color:#9aa4b2;letter-spacing:.12em;text-transform:uppercase}
+.tl .fixnode .dot{border-color:var(--gold);color:var(--on-soft);background:var(--gold-soft)}
+.tl .fixnode .lbl{color:var(--goldtxt);font-weight:600}
+footer{text-align:center;padding:8px 20px 40px;font-size:.72rem;color:var(--dim);letter-spacing:.12em;text-transform:uppercase}
 
 h1,h2,.band h1,.sec h2,.hero-card .title,details.arch summary h2,.promo h2,.enter-card label{font-family:'Montserrat',system-ui,sans-serif!important;font-weight:800!important;letter-spacing:-.02em!important}
 .pay,a.hero-card,.enter-card,.feat,.paybar{border:0!important}
@@ -157,8 +158,8 @@ div.hero-card{background:var(--card);border-radius:24px;padding:22px 24px 20px;b
 a.row{border:0;background:var(--card);border-radius:16px}
 .feat{background:var(--card)}
 .shadow-none,.pay,a.hero-card,.enter-card{box-shadow:none}
-.enter input{background:#fff;border-color:var(--border)}
-.dot{background:#fff}
+.enter input{background:var(--field);border-color:var(--border)}
+.dot{background:var(--bg)}
 
 em,i,.subtitle,.band h1 em,.promo .pl em{font-style:normal!important}
 .band h1 em{color:var(--gold)}
@@ -192,12 +193,14 @@ em,i,.subtitle,.band h1 em,.promo .pl em{font-style:normal!important}
 .btns .btn{width:100%;justify-content:center}
 }
 @media(max-width:340px){.band-in>.nextc i{display:none}}
-/* phones: readable greys, thumb-sized taps, nothing hidden behind the bottom bar */
+/* phones: readable greys, thumb-sized taps */
 @media(max-width:600px){
-.tl .lbl{color:#6b7689;font-size:.95rem}.tl .done .lbl{color:var(--dim)}
-.tl .soon{color:#6b7689;font-size:.78rem}
+.tl .lbl{color:var(--dim);font-size:.95rem}.tl .done .lbl{color:var(--dim)}
+.tl .soon{color:var(--dim);font-size:.78rem}
 .tl li{padding:5px 0;min-height:46px}
-a.tl-btn{min-height:44px;font-size:.95rem;padding:10px 20px}
+a.tl-btn{min-height:44px;font-size:.95rem;padding:10px 18px}
+.tl li{gap:12px}
+.tl .done a.tl-btn,.tl .cur a.tl-btn{white-space:nowrap}
 .sec small,.row .sub,.pay small,.pay .legend,.paybar .more,details.arch summary small{font-size:.82rem}
 a.row{min-height:56px;padding:12px 16px}
 .cta{width:100%;justify-content:center;min-height:48px;font-size:.98rem}
@@ -205,8 +208,7 @@ a.row{min-height:56px;padding:12px 16px}
 a.hero-card{padding:20px 18px 18px}
 .paybar summary{min-height:54px;font-size:.92rem;padding:10px 18px}
 .paybar summary small{font-size:.82rem}
-body:has(.paybar){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
-footer{color:#6b7689;font-size:.74rem;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+footer{color:var(--dim);font-size:.74rem;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
 .enter{flex-direction:column;align-items:stretch}
 .enter input{min-width:0;font-size:1rem}
 .enter button{min-height:50px;width:100%}
@@ -214,12 +216,14 @@ footer{color:#6b7689;font-size:.74rem;padding-bottom:calc(90px + env(safe-area-i
 """
 
 HEAD = """<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8">
+<html lang="en" data-ree="hub"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 {robots}<title>{title}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>{css}</style>{extra}</head><body>
+<style>{css}</style>
+{look}
+{extra}</head><body>
 """
 DEMO_NB = """<style>
 .nbov{position:fixed;inset:0;z-index:100;background:#fffdf8;display:none;flex-direction:column;font-family:'Montserrat',system-ui,sans-serif}
@@ -267,7 +271,7 @@ def site_block(st):
             '<a class="btn ghost" href="https://www.realenglisherrors.com/my-subscriptions">My plan</a></div>'
             '<p class="desc">Move a session up to 1 hour before it starts, within the same week. My bookings and My plan ask you to log in.</p></div>'
             '<style>.sitebk .btns{margin-top:0!important}.sitebk .btn{box-shadow:none;min-height:46px;justify-content:center}'
-            '.sitebk .btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy)}'
+            '.sitebk .btn.ghost{background:transparent;border:2px solid var(--fill);color:var(--ink)}'
             '@media(max-width:600px){.sitebk .btns{flex-direction:column}.sitebk .btn{width:100%}}</style>')
 
 
@@ -292,7 +296,7 @@ PWA_CSS = """
 .inst img{width:44px;height:44px;border-radius:11px;flex-shrink:0}
 .inst b{display:block;font-family:'Montserrat',system-ui,sans-serif;font-weight:800;font-size:.95rem}
 .inst small{display:block;color:var(--dim);font-size:.8rem;line-height:1.45;margin-top:2px}
-.inst button{margin-left:auto;flex-shrink:0;border:0;border-radius:999px;padding:10px 18px;background:var(--navy2);color:#fff;font:700 .82rem 'Montserrat',system-ui,sans-serif;cursor:pointer}
+.inst button{margin-left:auto;flex-shrink:0;border:0;border-radius:999px;padding:10px 18px;background:var(--fill);color:var(--on-fill);font:700 .82rem 'Montserrat',system-ui,sans-serif;cursor:pointer}
 @media(max-width:600px){.inst{flex-wrap:wrap}.inst button{margin-left:0;width:100%}}
 @media(display-mode:standalone){.inst{display:none!important}}
 """
@@ -442,7 +446,7 @@ def fix_counts(path):
 
 
 FIXCARD_CSS = """<style>
-.fixcard{display:flex;flex-direction:column;gap:12px;background:#1F2A4D;color:#fff;border-radius:22px;padding:22px 22px 20px;margin-top:18px;box-shadow:var(--shadow)}
+.fixcard{display:flex;flex-direction:column;gap:12px;background:var(--panel);color:#fff;border-radius:22px;padding:22px 22px 20px;margin-top:18px;box-shadow:var(--shadow)}
 .fixcard .fc-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .fixcard .fc-eye{margin:0;font-family:'Montserrat',system-ui,sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.18em;color:var(--gold)}
 .fixcard .fc-new{margin:0;background:var(--gold);color:#1F2A4D;border-radius:999px;padding:4px 12px;font-size:.74rem;font-weight:800;font-family:'Montserrat',system-ui,sans-serif}
@@ -454,7 +458,9 @@ FIXCARD_CSS = """<style>
 .fixcard .fc-split b{display:block;font-size:1.1rem;color:#fff}
 .fixcard .fc-note{margin:0;font-size:.86rem;line-height:1.5;color:#C9D1EC}
 .fixcard a.fc-go{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;background:var(--gold);color:#1F2A4D;font-family:'Montserrat',system-ui,sans-serif;font-weight:800;text-decoration:none}
-.tl .fc-add{margin-left:8px;font-size:.74rem;font-weight:700;color:var(--navy2)}
+.tl .fc-add{margin-left:0;white-space:nowrap;font-size:.74rem;font-weight:700;color:var(--link)}
+@media(max-width:400px){.tl li{gap:9px}.tl .done a.tl-btn,.tl .cur a.tl-btn{font-size:.88rem;padding:10px 14px}}
+@media(max-width:340px){.tl .done a.tl-btn,.tl .cur a.tl-btn{font-size:.82rem;padding:10px 12px}.tl .fc-add{font-size:.7rem}}
 </style>"""
 
 
@@ -557,7 +563,7 @@ bar.classList.toggle("due",nowDue>0);bar.querySelector("summary i").innerHTML=no
 
 
 def pay_bar(pay, booked=None):
-    """The payment bar pinned to the bottom (tap to expand): what you owe, what is prepaid, and every payment with the classes it covered.
+    """The payment line under the header (tap to expand): what you owe, what is prepaid, and every payment with the classes it covered.
     Never shows prices. The numbers are worked out in the browser from today's date, so classes held since the last build count by themselves."""
     e = html.escape
     if pay.get("status") == "paid":
@@ -573,7 +579,7 @@ def pay_bar(pay, booked=None):
     due = pay.get("status") == "due"
     show = pay.get("status") != "via" and (data["paid"] or data["owed"] or pays or (pay.get("status") == "info" and data["cal"]))
     more = '<div class="more"><div class="pdetail"></div><p class="pnote">Questions about your payments? Message Bianca.</p></div>' if show else ""
-    tip = "<small>Details &#9652;</small>" if more else ""
+    tip = "<small>Details <span class='pb-arr'>&#9662;</span></small>" if more else ""
     attr = f" data-pay='{html.escape(json.dumps(data), quote=True)}'" if show else ""
     bar = (f'<div class="paybar{" due" if due else ""}"{attr}><details><summary><i>{"!" if due else "&#10003;"}</i>'
            f'<b class="pb-head">{head}</b>{tip}</summary>{more}</details></div>')
@@ -654,7 +660,7 @@ TQ = [("start", "When we started, what did you want to change about your English
       ("better", "Is there anything you'd change about the program?", "This one is just for me, and honest answers help the most.")]
 
 TSTYLE = """<style>.tform .tq{display:block;margin:18px 0 0}.tform .tq b{display:block;font-weight:700;font-size:.95rem}.tform .tq small{display:block;color:var(--dim);font-size:.82rem;margin-top:2px}
-.tform textarea{display:block;width:100%;margin-top:8px;font:inherit;font-size:.95rem;padding:12px 16px;border:0;border-radius:18px;background:var(--card);color:var(--navy);resize:vertical}
+.tform textarea{display:block;width:100%;margin-top:8px;font:inherit;font-size:.95rem;padding:12px 16px;border:0;border-radius:18px;background:var(--card);color:var(--ink);resize:vertical}
 .tform textarea:focus{outline:2px solid var(--gold)}.tps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tp{display:inline-flex;gap:6px;align-items:center;padding:7px 14px;border-radius:999px;background:var(--card);font-size:.86rem;cursor:pointer}</style>"""
 
 
@@ -692,7 +698,7 @@ def share_section(st):
 SHARE_JS = """<style>.sharec{background:var(--card);border-radius:24px;padding:18px;margin-bottom:14px}.sharec h3{font-weight:800;letter-spacing:-.02em;font-size:1.15rem}
 .sharec p{color:var(--dim);font-size:.9rem;margin:4px 0 12px}.sharec img{display:block;width:100%;max-width:300px;max-height:420px;object-fit:cover;object-position:top;border-radius:14px;margin:0 auto 14px}
 .shbtns{display:flex;gap:10px;flex-wrap:wrap}.shbtns .btn{flex:1;justify-content:center;min-height:48px;cursor:pointer;font-family:inherit}
-.btn.ghost{background:transparent;border:2px solid var(--navy);color:var(--navy)}</style>
+.btn.ghost{background:transparent;border:2px solid var(--fill);color:var(--ink)}</style>
 <script>document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;var t=b.getAttribute("data-copy");
 function ok(){var o=b.textContent;b.textContent="Copied!";setTimeout(function(){b.textContent=o},1800)}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();
@@ -732,14 +738,14 @@ shutil.rmtree(f"{ROOT}/s", ignore_errors=True)
 for st in ACTIVE:
     if st.get("members"):
         names = [next(x for x in students if x["id"] == m) for m in st["members"]]
-        out = HEAD.format(robots='<meta name="robots" content="noindex">\n', title=f"{html.escape(st['name'])} · Real English Errors", css=CSS + PWA_CSS,
+        out = HEAD.format(look=look_links(), robots='<meta name="robots" content="noindex">\n', title=f"{html.escape(st['name'])} · Real English Errors", css=CSS + PWA_CSS,
                           extra=PWA_HEAD.format(short=html.escape(st['name'], quote=True)))
         btn = (f'<div class="btns"><a class="btn" href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener"><i></i>Join our class on Google Meet</a></div>' if st["meet"] else "")
         out += ('<header class="band"><div class="band-in"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">'
                 f'<div><p class="eyebrow">Your shared page</p><h1 class="hi">Hi, {html.escape(st["name"])}</h1>'
                 + ('<p class="lede">One page for your shared class: payments and one shared homework each session.</p>' if st.get("shared_homework") else
                    '<p class="lede">One page for your shared class: payments for everyone, and a homework column each.</p>') +
-                f'{btn}</div>{next_chip(st)}</div></header><main class="main">' + site_block(st))
+                f'{btn}</div>{next_chip(st)}</div></header><main class="main">' + (pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else "") + site_block(st))
         # shared_homework: one homework page per session for the whole pair (cards use the pair's id), so one column
         cols = [dict(st, name="Your homework")] if st.get("shared_homework") else names
         out += '<div class="duo">' if len(cols) > 1 else '<div>'
@@ -760,13 +766,13 @@ for st in ACTIVE:
                 if c:
                     cur_ = n == latest
                     out += (f'<li class="{"cur" if cur_ else "done"}"><span class="dot">{str(n) if cur_ else "&#10003;"}</span>'
-                            f'<a class="tl-btn{" cur" if cur_ else ""}" href="../../{c["href"]}">Session {n} Homework &rarr;</a></li>')
+                            f'<a class="tl-btn{" cur" if cur_ else ""}" href="../../{c["href"]}">Session {n} Homework&nbsp;&rarr;</a></li>')
                 elif n < latest:
                     out += f'<li class="done"><span class="dot">&#10003;</span><span class="lbl">Session {n} Homework</span><span class="soon">done in class</span></li>'
                 else:
                     out += f'<li><span class="dot">{n}</span><span class="lbl">Session {n} Homework</span></li>'
             if st["fixfile"]:
-                out += f'<li class="fixnode"><span class="dot">&#9733;</span><a class="tl-btn cur" href="../../{html.escape(st["fixfile"])}">Sessions {total + 1} &amp; {total + 2}: complete Production Push &rarr;</a></li>'
+                out += f'<li class="fixnode"><span class="dot">&#9733;</span><a class="tl-btn cur" href="../../{html.escape(st["fixfile"])}">Sessions {total + 1} &amp; {total + 2}: complete Production Push&nbsp;&rarr;</a></li>'
             else:
                 out += f'<li class="fixnode"><span class="dot">&#9733;</span><span class="lbl">Sessions {total + 1} &amp; {total + 2}: complete Production Push</span></li>'
             out += ('<li class="note"><span class="dot"></span><span class="soon">We use your Fix File in class for a complete Production Push of everything from the cycle. No new homework.</span></li>'
@@ -788,7 +794,7 @@ for st in ACTIVE:
         out += keep_pack(st, names)
         out += share_section(st)
         out += pwa_hint()
-        out += "</main>" + TAIL.replace("</body>", NEXT_JS + (pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else "") + present_js(st) + "</body>")
+        out += "</main>" + TAIL.replace("</body>", NEXT_JS + present_js(st) + "</body>")
         # the pair's own name AND each member's first name open this same page
         for sl in {st["slug"]} | {m["slug"] for m in names}:
             os.makedirs(f"{ROOT}/s/{sl}", exist_ok=True)
@@ -803,7 +809,7 @@ for st in ACTIVE:
     fix = st.get("fixfile", "")
     extra = [c for c in mine if not week_key(c) and c["href"] != fix]
     esc = html.escape(st["name"])
-    out = HEAD.format(robots='<meta name="robots" content="noindex">\n', title=f"{esc} · Real English Errors", css=CSS + PWA_CSS,
+    out = HEAD.format(look=look_links(), robots='<meta name="robots" content="noindex">\n', title=f"{esc} · Real English Errors", css=CSS + PWA_CSS,
                       extra=PWA_HEAD.format(short=html.escape(st['name'].split()[0], quote=True)))
     btns = ""
     if st["meet"]:
@@ -821,7 +827,7 @@ for st in ACTIVE:
     out += ('<header class="band"><div class="band-in"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">'
             f'<div><p class="eyebrow">Your personal page</p><h1 class="hi">Hi, {esc}</h1>'
             f'<p class="lede">{lede}</p>'
-            f'{btns}</div>{next_chip(st)}</div></header><main class="main">' + site_block(st))
+            f'{btns}</div>{next_chip(st)}</div></header><main class="main">' + (pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else "") + site_block(st))
     if weekly:
         cur_cycle = max([k[0] for k, _ in weekly] + [st_cycle])
         this = weekly[0]
@@ -853,8 +859,8 @@ for st in ACTIVE:
                 is_cur = (n == latest) and not push_ses
                 cls = "cur" if is_cur else "done"
                 add = (fixc or {}).get("ses", {}).get(n, 0)
-                inner = (f'<a class="tl-btn{" cur" if is_cur else ""}" href="../../{c["href"]}">Session {n} Homework &rarr;</a>'
-                         + (f'<span class="fc-add">+{add} cards</span>' if add else ""))
+                inner = (f'<a class="tl-btn{" cur" if is_cur else ""}" href="../../{c["href"]}">Session {n} Homework&nbsp;&rarr;</a>'
+                         + (f'<span class="fc-add">+{add} card{"" if add == 1 else "s"}</span>' if add else ""))
                 mark = "&#10003;" if not is_cur else str(n)
             elif n in nohw:
                 cls, inner, mark = ("cur" if n == latest else "done"), f'<span class="lbl">Session {n}</span><span class="soon">no homework</span>', ("&#10003;" if n < latest else str(n))
@@ -865,8 +871,8 @@ for st in ACTIVE:
             out += f'<li class="{cls}"><span class="dot">{mark}</span>{inner}</li>'
         fix_old = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) < cur_cycle
         if fix and not fix_old:
-            out += (f'<li class="fixnode"><span class="dot">&#9733;</span><a class="tl-btn cur" href="../../{html.escape(fix)}">Sessions {total + 1} &amp; {total + 2}: complete Production Push &rarr;</a>'
-                    + (f'<span class="fc-add">+{push_add} cards</span>' if push_add else "") + '</li>'
+            out += (f'<li class="fixnode"><span class="dot">&#9733;</span><a class="tl-btn cur" href="../../{html.escape(fix)}">Sessions {total + 1} &amp; {total + 2}: complete Production Push&nbsp;&rarr;</a>'
+                    + (f'<span class="fc-add">+{push_add} card{"" if push_add == 1 else "s"}</span>' if push_add else "") + '</li>'
                     '<li class="note"><span class="dot"></span><span class="soon">We use your Fix File in class for a complete Production Push of everything from the cycle. No new homework.</span></li>')
         else:
             out += (f'<li class="fixnode"><span class="dot">&#9733;</span><span class="lbl">Sessions {total + 1} &amp; {total + 2}: complete Production Push</span></li>'
@@ -903,7 +909,7 @@ for st in ACTIVE:
     out += keep_pack(st)
     out += share_section(st)
     out += pwa_hint()
-    out += "</main>" + TAIL.replace("</body>", NEXT_JS + (pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else "") + present_js(st) + "</body>")
+    out += "</main>" + TAIL.replace("</body>", NEXT_JS + present_js(st) + "</body>")
     os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
     open(f"{ROOT}/s/{st['slug']}/index.html", "w").write(out)
     pwa_files(st["slug"], st["name"].split()[0], st["name"])
@@ -941,7 +947,7 @@ for st in ACTIVE:
                         "hw_title": wk[0][1]["title"] if wk else ""}
 json.dump(_links, open(f"{ROOT}/private/site_links.json", "w"), indent=1, ensure_ascii=False)
 
-idx = HEAD.format(robots='<meta name="robots" content="noindex">\n', title="Real English Errors", css=CSS, extra="")
+idx = HEAD.format(look=look_links(), robots='<meta name="robots" content="noindex">\n', title="Real English Errors", css=CSS, extra="")
 idx += LANDING.replace("__SALT__", SALT) + TAIL
 open(f"{ROOT}/index.html", "w").write(idx)
 print(f"Built index + {len(students)} student pages, {len(cards)} cards")
