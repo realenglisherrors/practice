@@ -5,40 +5,53 @@ Generated from restyle.py (the repo runs restyle.py over src/exercises on every 
 
 import glob, re, sys
 START, END = "<!--ree-site-look-->", "<!--/ree-site-look-->"
-BLOCK = START + """
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-body,button,input,textarea,select{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif!important}
-h1,h2,h3,.term,.grp-term,.pc-h,.edit .now,.hw-title{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif!important;font-weight:800!important;letter-spacing:-.02em!important}
-.pc-h{font-size:23px!important;line-height:1.2!important}
-.card{border:0!important;border-radius:24px!important;box-shadow:none!important}
-.pp-row{grid-template-columns:4.6em 1fr 5.8em!important}.pp-n{white-space:nowrap}
-.lenswitch{display:flex;gap:6px;margin-top:9px}.lenswitch button{flex:1;border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 10px;font:700 12.5px "Montserrat",sans-serif;cursor:pointer}.lenswitch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-.hw-logo{border-radius:0!important;box-shadow:none!important}
-.btn{border-radius:999px!important;font-weight:700}
-.edit .was:has(s,.miss){text-decoration:none!important;color:var(--ink)!important}
-.edit .was s{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px;font-weight:700}
-.edit .was .miss{color:var(--bad);font-weight:800;padding:0 2px}
-.edit .now u{text-decoration:underline;text-decoration-color:#D9AE4A;text-decoration-thickness:3px;text-underline-offset:4px}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--paper:#FFFFFF;--card:#F5F6FA;--line:#E3E7F0;--accent:#3C518A;--accent-soft:#E6EAF4;--mark:#DDE5F8;--pc-goldbg:#EAEEF6;--pc-goldtrack:#D3DAEA}}
-:root[data-theme="light"]{--paper:#FFFFFF;--card:#F5F6FA;--line:#E3E7F0;--accent:#3C518A;--accent-soft:#E6EAF4;--mark:#DDE5F8;--pc-goldbg:#EAEEF6;--pc-goldtrack:#D3DAEA}
-</style>
-""" + END
-FIX = START.replace("-->","-fix-->")  # unused marker kept simple
-FIXCSS = """<style>
-:root{--display:"Montserrat","Helvetica Neue",Arial,sans-serif;--body:"Montserrat","Helvetica Neue",Arial,sans-serif}
-.logo,.hero .logo{border-radius:0!important;box-shadow:none!important}
-.hero .logo{width:auto!important;max-width:150px!important;max-height:210px!important;opacity:.38}
-@media(max-width:600px){.hero .logo{max-width:84px!important;max-height:116px!important}}
-.hint{font-style:normal!important}
-.rev,.tier,.pushsum,.send,.gift,.msg{border:0!important;border-radius:20px!important;background:var(--tint)!important}
-.card{background:var(--surface)!important}
-.card.easy,.card.g{background:#e6f4ea!important;box-shadow:inset 0 0 0 2px #2f8a4e!important}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .card.easy,:root:not([data-theme="light"]) .card.g{background:#1d3a28!important}}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--gold-soft:#E6EAF4}}
-:root[data-theme="light"]{--gold-soft:#E6EAF4}
-</style>
-"""
+LOOK_URL = "https://realenglisherrors.github.io/practice/look.css"
+FONT = '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
+
+
+def _look():
+    """look.css: beside this script in the repo, otherwise the live one (so this script also works in the skill sandbox)."""
+    import os, urllib.request
+    try:
+        return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "look.css"), encoding="utf-8").read()
+    except OSError:
+        return urllib.request.urlopen(LOOK_URL, timeout=20).read().decode()
+
+
+LOOK = None
+
+
+def look_links():
+    """The shared look (colours, light and dark mode, shapes): the live look.css, and a copy that is switched on only if it can't load."""
+    global LOOK
+    LOOK = LOOK or re.sub(r"/\*.*?\*/\s*", "", _look(), flags=re.S).strip()
+    return (f'<style id="ree-look-copy" media="not all">\n{LOOK}\n</style>\n'
+            f'<link rel="stylesheet" href="{LOOK_URL}" onerror="document.getElementById(\'ree-look-copy\').media=\'all\'">')
+
+
+def kind(s):
+    """What this page is, for look.css. The page's own colour names tell: every homework and Fix File is made from the same two templates."""
+    k = ["page"]
+    if "--on-accent:" in s and "--accent-soft:" in s:
+        k.append("homework")
+        if "#FF7AAC" in s:
+            k.append("preply")
+    elif "--tint:" in s and "--surface:" in s:
+        k.append("fixfile")
+    elif "prefers-color-scheme" not in s and "Ready for class?" not in s and ":root{" in s:
+        k.append("old")
+    if "--display:" in s:
+        k.append("cards")
+    return " ".join(k)
+
+
+def mark_kind(s, k):
+    s = re.sub(r'(<html\b[^>]*?) data-ree="[^"]*"', r"\1", s, count=1)
+    if not re.search(r"<html\b", s):  # a few old practice pages start without the tag: the look block sets it (see site_look)
+        return s
+    return re.sub(r"<html\b", f'<html data-ree="{k}"', s, count=1)
+
+
 SKIP = ()
 LEN_START, LEN_END = "/*ree-len*/", "/*/ree-len*/"
 LEN_JS = LEN_START + r"""
@@ -164,7 +177,7 @@ function fxMark(was,now){
     return `<mark class="fx">${t}</mark>`; }).join("");
 }
 '''
-FX_CSS = '<style id="fix-marks">.edit .now mark.fx{background:#FFF1B8;color:inherit;padding:0 3px;margin:0 -1px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}</style>'
+FX_CSS = '<style id="fix-marks">.edit .now mark.fx{background:var(--fx,#FFF1B8);color:inherit;padding:0 3px;margin:0 -1px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}</style>'
 OLD = '<span class="now">${b.now}</span>'
 NEW = '<span class="now">${fxMark(b.was,b.now)}</span>'
 
@@ -182,8 +195,10 @@ def fix_marks(s):
 def site_look(s):
     """Return the page with the realenglisherrors.com look (and, for homework pages, the Short / Long switch). Safe to run twice."""
     s2 = re.sub(re.escape(START) + r".*?" + re.escape(END) + r"\n?", "", s, flags=re.S)
+    s2 = mark_kind(s2, kind(s2))
+    tag = "" if re.search(r"<html\b", s2) else f'<script>document.documentElement.dataset.ree="{kind(s2)}"</script>\n'
+    blk = START + "\n" + tag + FONT + "\n" + look_links() + "\n" + END
     if "--display:" in s2:  # Fix File / Error Bank: styles live in <body>, so go last
-        blk = BLOCK[:-len(END)] + FIXCSS + END
         k = s2.rfind("</body>")
         return (s2[:k] + blk + "\n" + s2[k:]) if k != -1 else s2 + blk
     if "</head>" not in s2:
@@ -191,7 +206,7 @@ def site_look(s):
     s2 = upgrade_header(s2)
     s2 = re.sub(r'(<img[^>]*class="hw-logo"[^>]*src=")(data:image/[^"]+)(")', lambda m: m.group(1) + _get_logo() + m.group(3), s2)
     s2 = fix_marks(s2)
-    s2 = s2.replace("</head>", BLOCK + "\n</head>", 1)
+    s2 = s2.replace("</head>", blk + "\n</head>", 1)
     s2 = re.sub(re.escape(LEN_START) + r".*?" + re.escape(LEN_END) + r"\n?", "", s2, flags=re.S)
     m = re.search(r"const DATA = \{.*?\};\n", s2, flags=re.S)
     if m and "config" in m.group(0)[:40]:
