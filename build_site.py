@@ -736,7 +736,7 @@ document.getElementById("tcp").onclick=function(ev){{ev.preventDefault();if(empt
 
 # --- the student's own page (Bianca, Dec 28, 2026): "something so clean and intuitive that it's motivating and a pleasure to use" ---
 # The first screen is the mountain and the one step for now. Under it "Your roadmap": every session, words first, faint until it is done. Join is always
-# at the top with the next class. Everything else is in the menu, each thing in one place only. Nothing moves. Shapes and colours: look.css.
+# at the top with the next class. Fix File, Payments and Share are buttons on the front; the archive and the rest are at the end. Nothing moves. Shapes and colours: look.css.
 CALM_JS = """<script>(function(){
 var $=function(q,e){return (e||document).querySelector(q)},all=function(q,e){return [].slice.call((e||document).querySelectorAll(q))};
 var S=$(".steps"),K=all(".jc",S),c=$("[data-t]",S),h=$("[data-hw]",S),alt=$("[data-alt]",S),end=$("[data-end]",S),J=$(".joinbar"),now=new Date(),next=null;
@@ -762,13 +762,15 @@ var N=pick();K.forEach(function(k){k.hidden=k!==N});
 if(J)J.hidden=N===c;                                    /* one Join at a time */
 if(N===h&&rev){var r=$(".rm li[data-l] .rv");if(r)r.classList.add("nw")}
 if(N===c||N===alt){var p=$(".rm [data-push]");if(p)p.className="cur"}
-/* the menu */
-var M=$("#menu"),B=$(".mb"),L=$(".ml",M),P=all(".panel",M),bk=$(".bk",M);
-function show(id){P.forEach(function(p){p.hidden=p.id!==id});L.hidden=!!id;bk.hidden=!id;M.classList.toggle("in",!!id);M.scrollTop=0}
-function open(id){show(id);if(!M.open)M.showModal()}
-B.onclick=function(){open("")};bk.onclick=function(){show("")};$(".cl",M).onclick=function(){M.close()};
-all("[data-open]").forEach(function(b){b.onclick=function(){var i=b.getAttribute("data-open");if(i==="share")$("#share").click();else open(i)}});
-if($(".paybar.due")){B.classList.add("due");B.setAttribute("aria-label","Menu. Payments: something to pay");var q=$('.ml [data-open="p-pay"]');q.classList.add("due");q.setAttribute("aria-label","Payments: something to pay")}
+/* the buttons on the front: a tap opens the part under them, another tap closes it; the arrow folds the buttons away (remembered on this phone) */
+var G=$(".tools"),B=all("[data-open]",G),P=all(".panel",G),F=$(".fold",G);
+function open(id){P.forEach(function(p){p.hidden=p.id!==id});B.forEach(function(b){b.setAttribute("aria-expanded",String(b.getAttribute("data-open")===id))})}
+B.forEach(function(b){b.onclick=function(){open(b.getAttribute("aria-expanded")==="true"?"":b.getAttribute("data-open"))}});
+function fold(on){G.classList.toggle("shut",on);F.setAttribute("aria-expanded",String(!on));if(on)open("")}
+F.onclick=function(){var on=!G.classList.contains("shut");fold(on);try{localStorage.setItem("ree-fold",on?"1":"")}catch(x){}};
+if(get("ree-fold"))fold(true);
+if($(".paybar.due")){G.classList.add("due");var q=$('[data-open="p-pay"]',G);q.classList.add("due");q.setAttribute("aria-label","Payments: something to pay")}
+all("[data-go]").forEach(function(b){b.onclick=function(){if(b.getAttribute("data-go")==="share")$("#share").click();else $("#rest").scrollIntoView()}});
 var pd=$(".paybar details");if(pd)pd.open=true;
 addEventListener("pageshow",function(e){if(e.persisted)location.reload()});
 })()</script>"""
@@ -778,15 +780,15 @@ SHARE_PIC_JS = """<script>(function(){
 var b=document.getElementById("share");if(!b)return;var D=JSON.parse(b.getAttribute("data-s")),file=null;
 var logo=new Image();logo.onload=draw;logo.src=document.querySelector(".topbar img").src;if(document.fonts)document.fonts.load("800 40px Montserrat").then(draw,draw);
 function draw(){if(!logo.complete||!logo.naturalWidth)return;var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),F="Montserrat, Arial, sans-serif";
-var bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#3C548A");bg.addColorStop(1,"#2B3656");x.fillStyle=bg;x.fillRect(0,0,W,H);x.drawImage(logo,84,84,132,132*logo.naturalHeight/logo.naturalWidth);
+x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,84,84,132,132*logo.naturalHeight/logo.naturalWidth);
 function t(s,px,y,f,col,al){x.font=f+" "+F;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,px,y)}
 t(D.week,84,372,"600 34px","#FFFFFF");
 if(D.used){t(String(D.used),76,540,"800 180px","#FFFFFF");t("my new floor",84,600,"600 38px","#FFFFFF")}else{t(String(D.worked),76,540,"800 180px","#EFBB49");t("my ceiling",84,600,"600 38px","#FFFFFF")}
 /* the same mountain as on the page */
 var top=690,tall=450,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),shape=function(d,shut){var q=new Path2D();q.addPath(new Path2D(d+(shut?"V240H0Z":"")),m);return q};
 x.fillStyle="rgba(255,255,255,.14)";x.fill(shape(D.c,1));
-if(D.used){x.fillStyle=D.green?"#43AB6B":"rgba(255,255,255,.88)";x.fill(shape(D.f,1))}
-if(D.reach){x.save();x.beginPath();x.rect(0,top,W*D.reach,tall);x.clip();x.fillStyle="#43AB6B";x.fill(shape(D.f,1));x.restore()}
+if(D.used){x.fillStyle=D.green?"#4AA258":"#FFFFFF";x.fill(shape(D.f,1))}
+if(D.reach){x.save();x.beginPath();x.rect(0,top,W*D.reach,tall);x.clip();x.fillStyle="#4AA258";x.fill(shape(D.f,1));x.restore()}
 x.strokeStyle="#EFBB49";x.lineWidth=10;x.stroke(shape(D.c));
 if(D.used)t("ceiling "+D.worked,W-60,top+tall*(1-D.tall)-28,"600 34px","#FFFFFF","right");
 t("realenglisherrors.com",W/2,1262,"700 34px","#FFFFFF","center");
@@ -831,8 +833,9 @@ def photo_css():
     return f"<style>.rm .rv.on i{{background-image:url({m[0]})}}</style>" if m else ""
 
 
-def calm_page(st, who, prog, steps, road, panels, over=False):
-    """The first screen (Join, menu, mountain, the step for now), the roadmap, and the menu. panels: [(id, label, html)], empty ones are left out."""
+def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
+    """The first screen (Join, mountain, the step for now), the buttons that open their part in place, the roadmap, and what is seldom needed (rest)
+    at the end. panels: [(id, label, html)], empty ones are left out."""
     e = html.escape
     share = ""
     if prog:
@@ -845,24 +848,22 @@ def calm_page(st, who, prog, steps, road, panels, over=False):
                 "reach": round(min(1, X(prog["reach"]) / MW), 3) if prog.get("day") == 1 and prog.get("reach") else 0, "text": line + "\nrealenglisherrors.com"}
         share = f"<button type=\"button\" id=\"share\" data-s='{e(json.dumps(data), quote=True)}'>Share</button>"
     panels = [x for x in panels if x[2]]
-    item = lambda i, lbl: f'<button type="button" data-open="{i}">{lbl}</button>'
-    menu = "".join(item(i, lbl) for i, lbl, _ in panels if i != "p-more") + share + "".join(item(i, lbl) for i, lbl, _ in panels if i == "p-more")
+    tools = "".join(f'<button type="button" data-open="{i}" aria-controls="{i}" aria-expanded="false">{lbl}</button>' for i, lbl, _ in panels) + share
+    tools = (f'<section class="tools" aria-label="Your things"><div class="tb">{tools}<button type="button" class="fold" aria-expanded="true" aria-label="Show or hide the buttons"><span>More</span><i></i></button></div>'
+             + "".join(f'<div class="panel" id="{i}" hidden>{h}</div>' for i, _, h in panels) + "</section>") if tools else ""
     dates = st.get("next_class") or st.get("upcoming_classes")
     join = f'<a href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener">Join</a>' if st.get("meet") else ""
     bar = f'<div class="joinbar"><small></small>{join}</div>' if (join or dates) and not over else ""
     return (photo_css() + '<header class="topp"><div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar
-            + '<button type="button" class="mb" aria-label="Menu" aria-haspopup="dialog"><i></i><i></i></button></div>'
-            f'<h1 class="who">{who}</h1>' + (floor_chart(prog) if prog else "") + steps + "</header>" + road
-            + '<dialog id="menu" aria-label="Menu"><div class="mt"><button type="button" class="bk" hidden aria-label="Back to the menu">&larr;</button>'
-            f'<button type="button" class="cl" aria-label="Close">&times;</button></div><nav class="ml">{menu}</nav>'
-            + "".join(f'<section class="panel" id="{i}" aria-label="{lbl}" hidden>{h}</section>' for i, lbl, h in panels) + "</dialog>"
+            + f'</div><h1 class="who">{who}</h1>' + (floor_chart(prog) if prog else "") + steps + "</header>" + tools + road
+            + (f'<section class="rest" id="rest">{rest}</section>' if rest else "")
             + CALM_JS + (SHARE_PIC_JS if share else ""))
 
 
 def step_card(ses, title, line="", button="", href="", opens="", attrs=""):
     """One possible step for now: which session, what it is, one line, one button. The page shows one of them (CALM_JS)."""
     b = (f'<a href="{href}"{" target=_blank rel=noopener" if "/meet-" in href else ""}>{button}</a>' if href else
-         f'<button type="button" data-open="{opens}">{button}</button>' if opens else "")
+         f'<button type="button" data-go="{opens}">{button}</button>' if opens else "")
     return f'<section class="jc"{attrs}>{f"<small>{ses}</small>" if ses else ""}<h2>{title}</h2><p>{line}</p>{b}</section>'
 
 
@@ -891,7 +892,7 @@ def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
                          "Join" if st.get("meet") else "", f"../../exercises/meet-{st['id']}.html" if st.get("meet") else "",
                          attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}')
     if over:
-        out += step_card(ses(min(week, total + 2)), "Your picture is complete", "", "Share", opens="p-more" if sharing else "share", attrs=" data-end")
+        out += step_card(ses(min(week, total + 2)), "Your picture is complete", "", "Share", opens="rest" if sharing else "share", attrs=" data-end")
     return f'<div class="steps">{out}</div>'
 
 
@@ -915,7 +916,7 @@ def roadmap(bywk, latest, total, week, fix, over, sharing):
     for n in range(total + 1, total + 3):
         out += li("done" if week >= n or over else "", n, '<span class="hw">Production Push</span>', " data-push" if n == week + 1 and not over else "")
     out += li("done end" if over else "end", "", word("Your finished Fix File", fix if over else ""))
-    out += li("done end" if over else "end", "", f'<button type="button" class="hw bt" data-open="{"p-more" if sharing else "share"}">Your picture</button>' if over else word("Your picture"))
+    out += li("done end" if over else "end", "", f'<button type="button" class="hw bt" data-go="{"rest" if sharing else "share"}">Your picture</button>' if over else word("Your picture"))
     return f'<main class="rm"><h2>Your roadmap</h2><ol>{out}</ol></main>'
 
 
@@ -1042,10 +1043,9 @@ for st in ACTIVE:
         steps = steps_now(st, bywk, latest, total, week, fx, over, bool(sharing), rnd)
         out = out.replace("<body>", '<body class="calm">')
         out += calm_page(st, eye, prog, steps, roadmap(bywk, latest, total, week, fx, over, bool(sharing)), [
-            ("p-ses", "Book", site_block(st)),
             ("p-fix", "Fix File", fix_card(fix, fixc, push_ses or latest) if fix_now else ""),
             ("p-pay", "Payments", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else ""),
-            ("p-more", "More", more)], over)
+            ("p-ses", "Book", site_block(st))], more, over)
         out += TAIL.replace("</body>", present_js(st) + "</body>")
         os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
         open(f"{ROOT}/s/{st['slug']}/index.html", "w").write(out)
