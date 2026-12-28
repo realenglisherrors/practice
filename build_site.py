@@ -258,18 +258,16 @@ DEMO_NB = """<style>
 var a=document.createElement("button");a.type="button";a.className="btn gold";a.innerHTML="<i></i>Present notebook";h.appendChild(a);
 var o=document.getElementById("nbov");a.onclick=function(){o.classList.add("on")};document.getElementById("nbx").onclick=function(){o.classList.remove("on")};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")o.classList.remove("on")})})()</script>"""
-SITE_BOOK = "https://www.realenglisherrors.com/booking-calendar/real-english-errors-12-week-cycle"
+SITE_BOOK = "https://www.realenglisherrors.com/students"  # the student area on the website: calendar, move a class, a week off, plan
 
 
 def site_block(st):
-    """Students who joined through realenglisherrors.com ("site": true): their booking links, top of the page. Everyone else: nothing."""
+    """Students who joined through realenglisherrors.com ("site": true): the way back to their schedule on the website. Everyone else: nothing."""
     if not st.get("site"):
         return ""
-    return ('<div class="sec"><h2>Your sessions</h2></div><div class="hero-card sitebk">'
-            '<div class="btns"><a class="btn gold" href="' + SITE_BOOK + '">Book your sessions</a>'
-            '<a class="btn ghost" href="https://www.realenglisherrors.com/my-bookings">My bookings</a>'
-            '<a class="btn ghost" href="https://www.realenglisherrors.com/my-subscriptions">My plan</a></div>'
-            '<p class="desc">Move a session up to 1 hour before it starts, within the same week. My bookings and My plan ask you to log in.</p></div>'
+    return ('<div class="sec"><h2>Your schedule</h2></div><div class="hero-card sitebk">'
+            '<div class="btns"><a class="btn gold" href="' + SITE_BOOK + '">Open your schedule</a></div>'
+            '<p class="desc">Book, move a class, take a week off or see your plan, on the website.</p></div>'
             '<style>.sitebk .btns{margin-top:0!important}.sitebk .btn{box-shadow:none;min-height:46px;justify-content:center}'
             '.sitebk .btn.ghost{background:transparent;border:2px solid var(--fill);color:var(--ink)}'
             '@media(max-width:600px){.sitebk .btns{flex-direction:column}.sitebk .btn{width:100%}}</style>')
@@ -1045,7 +1043,7 @@ for st in ACTIVE:
         out += calm_page(st, eye, prog, steps, roadmap(bywk, latest, total, week, fx, over, bool(sharing)), [
             ("p-fix", "Fix File", fix_card(fix, fixc, push_ses or latest) if fix_now else ""),
             ("p-pay", "Payments", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else ""),
-            ("p-ses", "Book", site_block(st))], more, over)
+            ("p-ses", "Schedule", site_block(st))], more, over)
         out += TAIL.replace("</body>", present_js(st) + "</body>")
         os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
         open(f"{ROOT}/s/{st['slug']}/index.html", "w").write(out)
