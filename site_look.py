@@ -203,29 +203,51 @@ FLC_JS = r"""(function(){
   document.addEventListener("animationstart",function(e){
     var f=e.target; if(e.animationName!=="flc-in"||done||!f.classList.contains("flc")) return;
     var P; try{P=JSON.parse(f.getAttribute("data-p"))}catch(x){return}
-    var clip=f.querySelector(".flc-clip"),dot=f.querySelector(".flc-dot"),lab=f.querySelector(".flc-end"),num=f.querySelector(".flc-n");
+    var clip=f.querySelector(".flc-clip"),dot=f.querySelector(".flc-dot"),num=f.querySelector(".flc-n");
     if(!clip||P.length<2||!P[P.length-1][2]) return;
-    var rise=f.querySelector(".flc-rise"),ry=rise&&+rise.getAttribute("y"),rh=rise&&+rise.getAttribute("height"),dots=f.parentNode.querySelector(".pd"),
-        green=f.classList.contains("green"),last=P.length-1,x0=P[0][0],x1=P[last][0],full=clip.getAttribute("width"),t0=null;
+    var go=f.querySelector(".flc-go"),gw=go&&+go.getAttribute("width"),rows=go?[].slice.call(f.parentNode.querySelectorAll(".pd-row")):[],
+        tick={}; [].forEach.call(f.querySelectorAll(".flc-w"),function(t){tick[t.textContent]=+t.getAttribute("x")});
+    var green=f.classList.contains("green"),last=P.length-1,x0=P[0][0],x1=P[last][0],full=clip.getAttribute("width"),t0=null;
     function ease(p){p=Math.max(0,Math.min(1,p)); return p*p*(3-2*p);}
     function at(p){
       var x=x0+(x1-x0)*p,i=0; while(i<last-1&&P[i+1][0]<x) i++;
       var a=P[i],b=P[i+1],u=Math.max(0,Math.min(1,(x-a[0])/((b[0]-a[0])||1)));
       clip.setAttribute("width",p>=1?full:x); dot.setAttribute("cx",x); dot.setAttribute("cy",a[1]+(b[1]-a[1])*u);
       if(num) num.textContent=Math.round(a[2]+(b[2]-a[2])*u);
-      if(lab) lab.style.opacity=p>=1?1:0;
     }
-    /* the final Production Push: when the floor is in, the green rises inside it, then the number and the dots turn green */
-    function up(p){ if(rise){ rise.setAttribute("height",rh*p); rise.setAttribute("y",ry+rh*(1-p)); } }
-    function turn(on){ if(green) f.classList.toggle("green",on); if(dots) dots.classList.toggle("wait",!on); }
-    at(0); up(0); turn(false);
+    /* the final Production Push: when the floor is in, the green goes from week 1 to the right, as far as the push got, and each week's dots turn green as it passes */
+    function push(p){ if(!go) return; go.setAttribute("width",gw*p); rows.forEach(function(r){ r.classList.toggle("wait",p<1&&gw*p<(tick[r.getAttribute("data-w")]||0)); }); }
+    function turn(on){ if(green) f.classList.toggle("green",on); }
+    at(0); push(0); turn(false);
     requestAnimationFrame(function step(t){
       if(!f.isConnected) return;
       if(t0===null) t0=t+650;
-      at(ease((t-t0)/1900)); up(ease((t-t0-2100)/1500));
-      if(t-t0<(rise?3600:1900)) requestAnimationFrame(step); else { done=true; turn(true); }
+      at(ease((t-t0)/1900)); push(ease((t-t0-2100)/2200));
+      if(t-t0<(go?4300:1900)) requestAnimationFrame(step); else { done=true; turn(true); }
     });
   });
+})();"""
+
+
+SIZES = (("--t-s", 14.5), ("--t", 18), ("--t-mid", 25), ("--t-big", 99))
+HOW = re.compile(r'<div class="card">(\s*)<h2>How it works</h2>(.*?</ul>\s*)</div>', re.S)
+
+
+def four_sizes(s):
+    """Every text size in a page's own styles becomes one of the four in look.css (Bianca, Dec 28, 2026: "Lots of fonts and sizing things going on").
+    The page's own size stays in it as the fallback. Safe to run twice."""
+    def size(px):
+        return next(f"var({v},{px}px)" for v, most in SIZES if float(px) <= most)
+    s = re.sub(r"(font-size:\s*)(\d+(?:\.\d+)?)px", lambda m: m[1] + size(m[2]), s)
+    return re.sub(r"(font:[^;{}\"']*?)(?<![\w.,(-])(\d+(?:\.\d+)?)px", lambda m: m[1] + size(m[2]), s)
+
+
+SENT_JS = """(function(){
+  /* remembers on this phone that the homework was sent, so the student's page can go on to the next step (build_site.py, journey) */
+  document.addEventListener("click",function(e){
+    if(!e.target.closest||!e.target.closest("#waBtn,#mailBtn,#copyBtn")) return;
+    try{localStorage.setItem("ree-sent:"+location.pathname.split("/").pop(),String(Date.now()))}catch(x){}
+  },true);
 })();"""
 
 
@@ -257,21 +279,28 @@ def progress_of(s):
 
 
 def after_final(p, final):
-    """The numbers from the final Production Push. After day 1 (final["day"] 1) the green rises inside the floor as far as that day got; after day 2
-    the mountain goes on to the last week with the real result, all green. The dots turn green with it, only for what was really used naturally
+    """The numbers from the final Production Push. It starts with the week 1 cards and goes in order (Bianca, Dec 28,
+    2026), so after day 1 (final["day"] 1) the mountain is green from week 1 as far as that day got; after day 2 the mountain goes on to the last week with the real result, all green. The dots turn green with it, only for what was really used naturally
     (Bianca: "I also want the mountain final push to show", "as in that can turn green").
     final: {"day": 1 or 2, "used": 150, "total": 157, "by": [[week it was found, used naturally, all], ...]}; "by" can be missing."""
     n, day = p["cycle"], int(final.get("day", 2))
     used, total = int(final["used"]), max(int(final.get("total") or 0), p["hist"][-1][1], int(final["used"]))
     w = n if day == 2 else n - 1
     floor = used if day == 2 else max(p["hist"][-1][2], used)
-    return {**p, "hist": [h for h in p["hist"] if h[0] < w] + [[w, total, floor]], "eye": f"Week {w} of {n}", "day": day, "rise": used, "by": final.get("by")}
+    # how far the push got, in weeks: up to the last week with a card used naturally. A week that is mostly green counts as done.
+    by = sorted(map(tuple, final.get("by") or []))
+    at = max([i for i, x in enumerate(by) if x[1]] or [-1])
+    reach = n if day == 2 else p["hist"][-1][0] * used / total
+    if day == 1 and by:
+        share = by[at][1] / by[at][2] if at >= 0 else 0
+        reach = 0 if at < 0 else by[at][0] if share >= .75 else by[at][0] - 1 + share
+    return {**p, "hist": [h for h in p["hist"] if h[0] < w] + [[w, total, floor]], "eye": f"Week {w} of {n}", "day": day, "push_used": used, "reach": reach, "by": by}
 
 
-def floor_chart(p, ends=True):
-    """The chart as HTML. ends: the two numbers beside the ends of the lines."""
+def floor_chart(p):
+    """The chart as HTML. Each number is written once, above it."""
     import json
-    W, base, top, left, right = 340, 178, 20, 6, 40
+    W, base, top, left, right = 340, 178, 20, 6, 10
     hist, n = p["hist"], p["cycle"]
     peak = max(t for _, t, _ in hist) or 1
     X = lambda w: round(left + w * (W - left - right) / n, 1)
@@ -283,47 +312,42 @@ def floor_chart(p, ends=True):
     pts = lambda a: " ".join(f"{q[0]},{q[1]}" for q in a)
     area = lambda a: f"{a[0][0]},{base} {pts(a)} {a[-1][0]},{base}"
     week, worked, used = hist[-1]
-    day, rise = p.get("day"), p.get("rise") or 0  # the final Production Push: how high the green has come
+    day, pushed, reach = p.get("day"), p.get("push_used") or 0, p.get("reach") or 0  # the final Production Push: how many, and how far along the weeks
     xe, yc, yf = ceil[-1][0], ceil[-1][1], floor[-1][1]
-    lc, lf = yc + 2, max(yf + 7, yc + 17)
-    weeks = "".join(f'<text x="{X(w)}" y="{base + 20}" class="flc-w{" on" if w == week else ""}" text-anchor="middle">{w}</text>' for w in range(1, n + 1))
-    nums = ((f'<div><b class="flc-f"><i></i><span class="flc-n">{used}</span></b><span>your new floor</span></div>' if used else "")
-            + f'<div><b class="flc-c"><i></i>{worked}</b><span>your ceiling</span></div>'
-            + (f'<div><b class="flc-r"><i></i>{rise}</b><span>final push</span></div>' if day == 1 else ""))
-    alt = f"Week {week} of {n}. Your ceiling: {worked} worked on. " + (f"Your new floor: {used} used naturally." if used else "") + (f" Final Production Push so far: {rise}." if day == 1 else "")
+    weeks = "".join(f'<text x="{X(w)}" y="{base + 20}" class="flc-w{" e" if w in (1, n) else ""}{" on" if w == week else ""}" text-anchor="middle">{w}</text>' for w in range(1, n + 1))
+    nums = ((f'<div><b class="flc-f"><span class="flc-n">{used}</span></b><span>your new floor</span></div>' if used else "")
+            + f'<div><b class="flc-c">{worked}</b><span>your ceiling</span></div>'
+            + (f'<div><b class="flc-r">{pushed}</b><span>final push</span></div>' if day == 1 else ""))
+    alt = f"Week {week} of {n}. Your ceiling: {worked} worked on. " + (f"Your new floor: {used} used naturally." if used else "") + (f" Final Production Push so far: {pushed}." if day == 1 else "")
     return (f'<div class="flc{" green" if day == 2 else " part" if day == 1 else ""}" data-p="{json.dumps([list(q) for q in floor], separators=(",", ":"))}"><div class="flc-nums">{nums}</div>'
             f'<svg viewBox="0 0 {W} {base + 26}" role="img" aria-label="{alt.strip()}"><defs>'
             '<linearGradient id="flc-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="flc-g1"/><stop offset="1" class="flc-g2"/></linearGradient>'
             f'<clipPath id="flc-k"><rect class="flc-clip" x="0" y="0" width="{W}" height="{base + 3}"/></clipPath>'
             + (f'<linearGradient id="flc-gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="flc-r1"/><stop offset="1" class="flc-r2"/></linearGradient>'
-               f'<clipPath id="flc-kr"><rect class="flc-rise" x="0" y="{Y(rise)}" width="{W}" height="{round(base - Y(rise), 1)}"/></clipPath>' if rise else "") + '</defs>'
+               f'<clipPath id="flc-kr"><rect class="flc-go" x="0" y="0" width="{X(reach) + (6 if day == 2 else 0)}" height="{base + 3}"/></clipPath>' if reach else "") + '</defs>'
             f'<polygon points="{area(ceil)}" class="flc-band"/>'
             f'<g clip-path="url(#flc-k)"><polygon points="{area(floor)}" class="flc-under"/><polygon points="{area(floor)}" fill="url(#flc-g)"/>'
-            + (f'<g clip-path="url(#flc-kr)"><polygon points="{area(floor)}" class="flc-under"/><polygon points="{area(floor)}" fill="url(#flc-gg)"/></g>' if rise else "") +
+            + (f'<g clip-path="url(#flc-kr)"><polygon points="{area(floor)}" class="flc-under"/><polygon points="{area(floor)}" fill="url(#flc-gg)"/></g>' if reach else "") +
             f'<polyline points="{pts(floor)}" class="flc-fl"/></g>'
             f'<line x1="{left}" y1="{base}" x2="{X(n)}" y2="{base}" class="flc-base"/><polyline points="{pts(ceil)}" class="flc-cl"/>'
             f'<circle cx="{xe}" cy="{yf}" r="5.5" class="flc-dot"/><circle cx="{xe}" cy="{yc}" r="6.5" class="flc-top"/>'
-            + (f'<text x="{xe + 11}" y="{lc}" class="flc-lc">{worked}</text>' + (f'<text x="{xe + 11}" y="{lf}" class="flc-lf flc-end">{used}</text>' if used else "") if ends else "")
             + f'{weeks}</svg></div>')
 
 
+def dots(full, all_, c="", rest=" class=no"):
+    """One dot = one thing pushed in class. Full = used naturally."""
+    return '<span class="pd-dots" aria-hidden="true">' + f"<i{c}></i>" * full + f"<i{rest}></i>" * (all_ - full) + "</span>"
+
+
 def push_dots(p):
-    """Production Push, class by class: a row of dots a week, one dot = one thing pushed, full = used naturally (Bianca: "maybe that's where the
-    dots go"). It shows how each single week went, which the chart above it doesn't. "" before the first push.
-    From the final Production Push on, the rows are what was found each week, and turn green with it."""
-    day, by = p.get("day"), p.get("by")
-    dots = lambda k, c="": f"<i{c}></i>" * k
-    if by:
-        head, say = "The final Production Push, week by week", "Green = used naturally in the final push."
-        rest = "" if day == 1 else " class=no"  # after day 1 the others are still to come; after day 2 they are the ones to keep working on
-        rows = [(w, dots(a, " class=g") + dots(b - a, rest), f"{a} of {b}" if a or day == 2 else str(b)) for w, a, b in sorted(map(tuple, by))]
-    elif p["push"]:
-        head, say = "Production Push, class by class", "How many you used naturally at the start of each class."
-        rows = [(w, dots(a) + dots(b - a, " class=no"), f"{a} of {b}") for w, a, b in sorted(p["push"])]
-    else:
+    """The final Production Push, week by week: a row of dots for what was found each week, green = used naturally. "" before the final push
+    (each class's own dots are on its card in the journey, build_site.py)."""
+    if not p.get("by"):
         return ""
-    return (f'<div class="pd"><p class="pd-h">{head}</p><p class="pd-s">{say}</p>'
-            + "".join(f'<div class="pd-row"><span class="pd-w">Week {w}</span><span class="pd-dots" aria-hidden="true">{d}</span><b>{n}</b></div>' for w, d, n in rows) + "</div>")
+    done = lambda w: p["day"] == 2 or w <= p["reach"]  # pushed: green or an empty dot. Weeks the push has not reached yet keep their full light dots.
+    return ('<div class="pd"><p class="pd-h">Week by week</p>'
+            + "".join(f'<div class="pd-row" data-w="{w}"><span>Week {w}</span>{dots(a, b, " class=g", " class=no" if done(w) else "")}'
+                      f'<b>{f"{a} of {b}" if a or done(w) else b}</b></div>' for w, a, b in p["by"]) + "</div>")
 
 
 def floor_block(s):
@@ -333,7 +357,7 @@ def floor_block(s):
     if not p:
         return ""
     todo = f'<p class="flc-todo"><b>{p["todo"][0]}</b> to {p["todo"][1]} this week</p>'
-    h = f'<p class="flc-eye">{p["eye"]}</p>{floor_chart(p)}{todo}{push_dots(p)}'
+    h = floor_chart(p) + todo
     return (FLC_START + "\nDATA.config.progress.chart=" + json.dumps(h, ensure_ascii=False).replace("<", "\\u003c") + ";\n" + FLC_JS + "\n" + FLC_END)
 
 
@@ -351,13 +375,17 @@ def site_look(s):
     s2 = upgrade_header(s2)
     s2 = re.sub(r'(<img[^>]*class="hw-logo"[^>]*src=")(data:image/[^"]+)(")', lambda m: m.group(1) + _get_logo() + m.group(3), s2)
     s2 = fix_marks(s2)
+    # "How it works" is open in the first week and folded after that
+    s2 = HOW.sub(lambda m: '<details class="card howto"${C.week===1?" open":""}>' + m[1] + "<summary>How it works</summary>" + m[2] + "</details>", s2)
+    s2 = four_sizes(s2)
     s2 = s2.replace("</head>", blk + "\n</head>", 1)
     s2 = re.sub(re.escape(LEN_START) + r".*?" + re.escape(LEN_END) + r"\n?", "", s2, flags=re.S)
     s2 = re.sub(re.escape(FLC_START) + r".*?" + re.escape(FLC_END) + r"\n?", "", s2, flags=re.S)
+    s2 = s2.replace(SENT_JS + "\n", "")
     m = re.search(r"const DATA = \{.*?\};\n", s2, flags=re.S)
     if m and "config" in m.group(0)[:40]:
         fl = floor_block(s2)
-        s2 = s2[:m.end()] + (fl + "\n" if fl else "") + LEN_JS + "\n" + s2[m.end():]
+        s2 = s2[:m.end()] + (fl + "\n" if fl else "") + LEN_JS + "\n" + SENT_JS + "\n" + s2[m.end():]
     return s2
 
 

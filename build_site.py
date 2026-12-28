@@ -8,7 +8,7 @@ Sources of truth:
 Run:  python3 build_site.py
 """
 import datetime, json, re, html, os, shutil, hashlib, secrets, unicodedata
-from site_look import FLC_JS, after_final, floor_chart, look_links, progress_of, push_dots
+from site_look import FLC_JS, after_final, dots, floor_chart, look_links, progress_of, push_dots
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 students = json.load(open(f"{ROOT}/private/students.json"))
@@ -738,11 +738,31 @@ document.getElementById("tcp").onclick=function(ev){{ev.preventDefault();if(empt
 # One navy screen: the floor and ceiling chart, the next class, this week's one step, and the week by week dots. Everything else is one tap away
 # under Sessions, Fix File, Payments and More, each thing in one place only. Shapes and colours: look.css.
 CALM_JS = """<script>(function(){
-var c=document.querySelector(".cl[data-t]");
-if(c){var now=Date.now()-50*60000,L=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).filter(function(x){return x>now}).sort(function(a,b){return a-b}),d=L[0],s=c.querySelector("span");
-if(d){var z=c.getAttribute("data-z"),o={weekday:"short",month:"short",day:"numeric"},t={hour:"numeric",minute:"2-digit"};if(z){o.timeZone=z;t.timeZone=z}s.textContent=d.toLocaleDateString("en-US",o)+" \\u00b7 "+d.toLocaleTimeString("en-US",t)}
-else if(c.querySelector("a"))c.querySelector("b").textContent="Your class";else c.style.display="none"}
-var due=document.querySelector(".step [data-due]");if(due&&new Date(due.getAttribute("data-due")+"T23:59:59")<new Date())due.textContent=due.getAttribute("data-past");
+/* the journey: opens on the step the student needs now, and moves the week under the mountain as it swipes */
+var J=document.querySelector(".jr"),K=[].slice.call(J.children),c=J.querySelector("[data-t]"),h=J.querySelector("[data-hw]"),now=new Date(),next=null;
+function get(k){try{return localStorage.getItem(k)}catch(x){return null}}
+if(c){next=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).filter(function(x){return x>now-50*6e4}).sort(function(a,b){return a-b})[0];
+if(next){var z=c.getAttribute("data-z"),o={weekday:"short",month:"short",day:"numeric"},t={hour:"numeric",minute:"2-digit"};if(z){o.timeZone=z;t.timeZone=z}
+var D=next.toLocaleDateString("en-US",o),p=c.querySelector("p");p.textContent=(D===now.toLocaleDateString("en-US",o)?"Today":D)+" \\u00b7 "+next.toLocaleTimeString("en-US",t)+(h?"":p.textContent==="Our next class"?"":". "+p.textContent)}}
+function pick(){
+if(J.querySelector("[data-end]")&&!next)return K[K.length-1];
+if(next&&next-now<60*6e4)return c;                                   /* an hour before class until it ends: Join */
+if(!h)return c&&K.length>1&&K[K.length-1]===c&&!/^(Class|Production Push)$/.test(K[K.length-2].querySelector("h2").textContent)&&K[K.length-2].querySelector("a")?K[K.length-2]:c||K[K.length-1];
+var f=h.getAttribute("data-hw"),due=h.getAttribute("data-due"),later=K.slice(K.indexOf(h)+1).filter(function(k){return k.querySelector("a")&&k!==c})[0];
+if(later)return later;                                               /* the final weeks: the Fix File */
+if(h.getAttribute("data-rev")==="1")return get("ree-seen:"+f)?c||h:h;
+if(get("ree-sent:"+f)){h.querySelector("p")&&(h.querySelector("p").textContent="Sent");h.querySelector("a").textContent="Open";return c||h}
+if(due&&now-new Date(due+"T23:59:59")>864e5){h.querySelector("p").textContent="";return c||h}
+return h}
+if(h)h.querySelector("a").addEventListener("click",function(){if(h.getAttribute("data-rev")==="1")try{localStorage.setItem("ree-seen:"+h.getAttribute("data-hw"),"1")}catch(x){}});
+var N=pick(),on=null,F=document.querySelector(".flc"),T=F?[].slice.call(F.querySelectorAll(".flc-w")):[];N.classList.add("here");
+function to(k,s){J.scrollTo({left:k.offsetLeft-(J.clientWidth-k.offsetWidth)/2,behavior:s?"smooth":"auto"})}
+function look(){var m=J.scrollLeft+J.clientWidth/2,b=K.reduce(function(a,k){return Math.abs(k.offsetLeft+k.offsetWidth/2-m)<Math.abs(a.offsetLeft+a.offsetWidth/2-m)?k:a});
+if(b===on)return;on=b;K.forEach(function(k){k.classList.toggle("on",k===b)});T.forEach(function(t){t.classList.toggle("on",t.textContent===b.getAttribute("data-w"))})}
+J.addEventListener("scroll",look,{passive:true});to(N);look();addEventListener("resize",function(){to(on)});addEventListener("pageshow",function(e){if(e.persisted)location.reload()});
+[].forEach.call(document.querySelectorAll(".jn button"),function(b,i){b.onclick=function(){var k=K[K.indexOf(on)+(i?1:-1)];if(k)to(k,true)}});
+/* a tap on the mountain goes to that week */
+if(F)F.querySelector("svg").addEventListener("click",function(e){var x=T.reduce(function(a,t){var r=t.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-e.clientX);return d<a[0]?[d,t.textContent]:a},[1e9,""])[1],k=K.filter(function(k){return k.getAttribute("data-w")===x})[0];if(k)to(k,true)});
 var w=document.querySelector(".panels"),B=[].slice.call(document.querySelectorAll(".menu button")),P=[].slice.call(w.querySelectorAll(".panel"));
 function open(id,go){P.forEach(function(p){p.hidden=p.id!==id});w.hidden=!id;B.forEach(function(b){b.setAttribute("aria-expanded",String(b.getAttribute("aria-controls")===id))});if(id&&go)w.scrollIntoView({behavior:"smooth",block:"start"})}
 B.forEach(function(b){b.onclick=function(){var id=b.getAttribute("aria-controls");open(b.getAttribute("aria-expanded")==="true"?"":id,true)}});
@@ -765,7 +785,7 @@ t(String(D.worked),px,530,"800 150px","#EDBB52");t("my ceiling",px+4,585,"600 34
 var L=84,R=996,T=690,Bt=1130,X=function(w){return L+(R-L)*w/D.n},Y=function(v){return Bt-(Bt-T)*v/D.worked};
 function path(k,close){x.beginPath();x.moveTo(X(D.h[0][0]),Y(D.h[0][k]));D.h.forEach(function(q){x.lineTo(X(q[0]),Y(q[k]))});if(close){x.lineTo(X(D.h[D.h.length-1][0]),Bt);x.lineTo(X(D.h[0][0]),Bt);x.closePath()}}
 path(1,1);x.fillStyle="rgba(237,187,82,.3)";x.fill();path(2,1);x.fillStyle="#2B3656";x.fill();var g=x.createLinearGradient(0,T,0,Bt),r=D.green?"95,194,129":"255,255,255";g.addColorStop(0,"rgba("+r+",.9)");g.addColorStop(1,"rgba("+r+",.3)");x.fillStyle=g;x.fill();
-if(D.rise){x.save();path(2,1);x.clip();x.fillStyle="#5FC281";x.fillRect(L,Y(D.rise),R-L,Bt-Y(D.rise));x.restore()}
+if(D.reach){x.save();path(2,1);x.clip();x.fillStyle="#5FC281";x.fillRect(L,T,X(D.reach)-L,Bt-T);x.restore()}
 x.strokeStyle="#414C6D";x.lineWidth=3;x.beginPath();x.moveTo(L,Bt);x.lineTo(R,Bt);x.stroke();x.lineJoin=x.lineCap="round";path(1);x.strokeStyle="#EDBB52";x.lineWidth=10;x.stroke();
 var e=D.h[D.h.length-1];[[e[2],F1],[e[1],"#EDBB52"]].forEach(function(q){x.beginPath();x.arc(X(e[0]),Y(q[0]),17,0,7);x.fillStyle=q[1];x.fill();x.lineWidth=6;x.strokeStyle="#2B3656";x.stroke()});
 t("realenglisherrors.com",W/2,1262,"700 34px","#C5CCE2","center");
@@ -801,40 +821,71 @@ def due_of(src):
         return "", f"Due {m[1]}"
 
 
-def calm_page(st, who, prog, step, panels, over=False):
+def calm_page(st, who, prog, steps, panels):
     """The navy first screen, then the panels. panels: [(id, label, html)], empty ones are left out."""
     e = html.escape
-    final = st.get("final_push")
-    if prog and final and int(final.get("cycle", 1)) == int(st.get("cycle", 1)):
-        prog = after_final(prog, final)
     share = ""
     if prog:
         wk, worked, used = prog["hist"][-1]
         h = ([[0, 0, 0]] if prog["hist"][0][0] == 1 else []) + prog["hist"]
         line = (f"I just finished {prog['cycle']} weeks of working on my own English errors with Bianca." if prog.get("day") == 2 else
                 f"I'm in week {wk} of {prog['cycle']} of working on my own English errors with Bianca.")
-        data = {"week": f"Week {wk} of {prog['cycle']}", "n": prog["cycle"], "h": h, "used": used, "worked": worked, "green": prog.get("day") == 2, "rise": prog.get("rise") if prog.get("day") == 1 else 0,
+        data = {"week": f"Week {wk} of {prog['cycle']}", "n": prog["cycle"], "h": h, "used": used, "worked": worked, "green": prog.get("day") == 2, "reach": prog.get("reach") if prog.get("day") == 1 else 0,
                 "text": line + "\nrealenglisherrors.com"}
         share = f"<button type=\"button\" class=\"share\" id=\"share\" data-s='{e(json.dumps(data), quote=True)}'>Share &#8599;</button>"
-    z = f' data-z="{e(st["tz"])}"' if st.get("tz") else ""
-    nxt = ""
-    if st.get("next_class") or st.get("upcoming_classes") or (st.get("meet") and not over):
-        join = f'<a href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener">Join</a>' if st.get("meet") else ""
-        nxt = f'<div class="cl" data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}><b>Next class</b><span></span>{join}</div>'
     panels = [x for x in panels if x[2]]
     menu = "".join(f'<button type="button" aria-controls="{i}" aria-expanded="false">{lbl}</button>' for i, lbl, _ in panels)
     return ('<header class="topp"><div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + share + '</div>'
-            f'<h1 class="who">{who}</h1>' + (floor_chart(prog, ends=False) if prog else "") + nxt + step + (push_dots(prog) if prog else "")
+            f'<h1 class="who">{who}</h1>' + (floor_chart(prog) if prog else "") + steps + (push_dots(prog) if prog else "")
             + f'<nav class="menu" aria-label="Your page">{menu}</nav></header><main class="panels">'
             + "".join(f'<section class="panel" id="{i}" aria-label="{lbl}">{h}</section>' for i, lbl, h in panels) + "</main>"
             + (f"<script>{FLC_JS}</script>" if prog else "") + CALM_JS + (SHARE_PIC_JS if share else ""))
 
 
-def step_card(title, line, button, href="", opens="", due="", past=""):
-    """This week's one step: what it is, one line, one button."""
-    d = f' data-due="{due}" data-past="{html.escape(past, quote=True)}"' if due else ""
-    b = f'<a href="{href}">{button}</a>' if href else f'<button type="button" data-open="{opens}">{button}</button>' if opens else ""
-    return f'<section class="step"><h2>{title}</h2>' + (f"<p{d}>{line}</p>" if line else "") + b + "</section>"
+def step_card(week, title, line="", button="", href="", opens="", w=0, extra="", attrs=""):
+    """One step of the journey: which week, what it is, one line, one button."""
+    b = (f'<a href="{href}"{" target=_blank rel=noopener" if "/meet-" in href else ""}>{button}</a>' if href else
+         f'<button type="button" data-open="{opens}">{button}</button>' if opens else "")
+    return (f'<section class="jc" data-w="{w}"{attrs}><small>{week}</small><h2>{title}</h2>' + (f"<p>{line}</p>" if line else "") + extra + b + "</section>")
+
+
+def journey(st, bywk, nohw, latest, total, week, prog, final, fix, over, sharing, name=""):
+    """Every step of the round in order: class, homework (or its review), class... up to the next class. The page opens on the step the student
+    needs now (JOURNEY_JS); everything before it stays, a swipe back (Bianca, Dec 28, 2026: "So they see homework if they still haven't done it and
+    then join class when it's time to join the class and so on", "But they can still scroll back")."""
+    e = html.escape
+    push = {w: (a, b) for w, a, b in (prog or {}).get("push", [])}
+    out = []
+    wk = lambda n: (f"{name} &middot; " if name else "") + f"Week {n}"
+    for n in range(1, latest + 1):
+        a, b = push.get(n, (0, 0))
+        out.append(step_card(wk(n), "Class", f"{a} of {b} used naturally" if b else "Done", w=n, extra=dots(a, b) if b else ""))
+        c = bywk.get(n)
+        if c:
+            rev, day, due = reviewed(c), "", ""
+            if n == latest and not rev:
+                day, due = due_of(homework_source(c))
+            at = f' data-hw="{e(c["href"].split("/")[-1])}" data-rev="{int(rev)}" data-due="{day}"' if n == latest else ""
+            out.append(step_card(wk(n), "Homework review" if rev else "Homework", "Ready" if rev and n == latest else due, "See my review" if rev else "Start" if n == latest else "Open",
+                                 href=f"../../{c['href']}", w=n, attrs=at))
+        elif n == latest and week == latest:
+            out.append(step_card(wk(n), "No homework this week", "Look through your Fix File" if fix else "", "Open my Fix File" if fix else "", href=f"../../{e(fix)}" if fix else "", w=n))
+    for n in range(total + 1, week + 1):  # the two final Production Push classes
+        day = int(final.get("day", 2)) if final else 0
+        out.append(step_card(wk(n), "Production Push", f"{final['used']} used naturally" if day == n - total else "Done", w=n))
+    if week > total and not over and fix:
+        out.append(step_card(wk(week), "Fix File", "Look through it before our class", "Open my Fix File", href=f"../../{e(fix)}", w=week))
+    dates = st.get("next_class") or st.get("upcoming_classes")
+    if dates or (not over and (st.get("meet") or not latest)):
+        n = week + 1
+        z = f' data-z="{e(st["tz"])}"' if st.get("tz") else ""
+        out.append(step_card(wk(n) if n <= total + 2 else "Next", "Production Push" if total < n <= total + 2 else "Class", "Our next class" if latest else "Your first homework appears here after it",
+                             "Join" if st.get("meet") else "", href=f"../../exercises/meet-{st['id']}.html" if st.get("meet") else "", w=n,
+                             attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}'))
+    if over:
+        out.append(step_card(wk(min(week, total + 2)), "Your picture is complete", "", "Share my picture", opens="p-more" if sharing else "share", w=week, attrs=" data-end"))
+    return ('<div class="jr" role="region" aria-label="Your weeks, step by step">' + "".join(out)
+            + '</div><div class="jn"><button type="button" aria-label="Step before">&larr;</button><button type="button" aria-label="Next step">&rarr;</button></div>')
 
 
 shutil.rmtree(f"{ROOT}/s", ignore_errors=True)
@@ -924,50 +975,15 @@ for st in ACTIVE:
         latest = max(set(bywk) | nohw | {0})
         fix_now = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) >= cur_cycle
         fixc = fix_counts(fix) if fix_now else None  # an old cycle's Fix File: its session counts don't belong on this cycle's sessions
-        push_add = sum(v for k, v in (fixc or {}).get("ses", {}).items() if k > total)  # cards added in the Production Push sessions (after the last homework session)
         push_ses = max([k for k, v in (fixc or {}).get("ses", {}).items() if k > total and v] or [0])
         # the chart's numbers: the newest homework of this round that carries them
         srcs = [homework_source(c) for k, c in weekly if k[0] == cur_cycle]
         prog = next((x for x in map(progress_of, srcs) if x), None)
         sharing = share_section(st)
-        ses = arch = ""
+        arch = ""
         final = st.get("final_push") if prog and int((st.get("final_push") or {}).get("cycle", 1)) == cur_cycle else None
         over = bool(sharing) or bool(final and int(final.get("day", 2)) == 2)
-        if over:
-            step = step_card("Your picture is complete", "Everything you now use naturally, in one picture", "Share my picture", opens="p-more" if sharing else "share")
-        elif (push_ses or final) and fix_now:
-            step = step_card("Production Push", "Everything from the cycle, in class", "Open my Fix File", href=f"../../{html.escape(fix)}")
-        elif latest == 0:  # a new round, before its first class: welcome them to it; the earlier round sits in the archive below
-            step = step_card(f"{WORD} {cur_cycle} starts at our next class", "Your first homework appears here after it", "")
-        elif latest in nohw:
-            step = step_card("No homework this week", "Look through your Fix File before our next class", "Open my Fix File" if fix_now else "", href=f"../../{html.escape(fix)}" if fix_now else "")
-        elif reviewed(this[1]):
-            step = step_card("Homework review", f"Week {latest} &middot; ready", "See my review", href=f"../../{this[1]['href']}")
-        else:
-            day, due = due_of(srcs[0]) if srcs else ("", "")
-            step = step_card("Homework", due or f"Week {latest}", "Start", href=f"../../{this[1]['href']}", due=day, past=f"Week {latest}")
-        ses += f'<div class="sec"><h2>{(WORD + " " + str(cur_cycle) + ": your") if cur_cycle > 1 and "cycle_word" in st else "Your"} {total + 2} sessions</h2><small>Each homework appears here when it&rsquo;s ready</small></div><ol class="tl">'
-        for n in range(1, total + 1):
-            c = bywk.get(n)
-            if c:
-                is_cur = (n == latest) and not push_ses
-                cls = "cur" if is_cur else "done"
-                add = (fixc or {}).get("ses", {}).get(n, 0)
-                inner = (f'<a class="tl-btn{" cur" if is_cur else ""}" href="../../{c["href"]}">Session {n} Homework&nbsp;&rarr;</a>'
-                         + (f'<span class="fc-add">+{add} card{"" if add == 1 else "s"}</span>' if add else ""))
-                mark = "&#10003;" if not is_cur else str(n)
-            elif n in nohw:
-                cls, inner, mark = ("cur" if n == latest else "done"), f'<span class="lbl">Session {n}</span><span class="soon">no homework</span>', ("&#10003;" if n < latest else str(n))
-            elif n < latest:
-                cls, inner, mark = "done", f'<span class="lbl">Session {n} Homework</span><span class="soon">done in class</span>', "&#10003;"
-            else:
-                cls, inner, mark = "", f'<span class="lbl">Session {n} Homework</span>', str(n)
-            ses += f'<li class="{cls}"><span class="dot">{mark}</span>{inner}</li>'
         fix_old = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) < cur_cycle
-        # the Fix File has its own place on the page, so the last line here only says what these sessions are
-        ses += (f'<li class="fixnode{" cur" if push_ses else ""}"><span class="dot">&#9733;</span><span class="lbl">Sessions {total + 1} &amp; {total + 2}: complete Production Push</span>'
-                + (f'<span class="fc-add">+{push_add} card{"" if push_add == 1 else "s"}</span>' if push_add and not fix_old else "") + '</li>'
-                '<li class="note"><span class="dot"></span><span class="soon">We use your Fix File in class for a complete Production Push of everything from the cycle. No new homework.</span></li></ol>')
         older = [(k, c) for k, c in weekly if k[0] < cur_cycle]
         prev = st.get("fixfile_prev") or {}  # a finished cycle's Fix File, once "fixfile" points at the current cycle's
         if older or fix_old or prev:
@@ -988,12 +1004,15 @@ for st in ACTIVE:
         week = max(latest, push_ses, total + int(final.get("day", 2)) if final else 0)
         eye = " &middot; ".join(x for x in [esc, f"{WORD} {cur_cycle}" if cur_cycle > 1 and "cycle_word" in st else "",
                                             f"Week {week} of {total + 2}" if week else ""] if x)
+        if final:
+            prog = after_final(prog, final)
+        steps = journey(st, bywk, nohw, latest, total, week, prog, final, fix if fix_now else "", over, bool(sharing), f"{WORD} {cur_cycle}" if cur_cycle > 1 and not latest else "")
         out = out.replace("<body>", '<body class="calm">')
-        out += calm_page(st, eye, prog, step, [
-            ("p-ses", "Sessions", site_block(st) + FIXCARD_CSS + ses),
+        out += calm_page(st, eye, prog, steps, [
+            ("p-ses", "Book", site_block(st)),
             ("p-fix", "Fix File", fix_card(fix, fixc, push_ses or latest) if fix_now else ""),
             ("p-pay", "Payments", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else ""),
-            ("p-more", "More", more)], over)
+            ("p-more", "More", more)])
         out += TAIL.replace("</body>", present_js(st) + "</body>")
         os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
         open(f"{ROOT}/s/{st['slug']}/index.html", "w").write(out)
