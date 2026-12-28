@@ -189,18 +189,23 @@
 .calm .rm{padding-top:64px;padding-bottom:70px}
 .calm .rm h2{font-size:calc(var(--t-mid)*1.3);letter-spacing:-.02em;margin-bottom:22px}
 .calm .rm ol{list-style:none}
-.calm .rm li{position:relative;display:grid;grid-template-columns:36px 1fr;gap:18px;padding-bottom:26px;color:var(--top-dim)}
-.calm .rm li::before{content:"";position:absolute;left:17px;top:18px;bottom:-18px;width:2px;background:var(--top-line);opacity:.6}
-.calm .rm li:last-child::before{display:none}.calm .rm li:last-child{padding-bottom:0}
+.calm .rm li{position:relative;display:grid;grid-template-columns:36px 1fr;gap:18px;align-items:center;min-height:46px;margin-bottom:20px;color:var(--top-dim)}
+.calm .rm li::before{content:"";position:absolute;left:17px;top:50%;bottom:calc(-50% - 20px);width:2px;background:var(--top-line);opacity:.6}
+.calm .rm li:last-child::before{display:none}
 .calm .rm li.done:has(+:is(.done,.cur))::before{background:#fff;opacity:1}
 .calm .rm b{position:relative;box-sizing:border-box;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--top-line);background:var(--top);font-size:var(--t-s);font-weight:700}
-.calm .rm .end b{width:16px;height:16px;margin:10px}
+.calm .rm .end b{width:16px;height:16px;margin:0 10px}
 .calm .rm .done b{background:#fff;border-color:#fff;color:#2B3656}
 .calm .rm .cur b{background:var(--ceil);border-color:var(--ceil);color:#2B3656;box-shadow:0 0 0 5px rgba(239,187,73,.25)}
 .calm .rm .hw{display:block;width:fit-content;padding:4px 0;border:0;background:none;color:inherit;font-size:calc(var(--t-mid)*1.1);line-height:28px;font-weight:600;letter-spacing:-.01em;text-decoration:none;text-align:left}
 .calm .rm .done .hw{color:#fff;font-weight:800}.calm .rm .cur .hw{color:var(--ceil);font-weight:800}.calm .rm .end .hw{font-size:var(--t)}
+.calm .rm li>div{display:flex;align-items:center;gap:22px;min-width:0}
+/* homework is a button (glass when done, gold for now, an outline until it is there), the review sits beside it */
+.calm .rm .bt{box-sizing:border-box;min-width:135px;text-align:center;min-height:46px;padding:8px 20px;border:1px solid var(--top-line);border-radius:999px;font-size:var(--t);line-height:28px}
+.calm .rm .done .bt{background:var(--glass);border-color:rgba(255,255,255,.35)}
+.calm .rm .cur .bt{background:var(--ceil);border-color:var(--ceil);color:#2B3656}
 .calm .rm .hw.no{font-size:var(--t);font-weight:500}
-.calm .rm .rv{display:flex;align-items:flex-end;gap:6px;width:fit-content;padding:4px 0 6px;color:var(--top-dim);font-size:var(--t-s);font-weight:500;text-decoration:none}
+.calm .rm .rv{display:flex;align-items:flex-end;gap:6px;width:fit-content;padding:9px 0;color:var(--top-dim);font-size:var(--t-s);font-weight:500;text-decoration:none}
 .calm .rm .rv i{box-sizing:border-box;width:28px;height:28px;border-radius:50%;border:1px solid var(--top-line);background:center/cover}
 .calm .rm .rv span{padding:4px 11px;border:1px solid var(--top-line);border-radius:13px 13px 13px 4px;line-height:18px}
 .calm .rm .rv.on i{border:1.5px solid #fff}.calm .rm .rv.on span{background:#fff;border-color:#fff;color:#2B3656;font-weight:600}
@@ -217,6 +222,6 @@
 .calm .panel{max-width:640px;margin:0 auto;padding:8px 20px 20px}
 .calm .panel>.sec:first-of-type,.calm .panel>.sec:first-child,.calm .panel>.fixcard:first-of-type,.calm .panel>.arch:first-child{margin-top:0}
 .calm details.arch summary{flex-wrap:nowrap}.calm details.arch summary small{text-align:right;line-height:1.35}
-@media(max-width:374px){.calm .topp,.calm .rm{padding-left:20px;padding-right:20px}.calm .steps{margin-left:-8px;margin-right:-8px}.calm .joinbar{gap:8px;margin-right:4px}.calm .joinbar a{padding:0 14px}}
+@media(max-width:374px){.calm .topp,.calm .rm{padding-left:20px;padding-right:20px}.calm .steps{margin-left:-8px;margin-right:-8px}.calm .joinbar{gap:8px;margin-right:4px}.calm .joinbar a{padding:0 14px}.calm .rm li{gap:10px}.calm .rm li>div{gap:10px}.calm .rm .bt{min-width:122px;padding:8px 14px}}
 .calm footer{display:none}
 .calm :is(a,button,summary):focus-visible{outline:3px solid var(--ceil);outline-offset:2px}

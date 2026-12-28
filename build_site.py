@@ -897,25 +897,25 @@ def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
 
 def roadmap(bywk, latest, total, week, fix, over, sharing):
     """Every session of the round, words first (Bianca, Dec 28, 2026: "Like they see the full roadmap", "I just don't think I want it to be all pictures",
-    "Only homework is bigger and homework review is smaller"). Faint = not yet, gold = now, white = done. No class here: Join is at the top."""
+    "Only homework is bigger and homework review is smaller", "the homework should be a button and then the review a little off to the side. Maybe same row?"). Faint = not yet, gold = now, white = done. No class here: Join is at the top."""
     e = html.escape
     li = lambda cls, n, body, attrs="": f'<li class="{cls}"{attrs}><b>{n}</b><div>{body}</div></li>'
-    word = lambda t, href="": f'<a class="hw" href="../../{e(href)}">{t}</a>' if href else f'<span class="hw">{t}</span>'
+    word = lambda t, href="": f'<a class="hw bt" href="../../{e(href)}">{t}</a>' if href else f'<span class="hw{" bt" if t == "Homework" else ""}">{t}</span>'
     out = ""
     for n in range(1, total + 1):
         c = bywk.get(n)
         if not c:
-            out += li("done", n, '<span class="hw no">No homework</span>') if n <= max(latest, min(week, total)) else li("", n, word("Homework") + '<span class="rv"><i></i><span>Homework review</span></span>')
+            out += li("done", n, '<span class="hw no">No homework</span>') if n <= max(latest, min(week, total)) else li("", n, word("Homework") + '<span class="rv"><i></i><span>Review</span></span>')
             continue
         rev = reviewed(c)
         # an older homework whose review never went on the page shows no empty place for it
-        r = (f'<a class="rv on" href="../../{e(c["href"])}"><i></i><span>Homework review</span></a>' if rev else
-             '<span class="rv"><i></i><span>Homework review</span></span>' if n >= latest - 1 else "")
+        r = (f'<a class="rv on" aria-label="Homework review" href="../../{e(c["href"])}"><i></i><span>Review</span></a>' if rev else
+             '<span class="rv"><i></i><span>Review</span></span>' if n >= latest - 1 else "")
         out += li("cur" if n == latest and not rev and week <= total else "done", n, word("Homework", c["href"]) + r, " data-l" if n == latest else "")
     for n in range(total + 1, total + 3):
         out += li("done" if week >= n or over else "", n, '<span class="hw">Production Push</span>', " data-push" if n == week + 1 and not over else "")
     out += li("done end" if over else "end", "", word("Your finished Fix File", fix if over else ""))
-    out += li("done end" if over else "end", "", f'<button type="button" class="hw" data-open="{"p-more" if sharing else "share"}">Your picture</button>' if over else word("Your picture"))
+    out += li("done end" if over else "end", "", f'<button type="button" class="hw bt" data-open="{"p-more" if sharing else "share"}">Your picture</button>' if over else word("Your picture"))
     return f'<main class="rm"><h2>Your roadmap</h2><ol>{out}</ol></main>'
 
 
