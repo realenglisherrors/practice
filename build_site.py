@@ -739,30 +739,44 @@ document.getElementById("tcp").onclick=function(ev){{ev.preventDefault();if(empt
 # under Sessions, Fix File, Payments and More, each thing in one place only. Shapes and colours: look.css.
 CALM_JS = """<script>(function(){
 /* the journey: opens on the step the student needs now, and moves the week under the mountain as it swipes */
-var J=document.querySelector(".jr"),K=[].slice.call(J.children),c=J.querySelector("[data-t]"),h=J.querySelector("[data-hw]"),now=new Date(),next=null;
+var J=document.querySelector(".jr,.jl"),K=[].slice.call(J.children).filter(function(k){return !k.hasAttribute("data-next")}),R=J.querySelector("[data-hw]+[data-next]"),c=J.querySelector("[data-t]"),h=J.querySelector("[data-hw]"),now=new Date(),next=null;
 function get(k){try{return localStorage.getItem(k)}catch(x){return null}}
 if(c){next=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).filter(function(x){return x>now-50*6e4}).sort(function(a,b){return a-b})[0];
 if(next){var z=c.getAttribute("data-z"),o={weekday:"short",month:"short",day:"numeric"},t={hour:"numeric",minute:"2-digit"};if(z){o.timeZone=z;t.timeZone=z}
 var D=next.toLocaleDateString("en-US",o),p=c.querySelector("p");p.textContent=(D===now.toLocaleDateString("en-US",o)?"Today":D)+" \\u00b7 "+next.toLocaleTimeString("en-US",t)+(h?"":p.textContent==="Our next class"?"":". "+p.textContent)}}
 function pick(){
 if(J.querySelector("[data-end]")&&!next)return K[K.length-1];
-if(next&&next-now<60*6e4)return c;                                   /* an hour before class until it ends: Join */
+if(next&&next-now<60*6e4){if(h&&h.getAttribute("data-rev")!=="1"&&!get("ree-sent:"+h.getAttribute("data-hw")))h.classList.add("open");return c}                                   /* an hour before class until it ends: Join */
 if(!h)return c&&K.length>1&&K[K.length-1]===c&&!/^(Class|Production Push)$/.test(K[K.length-2].querySelector("h2").textContent)&&K[K.length-2].querySelector("a")?K[K.length-2]:c||K[K.length-1];
 var f=h.getAttribute("data-hw"),due=h.getAttribute("data-due"),later=K.slice(K.indexOf(h)+1).filter(function(k){return k.querySelector("a")&&k!==c})[0];
 if(later)return later;                                               /* the final weeks: the Fix File */
 if(h.getAttribute("data-rev")==="1")return get("ree-seen:"+f)?c||h:h;
-if(get("ree-sent:"+f)){h.querySelector("p")&&(h.querySelector("p").textContent="Sent");h.querySelector("a").textContent="Open";return c||h}
-if(due&&now-new Date(due+"T23:59:59")>864e5){h.querySelector("p").textContent="";return c||h}
+if(get("ree-sent:"+f)){h.querySelector("p")&&(h.querySelector("p").textContent="Sent");h.querySelector("a").textContent="Open";if(R)R.querySelector("p").textContent="Not ready yet";return c||h}
+if(due&&now-new Date(due+"T23:59:59")>864e5){h.querySelector("p").textContent="";h.classList.add("open");return c||h}
 return h}
 if(h)h.querySelector("a").addEventListener("click",function(){if(h.getAttribute("data-rev")==="1")try{localStorage.setItem("ree-seen:"+h.getAttribute("data-hw"),"1")}catch(x){}});
 var N=pick(),on=null,F=document.querySelector(".flc"),T=F?[].slice.call(F.querySelectorAll(".flc-w")):[];N.classList.add("here");
+if(J.className==="jl")line();else swipe();
+/* the line: what is behind is filled, now is the big card, finished weeks fold into one line with their dots */
+function line(){
+var A=[].slice.call(J.children),i=A.indexOf(N),w=+N.getAttribute("data-w")-(N===c?1:0),W={},f=document.createElement("details"),n=0,s;
+A.forEach(function(k,j){if(j<i&&!k.hasAttribute("data-next")&&!k.classList.contains("open"))k.classList.add("done");var v=+k.getAttribute("data-w");if(N===c&&j<i&&k===R)k.remove();else if(k!==N&&(v<w||N===c&&j<i&&k!==h))(W[v]=W[v]||[]).push(k)});
+f.className="jf";s=document.createElement("summary");f.appendChild(s);
+Object.keys(W).sort(function(a,b){return a-b}).forEach(function(v){var r=document.createElement("div"),b=document.createElement("b"),d,a;r.className="jw";r.setAttribute("data-w",v);b.textContent="Week "+v;r.appendChild(b);
+W[v].forEach(function(k){if(a=k.querySelector("a")){a.textContent=k.querySelector("h2").textContent;r.appendChild(a)}if(d=k.querySelector(".pd-dots")){var q=document.createElement("span");q.textContent=k.querySelector("p").textContent.replace(" used naturally","");r.insertBefore(q,b.nextSibling);r.appendChild(d)}k.remove()});
+f.appendChild(r);n++});
+if(n){var y=Object.keys(W).map(Number),lo=Math.min.apply(0,y),hi=Math.max.apply(0,y);s.textContent=lo===hi?"Week "+lo:"Weeks "+lo+" to "+hi;s.insertAdjacentHTML("beforeend","<i></i>");J.insertBefore(f,J.firstChild)}
+if(F)F.querySelector("svg").addEventListener("click",function(e){var x=week(e),r=J.querySelector('.jw[data-w="'+x+'"]')||J.querySelector('.jc[data-w="'+x+'"]');if(!r)return;if(f.contains(r))f.open=true;r.scrollIntoView({behavior:"smooth",block:"center"})})}
+function week(e){return T.reduce(function(a,t){var r=t.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-e.clientX);return d<a[0]?[d,t.textContent]:a},[1e9,""])[1]}
+addEventListener("pageshow",function(e){if(e.persisted)location.reload()});
+function swipe(){
 function to(k,s){J.scrollTo({left:k.offsetLeft-(J.clientWidth-k.offsetWidth)/2,behavior:s?"smooth":"auto"})}
 function look(){var m=J.scrollLeft+J.clientWidth/2,b=K.reduce(function(a,k){return Math.abs(k.offsetLeft+k.offsetWidth/2-m)<Math.abs(a.offsetLeft+a.offsetWidth/2-m)?k:a});
 if(b===on)return;on=b;K.forEach(function(k){k.classList.toggle("on",k===b)});T.forEach(function(t){t.classList.toggle("on",t.textContent===b.getAttribute("data-w"))})}
-J.addEventListener("scroll",look,{passive:true});to(N);look();addEventListener("resize",function(){to(on)});addEventListener("pageshow",function(e){if(e.persisted)location.reload()});
+J.addEventListener("scroll",look,{passive:true});to(N);look();addEventListener("resize",function(){to(on)});
 [].forEach.call(document.querySelectorAll(".jn button"),function(b,i){b.onclick=function(){var k=K[K.indexOf(on)+(i?1:-1)];if(k)to(k,true)}});
 /* a tap on the mountain goes to that week */
-if(F)F.querySelector("svg").addEventListener("click",function(e){var x=T.reduce(function(a,t){var r=t.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-e.clientX);return d<a[0]?[d,t.textContent]:a},[1e9,""])[1],k=K.filter(function(k){return k.getAttribute("data-w")===x})[0];if(k)to(k,true)});
+if(F)F.querySelector("svg").addEventListener("click",function(e){var x=week(e),k=K.filter(function(k){return k.getAttribute("data-w")===x})[0];if(k)to(k,true)})}
 var w=document.querySelector(".panels"),B=[].slice.call(document.querySelectorAll(".menu button")),P=[].slice.call(w.querySelectorAll(".panel"));
 function open(id,go){P.forEach(function(p){p.hidden=p.id!==id});w.hidden=!id;B.forEach(function(b){b.setAttribute("aria-expanded",String(b.getAttribute("aria-controls")===id))});if(id&&go)w.scrollIntoView({behavior:"smooth",block:"start"})}
 B.forEach(function(b){b.onclick=function(){var id=b.getAttribute("aria-controls");open(b.getAttribute("aria-expanded")==="true"?"":id,true)}});
@@ -849,6 +863,11 @@ def step_card(week, title, line="", button="", href="", opens="", w=0, extra="",
     return (f'<section class="jc" data-w="{w}"{attrs}><small>{week}</small><h2>{title}</h2>' + (f"<p>{line}</p>" if line else "") + extra + b + "</section>")
 
 
+# "line": the weeks as one line that fills in, the step for now is the big card. "swipe": the same steps as cards side by side.
+# Both are in the preview until Bianca picks one (Dec 28, 2026: "Maybe I liked the filled in as we go timeline more", "I like the mountain better").
+JOURNEY = os.environ.get("REE_JOURNEY", "line")
+
+
 def journey(st, bywk, nohw, latest, total, week, prog, final, fix, over, sharing, name=""):
     """Every step of the round in order: class, homework (or its review), class... up to the next class. The page opens on the step the student
     needs now (JOURNEY_JS); everything before it stays, a swipe back (Bianca, Dec 28, 2026: "So they see homework if they still haven't done it and
@@ -868,6 +887,8 @@ def journey(st, bywk, nohw, latest, total, week, prog, final, fix, over, sharing
             at = f' data-hw="{e(c["href"].split("/")[-1])}" data-rev="{int(rev)}" data-due="{day}"' if n == latest else ""
             out.append(step_card(wk(n), "Homework review" if rev else "Homework", "Ready" if rev and n == latest else due, "See my review" if rev else "Start" if n == latest else "Open",
                                  href=f"../../{c['href']}", w=n, attrs=at))
+            if JOURNEY == "line" and n == latest and not rev:
+                out.append(step_card(wk(n), "Homework review", "After you send it", w=n, attrs=" data-next"))
         elif n == latest and week == latest:
             out.append(step_card(wk(n), "No homework this week", "Look through your Fix File" if fix else "", "Open my Fix File" if fix else "", href=f"../../{e(fix)}" if fix else "", w=n))
     for n in range(total + 1, week + 1):  # the two final Production Push classes
@@ -882,8 +903,12 @@ def journey(st, bywk, nohw, latest, total, week, prog, final, fix, over, sharing
         out.append(step_card(wk(n) if n <= total + 2 else "Next", "Production Push" if total < n <= total + 2 else "Class", "Our next class" if latest else "Your first homework appears here after it",
                              "Join" if st.get("meet") else "", href=f"../../exercises/meet-{st['id']}.html" if st.get("meet") else "", w=n,
                              attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}'))
+        if JOURNEY == "line" and n <= total:
+            out.append(step_card(wk(n), "Homework", "After class", w=n, attrs=" data-next"))
     if over:
         out.append(step_card(wk(min(week, total + 2)), "Your picture is complete", "", "Share my picture", opens="p-more" if sharing else "share", w=week, attrs=" data-end"))
+    if JOURNEY == "line":
+        return '<div class="jl" aria-label="Your weeks, step by step">' + "".join(out) + "</div>"
     return ('<div class="jr" role="region" aria-label="Your weeks, step by step">' + "".join(out)
             + '</div><div class="jn"><button type="button" aria-label="Step before">&larr;</button><button type="button" aria-label="Next step">&rarr;</button></div>')
 
