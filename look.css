@@ -227,7 +227,7 @@ background:var(--top);color:var(--top-ink);overflow-x:clip}
 .calm .panel{margin-top:16px}.calm .panel[hidden]{display:none}
 .calm .rest{padding-top:0;padding-bottom:60px}
 .calm :is(.panel,.rest)>.sec:first-of-type,.calm .panel>.fixcard,.calm .panel>.paybar{margin-top:0}
-.calm details.arch summary{flex-wrap:nowrap}.calm details.arch summary h2{white-space:nowrap}.calm details.arch summary small{text-align:right;line-height:1.35}
-@media(max-width:374px){.calm :is(.topp,.rm,.tools,.rest){padding-left:20px;padding-right:20px}.calm .tb{gap:6px}.calm .tb button{padding:0 12px}.calm .tb .fold{padding:0 6px}.calm .steps{margin-left:-8px;margin-right:-8px}.calm .joinbar{gap:8px}.calm .joinbar a{padding:0 14px}.calm .rm li{gap:10px}.calm .rm li>div{gap:10px}.calm .rm .bt{min-width:122px;padding:8px 14px}}
+.calm details.arch summary{flex-wrap:nowrap}.calm details.arch summary h2{white-space:nowrap}.calm details.arch summary small{letter-spacing:0;white-space:nowrap}.calm .rest details.arch{margin-top:0}.calm .rest .sec{margin-top:28px}
+@media(max-width:374px){.calm details.arch summary small{white-space:normal;text-align:right}.calm :is(.topp,.rm,.tools,.rest){padding-left:20px;padding-right:20px}.calm .tb{gap:6px}.calm .tb button{padding:0 12px}.calm .tb .fold{padding:0 6px}.calm .steps{margin-left:-8px;margin-right:-8px}.calm .joinbar{gap:8px}.calm .joinbar a{padding:0 14px}.calm .rm li{gap:10px}.calm .rm li>div{gap:10px}.calm .rm .bt{min-width:122px;padding:8px 14px}}
 .calm footer{display:none}
 .calm :is(a,button,summary):focus-visible{outline:3px solid var(--ceil);outline-offset:2px}
