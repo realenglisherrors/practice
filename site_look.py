@@ -246,7 +246,7 @@ def after_final(p, final):
             "by": by, "done": done}
 
 
-EDGE = .07  # how soft the end of the green is after Push day 1, as a share of the width (no hard wall)
+EDGE = (.02, .06)  # where the green fades out after Push day 1, before and after the last tested card, as shares of the width (no hard wall)
 MW, MH = 390, 240  # the mountain is drawn in this box and stretched to the width of the page
 
 
@@ -277,7 +277,7 @@ def mountain(p):
     return curve([(X(w), Y(t)) for w, t, _ in rows]), curve([(X(w), Y(f)) for w, _, f in rows]), tall
 
 
-GAP = 11  # the smallest gap, so that one missed card can be seen
+GAP = 14  # the smallest gap, so that one missed card can be seen
 
 
 def push_mountain(by, done, reach, tall, curve):
@@ -319,7 +319,7 @@ def floor_chart(p):
     return (f'<div class="flc{" green" if day == 2 else ""}"><b class="flc-n{"" if num else " off"}">{num}</b><span class="flc-l">{words}</span>'
             + f'<div class="flc-m"><svg viewBox="0 0 {MW} {MH}" preserveAspectRatio="none" role="img" aria-label="{alt}">'
             f'<path class="flc-band" d="{ceil}{shut}"/>' + (f'<path class="flc-fl" d="{floor}{shut}"/>' if used else "")
-            + (f'<linearGradient id="flc-k" gradientUnits="userSpaceOnUse" x1="{MW * (reach - EDGE):.1f}" x2="{MW * (reach + EDGE):.1f}"><stop class="flc-s"/><stop class="flc-s" offset="1" stop-opacity="0"/></linearGradient>'
+            + (f'<linearGradient id="flc-k" gradientUnits="userSpaceOnUse" x1="{MW * (reach - EDGE[0]):.1f}" x2="{MW * (reach + EDGE[1]):.1f}"><stop class="flc-s"/><stop class="flc-s" offset="1" stop-opacity="0"/></linearGradient>'
                f'<path class="flc-r" fill="url(#flc-k)" d="{floor}{shut}"/>' if day == 1 and reach else "")
             + f'<path class="flc-cl" d="{ceil}"/></svg><span class="flc-c" aria-hidden="true" style="bottom:{tall * 100:.1f}%">ceiling {worked}</span></div></div>')
 
