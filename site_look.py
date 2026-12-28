@@ -234,16 +234,13 @@ def after_final(p, final):
     used, total = int(final["used"]), max(int(final.get("total") or 0), p["hist"][-1][1], int(final["used"]))
     w = n if day == 2 else n - 1
     floor = used if day == 2 else max(p["hist"][-1][2], used)
-    # how far the push got, in weeks: up to the last week with a card used naturally. A week that is mostly green counts as done.
-    by = sorted(map(tuple, final.get("by") or []))
-    at = max([i for i, x in enumerate(by) if x[1]] or [-1])
-    reach = n if day == 2 else p["hist"][-1][0] * used / total
-    if day == 1 and by:
-        share = by[at][1] / by[at][2] if at >= 0 else 0
-        reach = 0 if at < 0 else by[at][0] if share >= .75 else by[at][0] - 1 + share
-    return {**p, "hist": [h for h in p["hist"] if h[0] < w] + [[w, total, floor]], "eye": f"Week {w} of {n}", "day": day, "push_used": used, "reach": reach, "by": by}
+    # how far the green goes: the same share of the mountain as the number says (102 of 157 = 65% of the width). By weeks it stopped at 45%
+    # and looked like less than the student did (Bianca, Dec 28, 2026: "the green doesn't look right either").
+    reach = 1 if day == 2 else used / total
+    return {**p, "hist": [h for h in p["hist"] if h[0] < w] + [[w, total, floor]], "eye": f"Week {w} of {n}", "day": day, "push_used": used, "reach": reach}
 
 
+EDGE = .07  # how soft the end of the green is after Push day 1, as a share of the width (no hard wall)
 MW, MH = 390, 240  # the mountain is drawn in this box and stretched to the width of the page
 
 
@@ -273,18 +270,20 @@ def mountain(p):
 
 
 def floor_chart(p):
-    """The chart as HTML: the floor as the big number, the mountain with the gold ceiling line, the ceiling's number at its end. Nothing moves
+    """The chart as HTML: one main number, the mountain with the gold ceiling line, the ceiling's number at its end. After Push day 1 the number is
+    the push so far, so it matches the green (Bianca: "This looks slightly too crazy"). Nothing moves
     (Bianca, Dec 28, 2026: "let's get rid of animations just for now")."""
-    ceil, floor, tall, X = mountain(p)
+    ceil, floor, tall, _ = mountain(p)
     week, worked, used = p["hist"][-1]
     n, day, pushed, reach = p["cycle"], p.get("day"), p.get("push_used") or 0, p.get("reach") or 0
     shut = f"V{MH}H0Z"
     alt = f"Session {week} of {n}. Your ceiling: {worked} worked on. Your new floor: {used} used naturally." + (f" Final Production Push so far: {pushed}." if day == 1 else "")
-    return (f'<div class="flc{" green" if day == 2 else ""}"><b class="flc-n{"" if used else " off"}">{used}</b><span class="flc-l">your new floor</span>'
-            + (f'<span class="flc-p">{pushed} in the final push so far</span>' if day == 1 else "")
+    num, words = (pushed, "final push so far") if day == 1 else (used, "your new floor")
+    return (f'<div class="flc{" green" if day == 2 else ""}"><b class="flc-n{"" if num else " off"}">{num}</b><span class="flc-l">{words}</span>'
             + f'<div class="flc-m"><svg viewBox="0 0 {MW} {MH}" preserveAspectRatio="none" role="img" aria-label="{alt}">'
             f'<path class="flc-band" d="{ceil}{shut}"/>' + (f'<path class="flc-fl" d="{floor}{shut}"/>' if used else "")
-            + (f'<clipPath id="flc-k"><rect width="{min(MW, X(reach)):.1f}" height="{MH}"/></clipPath><path class="flc-r" clip-path="url(#flc-k)" d="{floor}{shut}"/>' if day == 1 and reach else "")
+            + (f'<linearGradient id="flc-k" gradientUnits="userSpaceOnUse" x1="{MW * (reach - EDGE):.1f}" x2="{MW * (reach + EDGE):.1f}"><stop class="flc-s"/><stop class="flc-s" offset="1" stop-opacity="0"/></linearGradient>'
+               f'<path class="flc-r" fill="url(#flc-k)" d="{floor}{shut}"/>' if day == 1 and reach else "")
             + f'<path class="flc-cl" d="{ceil}"/></svg><span class="flc-c" aria-hidden="true" style="bottom:{tall * 100:.1f}%">ceiling {worked}</span></div></div>')
 
 
