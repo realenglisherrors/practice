@@ -9,24 +9,25 @@ LOOK_URL = "https://realenglisherrors.github.io/practice/look.css"
 FONT = '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
 
 
-def _look():
+def _look(name="look.css"):
     """look.css: beside this script in the repo, otherwise the live one (so this script also works in the skill sandbox)."""
     import os, urllib.request
     try:
-        return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "look.css"), encoding="utf-8").read()
+        return open(os.path.join(os.path.dirname(os.path.abspath(__file__)), name), encoding="utf-8").read()
     except OSError:
-        return urllib.request.urlopen(LOOK_URL, timeout=20).read().decode()
+        return urllib.request.urlopen(LOOK_URL.replace("look.css", name), timeout=20).read().decode()
 
 
-LOOK = None
+LOOK = {}
 
 
-def look_links():
-    """The shared look (colours, light and dark mode, shapes): the live look.css, and a copy that is switched on only if it can't load."""
-    global LOOK
-    LOOK = LOOK or re.sub(r"/\*.*?\*/\s*", "", _look(), flags=re.S).strip()
-    return (f'<style id="ree-look-copy" media="not all">\n{LOOK}\n</style>\n'
-            f'<link rel="stylesheet" href="{LOOK_URL}" onerror="document.getElementById(\'ree-look-copy\').media=\'all\'">')
+def look_links(name="look.css"):
+    """The shared look (colours, light and dark mode, shapes): the live look.css, and a copy that is switched on only if it can't load.
+    name: "look2.css" for a student's own page with the new look."""
+    if name not in LOOK:
+        LOOK[name] = re.sub(r"/\*.*?\*/\s*", "", _look(name), flags=re.S).strip()
+    return (f'<style id="ree-look-copy" media="not all">\n{LOOK[name]}\n</style>\n'
+            f'<link rel="stylesheet" href="{LOOK_URL.replace("look.css", name)}" onerror="document.getElementById(\'ree-look-copy\').media=\'all\'">')
 
 
 def kind(s):
@@ -192,32 +193,10 @@ def fix_marks(s):
     return s.replace('</head>', FX_CSS + '</head>', 1)
 
 
-# --- the floor and ceiling chart (Bianca, Dec 28, 2026): one chart, on the homework and on the student's own page ---
+# --- the floor and ceiling chart (Bianca, Dec 28, 2026): for now only on the student's own page, new look ---
 # Gold = "your ceiling" (everything worked on), blue = "your new floor" (used naturally). Made from the numbers every homework already carries
 # (progress.history: [week, worked on, used naturally]), so no homework has to be written differently. Colours and shapes are in look.css.
-# The old chart stays in the page's data: take this block out and the page shows it again.
-FLC_START, FLC_END = "/*ree-floor*/", "/*/ree-floor*/"
-SIZES = (("--t-s", 14.5), ("--t", 18), ("--t-mid", 25), ("--t-big", 99))
-HOW = re.compile(r'<div class="card">(\s*)<h2>How it works</h2>(.*?</ul>\s*)</div>', re.S)
-
-
-def four_sizes(s):
-    """Every text size in a page's own styles becomes one of the four in look.css (Bianca, Dec 28, 2026: "Lots of fonts and sizing things going on").
-    The page's own size stays in it as the fallback. Safe to run twice."""
-    def size(px):
-        return next(f"var({v},{px}px)" for v, most in SIZES if float(px) <= most)
-    s = re.sub(r"(font-size:\s*)(\d+(?:\.\d+)?)px", lambda m: m[1] + size(m[2]), s)
-    return re.sub(r"(font:[^;{}\"']*?)(?<![\w.,(-])(\d+(?:\.\d+)?)px", lambda m: m[1] + size(m[2]), s)
-
-
-SENT_JS = """(function(){
-  /* remembers on this phone that the homework was sent, so the student's page can go on to the next step (build_site.py, journey) */
-  document.addEventListener("click",function(e){
-    if(!e.target.closest||!e.target.closest("#waBtn,#mailBtn,#copyBtn")) return;
-    try{localStorage.setItem("ree-sent:"+location.pathname.split("/").pop(),String(Date.now()))}catch(x){}
-  },true);
-})();"""
-
+# Homework pages keep the bar chart for now (see CLAUDE.md, "One student at a time").
 
 def progress_of(s):
     """The progress numbers inside a homework page: history, the old chart's words, the Production Push rows. None when the page has none."""
@@ -309,17 +288,6 @@ def floor_chart(p):
             + f'<path class="flc-cl" d="{ceil}"/></svg><span class="flc-c" aria-hidden="true" style="bottom:{tall * 100:.1f}%">ceiling {worked}</span></div></div>')
 
 
-def floor_block(s):
-    """Homework pages: show the floor and ceiling chart in place of the old bar chart. "" when the page has no numbers."""
-    import json
-    p = progress_of(s)
-    if not p:
-        return ""
-    todo = f'<p class="flc-todo"><b>{p["todo"][0]}</b> to {p["todo"][1]} this week</p>'
-    h = floor_chart(p) + todo
-    return FLC_START + "\nDATA.config.progress.chart=" + json.dumps(h, ensure_ascii=False).replace("<", "\\u003c") + ";\n" + FLC_END
-
-
 def site_look(s):
     """Return the page with the realenglisherrors.com look (and, for homework pages, the Short / Long switch). Safe to run twice."""
     s2 = re.sub(re.escape(START) + r".*?" + re.escape(END) + r"\n?", "", s, flags=re.S)
@@ -334,17 +302,11 @@ def site_look(s):
     s2 = upgrade_header(s2)
     s2 = re.sub(r'(<img[^>]*class="hw-logo"[^>]*src=")(data:image/[^"]+)(")', lambda m: m.group(1) + _get_logo() + m.group(3), s2)
     s2 = fix_marks(s2)
-    # "How it works" is open in the first week and folded after that
-    s2 = HOW.sub(lambda m: '<details class="card howto"${C.week===1?" open":""}>' + m[1] + "<summary>How it works</summary>" + m[2] + "</details>", s2)
-    s2 = four_sizes(s2)
     s2 = s2.replace("</head>", blk + "\n</head>", 1)
     s2 = re.sub(re.escape(LEN_START) + r".*?" + re.escape(LEN_END) + r"\n?", "", s2, flags=re.S)
-    s2 = re.sub(re.escape(FLC_START) + r".*?" + re.escape(FLC_END) + r"\n?", "", s2, flags=re.S)
-    s2 = s2.replace(SENT_JS + "\n", "")
     m = re.search(r"const DATA = \{.*?\};\n", s2, flags=re.S)
     if m and "config" in m.group(0)[:40]:
-        fl = floor_block(s2)
-        s2 = s2[:m.end()] + (fl + "\n" if fl else "") + LEN_JS + "\n" + SENT_JS + "\n" + s2[m.end():]
+        s2 = s2[:m.end()] + LEN_JS + "\n" + s2[m.end():]
     return s2
 
 

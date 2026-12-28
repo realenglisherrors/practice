@@ -16,7 +16,7 @@ cards = json.load(open(f"{ROOT}/private/cards.json"))
 
 CSS = """
 /* the other colours, light and dark, are in look.css */
-:root{--gold:#EFBB49;--on-gold:#1F2A4D}
+:root{--gold:#D9AE4A;--on-gold:#1F2A4D}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -258,16 +258,26 @@ DEMO_NB = """<style>
 var a=document.createElement("button");a.type="button";a.className="btn gold";a.innerHTML="<i></i>Present notebook";h.appendChild(a);
 var o=document.getElementById("nbov");a.onclick=function(){o.classList.add("on")};document.getElementById("nbx").onclick=function(){o.classList.remove("on")};
 document.addEventListener("keydown",function(e){if(e.key==="Escape")o.classList.remove("on")})})()</script>"""
-SITE_BOOK = "https://www.realenglisherrors.com/students"  # the student area on the website: calendar, move a class, a week off, plan
+SITE_BOOK = "https://www.realenglisherrors.com/booking-calendar/real-english-errors-12-week-cycle"
+SITE_AREA = "https://www.realenglisherrors.com/students"  # the student area on the website: calendar, move a class, a week off, plan
 
 
 def site_block(st):
-    """Students who joined through realenglisherrors.com ("site": true): the way back to their schedule on the website. Everyone else: nothing."""
+    """Students who joined through realenglisherrors.com ("site": true): their booking links, top of the page. Everyone else: nothing."""
     if not st.get("site"):
         return ""
-    return ('<div class="sec"><h2>Your schedule</h2></div><div class="hero-card sitebk">'
-            '<div class="btns"><a class="btn gold" href="' + SITE_BOOK + '">Open your schedule</a></div>'
-            '<p class="desc">Book, move a class, take a week off or see your plan, on the website.</p></div>'
+    if st.get("new_page"):
+        return ('<div class="sec"><h2>Your schedule</h2></div><div class="hero-card sitebk">'
+                '<div class="btns"><a class="btn gold" href="' + SITE_AREA + '">Open your schedule</a></div>'
+                '<p class="desc">Book, move a class, take a week off or see your plan, on the website.</p></div>'
+                '<style>.sitebk .btns{margin-top:0!important}.sitebk .btn{box-shadow:none;min-height:46px;justify-content:center}'
+                '.sitebk .btn.ghost{background:transparent;border:2px solid var(--fill);color:var(--ink)}'
+                '@media(max-width:600px){.sitebk .btns{flex-direction:column}.sitebk .btn{width:100%}}</style>')
+    return ('<div class="sec"><h2>Your sessions</h2></div><div class="hero-card sitebk">'
+            '<div class="btns"><a class="btn gold" href="' + SITE_BOOK + '">Book your sessions</a>'
+            '<a class="btn ghost" href="https://www.realenglisherrors.com/my-bookings">My bookings</a>'
+            '<a class="btn ghost" href="https://www.realenglisherrors.com/my-subscriptions">My plan</a></div>'
+            '<p class="desc">Move a session up to 1 hour before it starts, within the same week. My bookings and My plan ask you to log in.</p></div>'
             '<style>.sitebk .btns{margin-top:0!important}.sitebk .btn{box-shadow:none;min-height:46px;justify-content:center}'
             '.sitebk .btn.ghost{background:transparent;border:2px solid var(--fill);color:var(--ink)}'
             '@media(max-width:600px){.sitebk .btns{flex-direction:column}.sitebk .btn{width:100%}}</style>')
@@ -995,7 +1005,9 @@ for st in ACTIVE:
     esc = html.escape(st["name"])
     out = HEAD.format(look=look_links(), robots='<meta name="robots" content="noindex">\n', title=f"{esc} · Real English Errors", css=CSS + PWA_CSS,
                       extra=PWA_HEAD.format(short=html.escape(st['name'].split()[0], quote=True)))
-    if weekly:  # the calm page: one navy screen, the rest under it (calm_page above)
+    if weekly and st.get("new_page"):  # the calm page, one student at a time: "new_page": true in private/students.json (calm_page above, look2.css)
+        out = HEAD.format(look=look_links("look2.css"), robots='<meta name="robots" content="noindex">\n', title=f"{esc} · Real English Errors",
+                          css=(CSS + PWA_CSS).replace("--gold:#D9AE4A", "--gold:#EFBB49"), extra=PWA_HEAD.format(short=html.escape(st['name'].split()[0], quote=True)))
         st_cycle = int(st.get("cycle", 1))  # the cycle (round) the student is on now, from the board
         cur_cycle = max([k[0] for k, _ in weekly] + [st_cycle])
         this = weekly[0]
@@ -1052,7 +1064,9 @@ for st in ACTIVE:
     btns = ""
     if st["meet"]:
         btns += f'<a class="btn" href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener"><i></i>Join my class on Google Meet</a>'
-    if fix:
+    st_cycle = int(st.get("cycle", 1))  # the cycle (round) the student is on now, from the board
+    fix_is_old = bool(fix) and bool(weekly) and int(st.get("fixfile_cycle", 1)) < max([k[0] for k, _ in weekly] + [st_cycle])
+    if fix and not fix_is_old and not weekly:
         btns += f'<a class="btn gold" href="../../{html.escape(fix)}">Open my Fix File</a>'
     btns = f'<div class="btns">{btns}</div>' if btns else ""
     on_cycle = bool(weekly)
@@ -1064,13 +1078,78 @@ for st in ACTIVE:
             f'<div><p class="eyebrow">Your personal page</p><h1 class="hi">Hi, {esc}</h1>'
             f'<p class="lede">{lede}</p>'
             f'{btns}</div>{next_chip(st)}</div></header><main class="main">' + (pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else "") + site_block(st))
+    if weekly:
+        cur_cycle = max([k[0] for k, _ in weekly] + [st_cycle])
+        this = weekly[0]
+        total = int(st.get("homeworks", 10))
+        bywk = {k[1]: c for k, c in weekly if k[0] == cur_cycle}
+        nohw = {int(n) for n in st.get("no_homework", []) if int(n) not in bywk}  # sessions held with no homework (this cycle)
+        latest = max(set(bywk) | nohw | {0})
+        if latest == 0:  # a new round, before its first class: welcome them to it; the earlier round sits in the archive below
+            out += (f'<div class="sec"><h2>{WORD} {cur_cycle}</h2></div><div class="hero-card"><span class="now">{WORD} {cur_cycle}</span>'
+                    f'<div class="title">{WORD} {cur_cycle} starts at our next class</div>'
+                    f'<div class="subtitle">Your first {WORD} {cur_cycle} homework appears here after it</div>'
+                    f'<p class="desc">Everything from {WORD} {cur_cycle - 1} is saved below in your archive, with its Fix File.</p></div>')
+        elif latest in nohw:
+            out += ('<div class="sec"><h2>This week</h2></div><div class="hero-card"><span class="now">This week</span>'
+                    f'<div class="title">No homework this week</div><div class="subtitle">Session {latest} was a class-only session</div>'
+                    '<p class="desc">Take a few minutes before our next class to look through your Fix File, or go back to any earlier homework below.</p></div>')
+        else:
+            out += f'<div class="sec"><h2>This week</h2></div>{card_html(this[1], "../../")}'
+        fix_now = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) >= cur_cycle
+        fixc = fix_counts(fix) if fix_now else None  # an old cycle's Fix File: its session counts don't belong on this cycle's sessions
+        push_add = sum(v for k, v in (fixc or {}).get("ses", {}).items() if k > total)  # cards added in the Production Push sessions (after the last homework session)
+        push_ses = max([k for k, v in (fixc or {}).get("ses", {}).items() if k > total and v] or [0])
+        if fix_now:
+            out += fix_card(fix, fixc, push_ses or latest)
+        out += f'<div class="sec"><h2>{(WORD + " " + str(cur_cycle) + ": your") if cur_cycle > 1 and "cycle_word" in st else "Your"} {total + 2} sessions</h2><small>Each homework appears here when it&rsquo;s ready</small></div><ol class="tl">'
+        for n in range(1, total + 1):
+            c = bywk.get(n)
+            if c:
+                is_cur = (n == latest) and not push_ses
+                cls = "cur" if is_cur else "done"
+                add = (fixc or {}).get("ses", {}).get(n, 0)
+                inner = (f'<a class="tl-btn{" cur" if is_cur else ""}" href="../../{c["href"]}">Session {n} Homework&nbsp;&rarr;</a>'
+                         + (f'<span class="fc-add">+{add} card{"" if add == 1 else "s"}</span>' if add else ""))
+                mark = "&#10003;" if not is_cur else str(n)
+            elif n in nohw:
+                cls, inner, mark = ("cur" if n == latest else "done"), f'<span class="lbl">Session {n}</span><span class="soon">no homework</span>', ("&#10003;" if n < latest else str(n))
+            elif n < latest:
+                cls, inner, mark = "done", f'<span class="lbl">Session {n} Homework</span><span class="soon">done in class</span>', "&#10003;"
+            else:
+                cls, inner, mark = "", f'<span class="lbl">Session {n} Homework</span>', str(n)
+            out += f'<li class="{cls}"><span class="dot">{mark}</span>{inner}</li>'
+        fix_old = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) < cur_cycle
+        if fix and not fix_old:
+            out += (f'<li class="fixnode"><span class="dot">&#9733;</span><a class="tl-btn cur" href="../../{html.escape(fix)}">Sessions {total + 1} &amp; {total + 2}: complete Production Push&nbsp;&rarr;</a>'
+                    + (f'<span class="fc-add">+{push_add} card{"" if push_add == 1 else "s"}</span>' if push_add else "") + '</li>'
+                    '<li class="note"><span class="dot"></span><span class="soon">We use your Fix File in class for a complete Production Push of everything from the cycle. No new homework.</span></li>')
+        else:
+            out += (f'<li class="fixnode"><span class="dot">&#9733;</span><span class="lbl">Sessions {total + 1} &amp; {total + 2}: complete Production Push</span></li>'
+                    '<li class="note"><span class="dot"></span><span class="soon">We use your Fix File in class for a complete Production Push of everything from the cycle. No new homework.</span></li>')
+        out += "</ol>"
+        older = [(k, c) for k, c in weekly if k[0] < cur_cycle]
+        prev = st.get("fixfile_prev") or {}  # a finished cycle's Fix File, once "fixfile" points at the current cycle's
+        if older or fix_old or prev:
+            n_old = len(older) + (1 if fix_old else 0) + (1 if prev else 0)
+            out += (f'<details class="arch"><summary><h2>Your archive</h2>'
+                    f'<small>Previous {WORD.lower()}{"s" if cur_cycle > 2 else ""} &middot; {n_old} item{"s" if n_old != 1 else ""}</small>'
+                    f'<span class="chev" aria-hidden="true"></span></summary><div class="rows">')
+            if prev:
+                out += (f'<a class="row" href="../../{html.escape(prev["href"])}"><span class="badge alt">&#9733;</span>'
+                        f'<span class="wk">{WORD} {prev["cycle"]} Fix File</span><span class="sub">Final review</span><span class="go">&rarr;</span></a>')
+            if fix_old:
+                out += (f'<a class="row" href="../../{html.escape(fix)}"><span class="badge alt">&#9733;</span>'
+                        f'<span class="wk">{WORD} {st["fixfile_cycle"]} Fix File</span><span class="sub">Final review</span><span class="go">&rarr;</span></a>')
+            out += "".join(row_html(c, k, "../../") for k, c in older)
+            out += "</div></details>"
     if extra and (not on_cycle or st.get("show_practice")):
         out += '<div class="sec"><h2>Practice</h2></div><div class="rows">'
         out += "".join(row_html(c, None, "../../") for c in extra)
         out += "</div>"
     if not on_cycle and st.get("start"):  # enrolled, cycle not started yet: welcome them, never the sales box
         out += ('<div class="sec"><h2>Welcome</h2></div><div class="hero-card"><span class="now">Your 12-session cycle</span>'
-                '<div class="title">Welcome to your cycle</div>'
+                '<div class="title">We&rsquo;re about to start</div>'
                 '<ul class="hl"><li><b>After every class</b> your homework appears here, made from your own errors</li>'
                 '<li><b>Your Fix File</b> grows with every session, so the corrections stay</li>'
                 '<li><b>Your next class</b> is always in the top corner of this page</li></ul></div>')
