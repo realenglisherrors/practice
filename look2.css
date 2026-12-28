@@ -231,3 +231,4 @@ background:var(--top);color:var(--top-ink);overflow-x:clip}
 @media(max-width:374px){.calm details.arch summary small{white-space:normal;text-align:right}.calm :is(.topp,.rm,.tools,.rest){padding-left:20px;padding-right:20px}.calm .tb{gap:6px}.calm .tb button{padding:0 12px}.calm .tb .fold{padding:0 6px}.calm .steps{margin-left:-8px;margin-right:-8px}.calm .joinbar{gap:8px}.calm .joinbar a{padding:0 14px}.calm .rm li{gap:10px}.calm .rm li>div{gap:10px}.calm .rm .bt{min-width:122px;padding:8px 14px}}
 .calm footer{display:none}
 .calm :is(a,button,summary):focus-visible{outline:3px solid var(--ceil);outline-offset:2px}
+.calm .rest details.arch+.sec{margin-top:28px!important}
