@@ -848,7 +848,7 @@ def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
     share = ""
     if prog:
         wk, worked, used = prog["hist"][-1]
-        ceil, floor, tall, _ = mountain(prog)
+        ceil, floor, tall = mountain(prog)
         n = prog["cycle"]
         line = (f"I just finished {n} sessions of working on my own English errors with Bianca." if prog.get("day") == 2 else
                 f"I'm in session {wk} of {n} of working on my own English errors with Bianca.")
