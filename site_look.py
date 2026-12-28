@@ -197,38 +197,6 @@ def fix_marks(s):
 # (progress.history: [week, worked on, used naturally]), so no homework has to be written differently. Colours and shapes are in look.css.
 # The old chart stays in the page's data: take this block out and the page shows it again.
 FLC_START, FLC_END = "/*ree-floor*/", "/*/ree-floor*/"
-FLC_JS = r"""(function(){
-  /* fills the floor in from the start to now and counts the number up, once. It listens for the chart's own fade-in, so it runs wherever the chart is put. */
-  var done=false;
-  document.addEventListener("animationstart",function(e){
-    var f=e.target; if(e.animationName!=="flc-in"||done||!f.classList.contains("flc")) return;
-    var P; try{P=JSON.parse(f.getAttribute("data-p"))}catch(x){return}
-    var clip=f.querySelector(".flc-clip"),dot=f.querySelector(".flc-dot"),num=f.querySelector(".flc-n");
-    if(!clip||P.length<2||!P[P.length-1][2]) return;
-    var go=f.querySelector(".flc-go"),gw=go&&+go.getAttribute("width"),rows=go?[].slice.call(f.parentNode.querySelectorAll(".pd-row")):[],
-        tick={}; [].forEach.call(f.querySelectorAll(".flc-w"),function(t){tick[t.textContent]=+t.getAttribute("x")});
-    var green=f.classList.contains("green"),last=P.length-1,x0=P[0][0],x1=P[last][0],full=clip.getAttribute("width"),t0=null;
-    function ease(p){p=Math.max(0,Math.min(1,p)); return p*p*(3-2*p);}
-    function at(p){
-      var x=x0+(x1-x0)*p,i=0; while(i<last-1&&P[i+1][0]<x) i++;
-      var a=P[i],b=P[i+1],u=Math.max(0,Math.min(1,(x-a[0])/((b[0]-a[0])||1)));
-      clip.setAttribute("width",p>=1?full:x); dot.setAttribute("cx",x); dot.setAttribute("cy",a[1]+(b[1]-a[1])*u);
-      if(num) num.textContent=Math.round(a[2]+(b[2]-a[2])*u);
-    }
-    /* the final Production Push: when the floor is in, the green goes from week 1 to the right, as far as the push got, and each week's dots turn green as it passes */
-    function push(p){ if(!go) return; go.setAttribute("width",gw*p); rows.forEach(function(r){ r.classList.toggle("wait",p<1&&gw*p<(tick[r.getAttribute("data-w")]||0)); }); }
-    function turn(on){ if(green) f.classList.toggle("green",on); }
-    at(0); push(0); turn(false);
-    requestAnimationFrame(function step(t){
-      if(!f.isConnected) return;
-      if(t0===null) t0=t+650;
-      at(ease((t-t0)/1900)); push(ease((t-t0-2100)/2200));
-      if(t-t0<(go?4300:1900)) requestAnimationFrame(step); else { done=true; turn(true); }
-    });
-  });
-})();"""
-
-
 SIZES = (("--t-s", 14.5), ("--t", 18), ("--t-mid", 25), ("--t-big", 99))
 HOW = re.compile(r'<div class="card">(\s*)<h2>How it works</h2>(.*?</ul>\s*)</div>', re.S)
 
@@ -279,10 +247,10 @@ def progress_of(s):
 
 
 def after_final(p, final):
-    """The numbers from the final Production Push. It starts with the week 1 cards and goes in order (Bianca, Dec 28,
-    2026), so after day 1 (final["day"] 1) the mountain is green from week 1 as far as that day got; after day 2 the mountain goes on to the last week with the real result, all green. The dots turn green with it, only for what was really used naturally
+    """The numbers from the final Production Push. It starts with the session 1 cards and goes in order (Bianca, Dec 28, 2026), so after day 1
+    (final["day"] 1) the mountain is green from the left as far as that day got; after day 2 it goes on to the last session with the real result, all green
     (Bianca: "I also want the mountain final push to show", "as in that can turn green").
-    final: {"day": 1 or 2, "used": 150, "total": 157, "by": [[week it was found, used naturally, all], ...]}; "by" can be missing."""
+    final: {"day": 1 or 2, "used": 150, "total": 157, "by": [[session it was found, used naturally, all], ...]}; "by" can be missing."""
     n, day = p["cycle"], int(final.get("day", 2))
     used, total = int(final["used"]), max(int(final.get("total") or 0), p["hist"][-1][1], int(final["used"]))
     w = n if day == 2 else n - 1
@@ -297,57 +265,48 @@ def after_final(p, final):
     return {**p, "hist": [h for h in p["hist"] if h[0] < w] + [[w, total, floor]], "eye": f"Week {w} of {n}", "day": day, "push_used": used, "reach": reach, "by": by}
 
 
-def floor_chart(p):
-    """The chart as HTML. Each number is written once, above it."""
-    import json
-    W, base, top, left, right = 340, 178, 20, 6, 10
+MW, MH = 390, 240  # the mountain is drawn in this box and stretched to the width of the page
+
+
+def mountain(p):
+    """The two lines of the chart as SVG paths: (ceiling, floor, how high the ceiling ends, 0 to 1). The mountain always goes from edge to edge
+    and gets taller every session (Bianca, Dec 28, 2026: no gray bars for the weeks to come)."""
     hist, n = p["hist"], p["cycle"]
-    peak = max(t for _, t, _ in hist) or 1
-    X = lambda w: round(left + w * (W - left - right) / n, 1)
-    Y = lambda v: round(base - v * (base - top) / peak, 1)
-    first = hist[0][0] - 1  # the lines start at nothing, just before the first week shown (a page can start later in the cycle)
-    rows = ([[0, 0, 0]] if first == 0 else []) + hist
-    ceil = [(X(w), Y(t)) for w, t, _ in rows]
-    floor = [(X(w), Y(m), m) for w, _, m in rows]
-    pts = lambda a: " ".join(f"{q[0]},{q[1]}" for q in a)
-    area = lambda a: f"{a[0][0]},{base} {pts(a)} {a[-1][0]},{base}"
-    week, worked, used = hist[-1]
-    day, pushed, reach = p.get("day"), p.get("push_used") or 0, p.get("reach") or 0  # the final Production Push: how many, and how far along the weeks
-    xe, yc, yf = ceil[-1][0], ceil[-1][1], floor[-1][1]
-    weeks = "".join(f'<text x="{X(w)}" y="{base + 20}" class="flc-w{" e" if w in (1, n) else ""}{" on" if w == week else ""}" text-anchor="middle">{w}</text>' for w in range(1, n + 1))
-    nums = ((f'<div><b class="flc-f"><span class="flc-n">{used}</span></b><span>your new floor</span></div>' if used else "")
-            + f'<div><b class="flc-c">{worked}</b><span>your ceiling</span></div>'
-            + (f'<div><b class="flc-r">{pushed}</b><span>final push</span></div>' if day == 1 else ""))
-    alt = f"Week {week} of {n}. Your ceiling: {worked} worked on. " + (f"Your new floor: {used} used naturally." if used else "") + (f" Final Production Push so far: {pushed}." if day == 1 else "")
-    return (f'<div class="flc{" green" if day == 2 else " part" if day == 1 else ""}" data-p="{json.dumps([list(q) for q in floor], separators=(",", ":"))}"><div class="flc-nums">{nums}</div>'
-            f'<svg viewBox="0 0 {W} {base + 26}" role="img" aria-label="{alt.strip()}"><defs>'
-            '<linearGradient id="flc-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="flc-g1"/><stop offset="1" class="flc-g2"/></linearGradient>'
-            f'<clipPath id="flc-k"><rect class="flc-clip" x="0" y="0" width="{W}" height="{base + 3}"/></clipPath>'
-            + (f'<linearGradient id="flc-gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="flc-r1"/><stop offset="1" class="flc-r2"/></linearGradient>'
-               f'<clipPath id="flc-kr"><rect class="flc-go" x="0" y="0" width="{X(reach) + (6 if day == 2 else 0)}" height="{base + 3}"/></clipPath>' if reach else "") + '</defs>'
-            f'<polygon points="{area(ceil)}" class="flc-band"/>'
-            f'<g clip-path="url(#flc-k)"><polygon points="{area(floor)}" class="flc-under"/><polygon points="{area(floor)}" fill="url(#flc-g)"/>'
-            + (f'<g clip-path="url(#flc-kr)"><polygon points="{area(floor)}" class="flc-under"/><polygon points="{area(floor)}" fill="url(#flc-gg)"/></g>' if reach else "") +
-            f'<polyline points="{pts(floor)}" class="flc-fl"/></g>'
-            f'<line x1="{left}" y1="{base}" x2="{X(n)}" y2="{base}" class="flc-base"/><polyline points="{pts(ceil)}" class="flc-cl"/>'
-            f'<circle cx="{xe}" cy="{yf}" r="5.5" class="flc-dot"/><circle cx="{xe}" cy="{yc}" r="6.5" class="flc-top"/>'
-            + f'{weeks}</svg></div>')
+    first = hist[0][0] - 1  # a page can start later in the cycle
+    rows = ([[first, 0, 0]] if first == 0 or len(hist) == 1 else []) + hist
+    week, worked, _ = rows[-1]
+    tall = .4 + .6 * min(1, (week - 1) / max(1, n - 1))
+    X = lambda w: MW * (w - rows[0][0]) / (week - rows[0][0])
+    Y = lambda v: MH - MH * tall * v / (worked or 1)
+
+    def curve(q):
+        if len(q) == 2:  # the first session: one small hill
+            (x0, y0), (x1, y1) = q
+            return f"M{x0:.1f},{y0:.1f}C{x0 + (x1 - x0) * .4:.1f},{y0:.1f} {x0 + (x1 - x0) * .6:.1f},{y1:.1f} {x1:.1f},{y1:.1f}"
+        d = [(v[1] - u[1]) / (v[0] - u[0]) for u, v in zip(q, q[1:])]
+        m = [d[0]] + [0 if u * v <= 0 else 2 * u * v / (u + v) for u, v in zip(d, d[1:])] + [d[-1]]
+        o = f"M{q[0][0]:.1f},{q[0][1]:.1f}"
+        for i, (u, v) in enumerate(zip(q, q[1:])):
+            h = (v[0] - u[0]) / 3
+            o += f"C{u[0] + h:.1f},{u[1] + m[i] * h:.1f} {v[0] - h:.1f},{v[1] - m[i + 1] * h:.1f} {v[0]:.1f},{v[1]:.1f}"
+        return o
+    return curve([(X(w), Y(t)) for w, t, _ in rows]), curve([(X(w), Y(f)) for w, _, f in rows]), tall, X
 
 
-def dots(full, all_, c="", rest=" class=no"):
-    """One dot = one thing pushed in class. Full = used naturally."""
-    return '<span class="pd-dots" aria-hidden="true">' + f"<i{c}></i>" * full + f"<i{rest}></i>" * (all_ - full) + "</span>"
-
-
-def push_dots(p):
-    """The final Production Push, week by week: a row of dots for what was found each week, green = used naturally. "" before the final push
-    (each class's own dots are on its card in the journey, build_site.py)."""
-    if not p.get("by"):
-        return ""
-    done = lambda w: p["day"] == 2 or w <= p["reach"]  # pushed: green or an empty dot. Weeks the push has not reached yet keep their full light dots.
-    return ('<div class="pd"><p class="pd-h">Week by week</p>'
-            + "".join(f'<div class="pd-row" data-w="{w}"><span>Week {w}</span>{dots(a, b, " class=g", " class=no" if done(w) else "")}'
-                      f'<b>{f"{a} of {b}" if a or done(w) else b}</b></div>' for w, a, b in p["by"]) + "</div>")
+def floor_chart(p):
+    """The chart as HTML: the floor as the big number, the mountain with the gold ceiling line, the ceiling's number at its end. Nothing moves
+    (Bianca, Dec 28, 2026: "let's get rid of animations just for now")."""
+    ceil, floor, tall, X = mountain(p)
+    week, worked, used = p["hist"][-1]
+    n, day, pushed, reach = p["cycle"], p.get("day"), p.get("push_used") or 0, p.get("reach") or 0
+    shut = f"V{MH}H0Z"
+    alt = f"Session {week} of {n}. Your ceiling: {worked} worked on. Your new floor: {used} used naturally." + (f" Final Production Push so far: {pushed}." if day == 1 else "")
+    return (f'<div class="flc{" green" if day == 2 else ""}"><b class="flc-n{"" if used else " off"}">{used}</b><span class="flc-l">your new floor</span>'
+            + (f'<span class="flc-p">{pushed} in the final push so far</span>' if day == 1 else "")
+            + f'<div class="flc-m"><svg viewBox="0 0 {MW} {MH}" preserveAspectRatio="none" role="img" aria-label="{alt}">'
+            f'<path class="flc-band" d="{ceil}{shut}"/>' + (f'<path class="flc-fl" d="{floor}{shut}"/>' if used else "")
+            + (f'<clipPath id="flc-k"><rect width="{min(MW, X(reach)):.1f}" height="{MH}"/></clipPath><path class="flc-r" clip-path="url(#flc-k)" d="{floor}{shut}"/>' if day == 1 and reach else "")
+            + f'<path class="flc-cl" d="{ceil}"/></svg><span class="flc-c" aria-hidden="true" style="bottom:{tall * 100:.1f}%">ceiling {worked}</span></div></div>')
 
 
 def floor_block(s):
@@ -358,7 +317,7 @@ def floor_block(s):
         return ""
     todo = f'<p class="flc-todo"><b>{p["todo"][0]}</b> to {p["todo"][1]} this week</p>'
     h = floor_chart(p) + todo
-    return (FLC_START + "\nDATA.config.progress.chart=" + json.dumps(h, ensure_ascii=False).replace("<", "\\u003c") + ";\n" + FLC_JS + "\n" + FLC_END)
+    return FLC_START + "\nDATA.config.progress.chart=" + json.dumps(h, ensure_ascii=False).replace("<", "\\u003c") + ";\n" + FLC_END
 
 
 def site_look(s):

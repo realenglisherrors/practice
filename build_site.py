@@ -8,7 +8,7 @@ Sources of truth:
 Run:  python3 build_site.py
 """
 import datetime, json, re, html, os, shutil, hashlib, secrets, unicodedata
-from site_look import FLC_JS, after_final, dots, floor_chart, look_links, progress_of, push_dots
+from site_look import MW, after_final, floor_chart, look_links, mountain, progress_of
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 students = json.load(open(f"{ROOT}/private/students.json"))
@@ -16,7 +16,7 @@ cards = json.load(open(f"{ROOT}/private/cards.json"))
 
 CSS = """
 /* the other colours, light and dark, are in look.css */
-:root{--gold:#D9AE4A;--on-gold:#1F2A4D}
+:root{--gold:#EFBB49;--on-gold:#1F2A4D}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.5;-webkit-font-smoothing:antialiased}
@@ -735,55 +735,42 @@ document.getElementById("tcp").onclick=function(ev){{ev.preventDefault();if(empt
 
 
 # --- the student's own page (Bianca, Dec 28, 2026): "something so clean and intuitive that it's motivating and a pleasure to use" ---
-# One navy screen: the floor and ceiling chart, the next class, this week's one step, and the week by week dots. Everything else is one tap away
-# under Sessions, Fix File, Payments and More, each thing in one place only. Shapes and colours: look.css.
+# The first screen is the mountain and the one step for now. Under it "Your roadmap": every session, words first, faint until it is done. Join is always
+# at the top with the next class. Everything else is in the menu, each thing in one place only. Nothing moves. Shapes and colours: look.css.
 CALM_JS = """<script>(function(){
-/* the journey: opens on the step the student needs now, and moves the week under the mountain as it swipes */
-var J=document.querySelector(".jr,.jl"),K=[].slice.call(J.children).filter(function(k){return !k.hasAttribute("data-next")}),R=J.querySelector("[data-hw]+[data-next]"),c=J.querySelector("[data-t]"),h=J.querySelector("[data-hw]"),now=new Date(),next=null;
+var $=function(q,e){return (e||document).querySelector(q)},all=function(q,e){return [].slice.call((e||document).querySelectorAll(q))};
+var S=$(".steps"),K=all(".jc",S),c=$("[data-t]",S),h=$("[data-hw]",S),alt=$("[data-alt]",S),end=$("[data-end]",S),J=$(".joinbar"),now=new Date(),next=null;
 function get(k){try{return localStorage.getItem(k)}catch(x){return null}}
 if(c){next=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).filter(function(x){return x>now-50*6e4}).sort(function(a,b){return a-b})[0];
 if(next){var z=c.getAttribute("data-z"),o={weekday:"short",month:"short",day:"numeric"},t={hour:"numeric",minute:"2-digit"};if(z){o.timeZone=z;t.timeZone=z}
-var D=next.toLocaleDateString("en-US",o),p=c.querySelector("p");p.textContent=(D===now.toLocaleDateString("en-US",o)?"Today":D)+" \\u00b7 "+next.toLocaleTimeString("en-US",t)+(h?"":p.textContent==="Our next class"?"":". "+p.textContent)}}
+var D=next.toLocaleDateString("en-US",o),T=next.toLocaleTimeString("en-US",t);if(D===now.toLocaleDateString("en-US",o))D="Today";$("p",c).textContent=D+" \\u00b7 "+T;
+$("small",J).innerHTML="";$("small",J).append(D,document.createElement("br"),T)}}
+var f=h&&h.getAttribute("data-hw"),rev=h&&h.getAttribute("data-rev")==="1",sent=h&&!rev&&get("ree-sent:"+f),cur=$(".rm .cur");
+/* the one step for now */
 function pick(){
-if(J.querySelector("[data-end]")&&!next)return K[K.length-1];
-if(next&&next-now<60*6e4){if(h&&h.getAttribute("data-rev")!=="1"&&!get("ree-sent:"+h.getAttribute("data-hw")))h.classList.add("open");return c}                                   /* an hour before class until it ends: Join */
-if(!h)return c&&K.length>1&&K[K.length-1]===c&&!/^(Class|Production Push)$/.test(K[K.length-2].querySelector("h2").textContent)&&K[K.length-2].querySelector("a")?K[K.length-2]:c||K[K.length-1];
-var f=h.getAttribute("data-hw"),due=h.getAttribute("data-due"),later=K.slice(K.indexOf(h)+1).filter(function(k){return k.querySelector("a")&&k!==c})[0];
-if(later)return later;                                               /* the final weeks: the Fix File */
-if(h.getAttribute("data-rev")==="1")return get("ree-seen:"+f)?c||h:h;
-if(get("ree-sent:"+f)){h.querySelector("p")&&(h.querySelector("p").textContent="Sent");h.querySelector("a").textContent="Open";if(R)R.querySelector("p").textContent="Not ready yet";return c||h}
-if(due&&now-new Date(due+"T23:59:59")>864e5){h.querySelector("p").textContent="";h.classList.add("open");return c||h}
-return h}
-if(h)h.querySelector("a").addEventListener("click",function(){if(h.getAttribute("data-rev")==="1")try{localStorage.setItem("ree-seen:"+h.getAttribute("data-hw"),"1")}catch(x){}});
-var N=pick(),on=null,F=document.querySelector(".flc"),T=F?[].slice.call(F.querySelectorAll(".flc-w")):[];N.classList.add("here");
-if(J.className==="jl")line();else swipe();
-/* the line: what is behind is filled, now is the big card, finished weeks fold into one line with their dots */
-function line(){
-var A=[].slice.call(J.children),i=A.indexOf(N),w=+N.getAttribute("data-w")-(N===c?1:0),W={},f=document.createElement("details"),n=0,s;
-A.forEach(function(k,j){if(j<i&&!k.hasAttribute("data-next")&&!k.classList.contains("open"))k.classList.add("done");var v=+k.getAttribute("data-w");if(N===c&&j<i&&k===R)k.remove();else if(k!==N&&(v<w||N===c&&j<i&&k!==h))(W[v]=W[v]||[]).push(k)});
-f.className="jf";s=document.createElement("summary");f.appendChild(s);
-Object.keys(W).sort(function(a,b){return a-b}).forEach(function(v){var r=document.createElement("div"),b=document.createElement("b"),d,a;r.className="jw";r.setAttribute("data-w",v);b.textContent="Week "+v;r.appendChild(b);
-W[v].forEach(function(k){if(a=k.querySelector("a")){a.textContent=k.querySelector("h2").textContent;r.appendChild(a)}if(d=k.querySelector(".pd-dots")){var q=document.createElement("span");q.textContent=k.querySelector("p").textContent.replace(" used naturally","");r.insertBefore(q,b.nextSibling);r.appendChild(d)}k.remove()});
-f.appendChild(r);n++});
-if(n){var y=Object.keys(W).map(Number),lo=Math.min.apply(0,y),hi=Math.max.apply(0,y);s.textContent=lo===hi?"Week "+lo:"Weeks "+lo+" to "+hi;s.insertAdjacentHTML("beforeend","<i></i>");J.insertBefore(f,J.firstChild)}
-if(F)F.querySelector("svg").addEventListener("click",function(e){var x=week(e),r=J.querySelector('.jw[data-w="'+x+'"]')||J.querySelector('.jc[data-w="'+x+'"]');if(!r)return;if(f.contains(r))f.open=true;r.scrollIntoView({behavior:"smooth",block:"center"})})}
-function week(e){return T.reduce(function(a,t){var r=t.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-e.clientX);return d<a[0]?[d,t.textContent]:a},[1e9,""])[1]}
+if(end&&!next)return end;
+if(next&&next-now<60*6e4)return c;                      /* an hour before class until it ends: Join */
+if(alt)return alt;                                      /* no homework this session, or the final sessions: the Fix File */
+if(!h)return c||K[0];
+if(rev)return get("ree-seen:"+f)?c||h:h;
+if(sent)return c||h;
+var due=h.getAttribute("data-due");
+return due&&now-new Date(due+"T23:59:59")>864e5?c||h:h}
+if(sent){$("p",h).textContent="Sent";$("a",h).textContent="Open";if(cur)cur.className="done"}
+if(rev)all('a[href$="'+f+'"]').forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("ree-seen:"+f,"1")}catch(x){}})});
+var N=pick();K.forEach(function(k){k.hidden=k!==N});
+if(J)J.hidden=N===c;                                    /* one Join at a time */
+if(N===h&&rev){var r=$(".rm li[data-l] .rv");if(r)r.classList.add("nw")}
+if(N===c||N===alt){var p=$(".rm [data-push]");if(p)p.className="cur"}
+/* the menu */
+var M=$("#menu"),B=$(".mb"),L=$(".ml",M),P=all(".panel",M),bk=$(".bk",M);
+function show(id){P.forEach(function(p){p.hidden=p.id!==id});L.hidden=!!id;bk.hidden=!id;M.classList.toggle("in",!!id);M.scrollTop=0}
+function open(id){show(id);if(!M.open)M.showModal()}
+B.onclick=function(){open("")};bk.onclick=function(){show("")};$(".cl",M).onclick=function(){M.close()};
+all("[data-open]").forEach(function(b){b.onclick=function(){var i=b.getAttribute("data-open");if(i==="share")$("#share").click();else open(i)}});
+if($(".paybar.due")){B.classList.add("due");B.setAttribute("aria-label","Menu. Payments: something to pay");var q=$('.ml [data-open="p-pay"]');q.classList.add("due");q.setAttribute("aria-label","Payments: something to pay")}
+var pd=$(".paybar details");if(pd)pd.open=true;
 addEventListener("pageshow",function(e){if(e.persisted)location.reload()});
-function swipe(){
-function to(k,s){J.scrollTo({left:k.offsetLeft-(J.clientWidth-k.offsetWidth)/2,behavior:s?"smooth":"auto"})}
-function look(){var m=J.scrollLeft+J.clientWidth/2,b=K.reduce(function(a,k){return Math.abs(k.offsetLeft+k.offsetWidth/2-m)<Math.abs(a.offsetLeft+a.offsetWidth/2-m)?k:a});
-if(b===on)return;on=b;K.forEach(function(k){k.classList.toggle("on",k===b)});T.forEach(function(t){t.classList.toggle("on",t.textContent===b.getAttribute("data-w"))})}
-J.addEventListener("scroll",look,{passive:true});to(N);look();addEventListener("resize",function(){to(on)});
-[].forEach.call(document.querySelectorAll(".jn button"),function(b,i){b.onclick=function(){var k=K[K.indexOf(on)+(i?1:-1)];if(k)to(k,true)}});
-/* a tap on the mountain goes to that week */
-if(F)F.querySelector("svg").addEventListener("click",function(e){var x=week(e),k=K.filter(function(k){return k.getAttribute("data-w")===x})[0];if(k)to(k,true)})}
-var w=document.querySelector(".panels"),B=[].slice.call(document.querySelectorAll(".menu button")),P=[].slice.call(w.querySelectorAll(".panel"));
-function open(id,go){P.forEach(function(p){p.hidden=p.id!==id});w.hidden=!id;B.forEach(function(b){b.setAttribute("aria-expanded",String(b.getAttribute("aria-controls")===id))});if(id&&go)w.scrollIntoView({behavior:"smooth",block:"start"})}
-B.forEach(function(b){b.onclick=function(){var id=b.getAttribute("aria-controls");open(b.getAttribute("aria-expanded")==="true"?"":id,true)}});
-var pb=document.querySelector(".paybar.due"),bp=document.querySelector('[aria-controls="p-pay"]');if(pb&&bp){bp.classList.add("due");bp.setAttribute("aria-label","Payments: something to pay")}
-var pd=document.querySelector(".paybar details");if(pd)pd.open=true;
-[].forEach.call(document.querySelectorAll("[data-open]"),function(b){b.onclick=function(){var i=b.getAttribute("data-open");if(i==="share")document.getElementById("share").click();else open(i,true)}});
-open("");
 })()</script>"""
 
 SHARE_PIC_JS = """<script>(function(){
@@ -791,18 +778,18 @@ SHARE_PIC_JS = """<script>(function(){
 var b=document.getElementById("share");if(!b)return;var D=JSON.parse(b.getAttribute("data-s")),file=null;
 var logo=new Image();logo.onload=draw;logo.src=document.querySelector(".topbar img").src;if(document.fonts)document.fonts.load("800 40px Montserrat").then(draw,draw);
 function draw(){if(!logo.complete||!logo.naturalWidth)return;var W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),F="Montserrat, Arial, sans-serif";
-x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,84,84,132,132*logo.naturalHeight/logo.naturalWidth);
+var bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,"#3C548A");bg.addColorStop(1,"#2B3656");x.fillStyle=bg;x.fillRect(0,0,W,H);x.drawImage(logo,84,84,132,132*logo.naturalHeight/logo.naturalWidth);
 function t(s,px,y,f,col,al){x.font=f+" "+F;x.fillStyle=col;x.textAlign=al||"left";x.fillText(s,px,y)}
-t(D.week.toUpperCase(),84,392,"700 30px","#C5CCE2");var F1=D.green?"#5FC281":"#FFFFFF",px=84;
-if(D.used){t(String(D.used),px,530,"800 150px",F1);t("my new floor",px+4,585,"600 34px","#DFE4F4");px=570}
-t(String(D.worked),px,530,"800 150px","#EDBB52");t("my ceiling",px+4,585,"600 34px","#DFE4F4");
-var L=84,R=996,T=690,Bt=1130,X=function(w){return L+(R-L)*w/D.n},Y=function(v){return Bt-(Bt-T)*v/D.worked};
-function path(k,close){x.beginPath();x.moveTo(X(D.h[0][0]),Y(D.h[0][k]));D.h.forEach(function(q){x.lineTo(X(q[0]),Y(q[k]))});if(close){x.lineTo(X(D.h[D.h.length-1][0]),Bt);x.lineTo(X(D.h[0][0]),Bt);x.closePath()}}
-path(1,1);x.fillStyle="rgba(237,187,82,.3)";x.fill();path(2,1);x.fillStyle="#2B3656";x.fill();var g=x.createLinearGradient(0,T,0,Bt),r=D.green?"95,194,129":"255,255,255";g.addColorStop(0,"rgba("+r+",.9)");g.addColorStop(1,"rgba("+r+",.3)");x.fillStyle=g;x.fill();
-if(D.reach){x.save();path(2,1);x.clip();x.fillStyle="#5FC281";x.fillRect(L,T,X(D.reach)-L,Bt-T);x.restore()}
-x.strokeStyle="#414C6D";x.lineWidth=3;x.beginPath();x.moveTo(L,Bt);x.lineTo(R,Bt);x.stroke();x.lineJoin=x.lineCap="round";path(1);x.strokeStyle="#EDBB52";x.lineWidth=10;x.stroke();
-var e=D.h[D.h.length-1];[[e[2],F1],[e[1],"#EDBB52"]].forEach(function(q){x.beginPath();x.arc(X(e[0]),Y(q[0]),17,0,7);x.fillStyle=q[1];x.fill();x.lineWidth=6;x.strokeStyle="#2B3656";x.stroke()});
-t("realenglisherrors.com",W/2,1262,"700 34px","#C5CCE2","center");
+t(D.week,84,372,"600 34px","#FFFFFF");
+if(D.used){t(String(D.used),76,540,"800 180px","#FFFFFF");t("my new floor",84,600,"600 38px","#FFFFFF")}else{t(String(D.worked),76,540,"800 180px","#EFBB49");t("my ceiling",84,600,"600 38px","#FFFFFF")}
+/* the same mountain as on the page */
+var top=690,tall=450,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),shape=function(d,shut){var q=new Path2D();q.addPath(new Path2D(d+(shut?"V240H0Z":"")),m);return q};
+x.fillStyle="rgba(255,255,255,.14)";x.fill(shape(D.c,1));
+if(D.used){x.fillStyle=D.green?"#43AB6B":"rgba(255,255,255,.88)";x.fill(shape(D.f,1))}
+if(D.reach){x.save();x.beginPath();x.rect(0,top,W*D.reach,tall);x.clip();x.fillStyle="#43AB6B";x.fill(shape(D.f,1));x.restore()}
+x.strokeStyle="#EFBB49";x.lineWidth=10;x.stroke(shape(D.c));
+if(D.used)t("ceiling "+D.worked,W-60,top+tall*(1-D.tall)-28,"600 34px","#FFFFFF","right");
+t("realenglisherrors.com",W/2,1262,"700 34px","#FFFFFF","center");
 c.toBlob(function(o){if(o)file=new File([o],"my-english.png",{type:"image/png"})},"image/png")}
 b.onclick=function(){if(!file)return;var say=function(m){var o=b.textContent;b.textContent=m;setTimeout(function(){b.textContent=o},2200)};
 if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:D.text}).catch(function(){});return}
@@ -835,82 +822,101 @@ def due_of(src):
         return "", f"Due {m[1]}"
 
 
-def calm_page(st, who, prog, steps, panels):
-    """The navy first screen, then the panels. panels: [(id, label, html)], empty ones are left out."""
+def photo_css():
+    """Bianca's round photo for the homework reviews on the roadmap: the same one as in the homework review (private/review_only.html)."""
+    try:
+        m = re.search(r"data:image/jpeg;base64,[A-Za-z0-9+/=]+", open(f"{ROOT}/private/review_only.html", encoding="utf-8").read())
+    except OSError:
+        m = None
+    return f"<style>.rm .rv.on i{{background-image:url({m[0]})}}</style>" if m else ""
+
+
+def calm_page(st, who, prog, steps, road, panels, over=False):
+    """The first screen (Join, menu, mountain, the step for now), the roadmap, and the menu. panels: [(id, label, html)], empty ones are left out."""
     e = html.escape
     share = ""
     if prog:
         wk, worked, used = prog["hist"][-1]
-        h = ([[0, 0, 0]] if prog["hist"][0][0] == 1 else []) + prog["hist"]
-        line = (f"I just finished {prog['cycle']} weeks of working on my own English errors with Bianca." if prog.get("day") == 2 else
-                f"I'm in week {wk} of {prog['cycle']} of working on my own English errors with Bianca.")
-        data = {"week": f"Week {wk} of {prog['cycle']}", "n": prog["cycle"], "h": h, "used": used, "worked": worked, "green": prog.get("day") == 2, "reach": prog.get("reach") if prog.get("day") == 1 else 0,
-                "text": line + "\nrealenglisherrors.com"}
-        share = f"<button type=\"button\" class=\"share\" id=\"share\" data-s='{e(json.dumps(data), quote=True)}'>Share &#8599;</button>"
+        ceil, floor, tall, X = mountain(prog)
+        n = prog["cycle"]
+        line = (f"I just finished {n} sessions of working on my own English errors with Bianca." if prog.get("day") == 2 else
+                f"I'm in session {wk} of {n} of working on my own English errors with Bianca.")
+        data = {"week": f"Session {wk} of {n}", "c": ceil, "f": floor, "tall": round(tall, 3), "used": used, "worked": worked, "green": prog.get("day") == 2,
+                "reach": round(min(1, X(prog["reach"]) / MW), 3) if prog.get("day") == 1 and prog.get("reach") else 0, "text": line + "\nrealenglisherrors.com"}
+        share = f"<button type=\"button\" id=\"share\" data-s='{e(json.dumps(data), quote=True)}'>Share</button>"
     panels = [x for x in panels if x[2]]
-    menu = "".join(f'<button type="button" aria-controls="{i}" aria-expanded="false">{lbl}</button>' for i, lbl, _ in panels)
-    return ('<header class="topp"><div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + share + '</div>'
-            f'<h1 class="who">{who}</h1>' + (floor_chart(prog) if prog else "") + steps + (push_dots(prog) if prog else "")
-            + f'<nav class="menu" aria-label="Your page">{menu}</nav></header><main class="panels">'
-            + "".join(f'<section class="panel" id="{i}" aria-label="{lbl}">{h}</section>' for i, lbl, h in panels) + "</main>"
-            + (f"<script>{FLC_JS}</script>" if prog else "") + CALM_JS + (SHARE_PIC_JS if share else ""))
+    item = lambda i, lbl: f'<button type="button" data-open="{i}">{lbl}</button>'
+    menu = "".join(item(i, lbl) for i, lbl, _ in panels if i != "p-more") + share + "".join(item(i, lbl) for i, lbl, _ in panels if i == "p-more")
+    dates = st.get("next_class") or st.get("upcoming_classes")
+    join = f'<a href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener">Join</a>' if st.get("meet") else ""
+    bar = f'<div class="joinbar"><small></small>{join}</div>' if (join or dates) and not over else ""
+    return (photo_css() + '<header class="topp"><div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar
+            + '<button type="button" class="mb" aria-label="Menu" aria-haspopup="dialog"><i></i><i></i></button></div>'
+            f'<h1 class="who">{who}</h1>' + (floor_chart(prog) if prog else "") + steps + "</header>" + road
+            + '<dialog id="menu" aria-label="Menu"><div class="mt"><button type="button" class="bk" hidden aria-label="Back to the menu">&larr;</button>'
+            f'<button type="button" class="cl" aria-label="Close">&times;</button></div><nav class="ml">{menu}</nav>'
+            + "".join(f'<section class="panel" id="{i}" aria-label="{lbl}" hidden>{h}</section>' for i, lbl, h in panels) + "</dialog>"
+            + CALM_JS + (SHARE_PIC_JS if share else ""))
 
 
-def step_card(week, title, line="", button="", href="", opens="", w=0, extra="", attrs=""):
-    """One step of the journey: which week, what it is, one line, one button."""
+def step_card(ses, title, line="", button="", href="", opens="", attrs=""):
+    """One possible step for now: which session, what it is, one line, one button. The page shows one of them (CALM_JS)."""
     b = (f'<a href="{href}"{" target=_blank rel=noopener" if "/meet-" in href else ""}>{button}</a>' if href else
          f'<button type="button" data-open="{opens}">{button}</button>' if opens else "")
-    return (f'<section class="jc" data-w="{w}"{attrs}><small>{week}</small><h2>{title}</h2>' + (f"<p>{line}</p>" if line else "") + extra + b + "</section>")
+    return f'<section class="jc"{attrs}>{f"<small>{ses}</small>" if ses else ""}<h2>{title}</h2><p>{line}</p>{b}</section>'
 
 
-# "line": the weeks as one line that fills in, the step for now is the big card. "swipe": the same steps as cards side by side.
-# Both are in the preview until Bianca picks one (Dec 28, 2026: "Maybe I liked the filled in as we go timeline more", "I like the mountain better").
-JOURNEY = os.environ.get("REE_JOURNEY", "line")
-
-
-def journey(st, bywk, nohw, latest, total, week, prog, final, fix, over, sharing, name=""):
-    """Every step of the round in order: class, homework (or its review), class... up to the next class. The page opens on the step the student
-    needs now (JOURNEY_JS); everything before it stays, a swipe back (Bianca, Dec 28, 2026: "So they see homework if they still haven't done it and
-    then join class when it's time to join the class and so on", "But they can still scroll back")."""
+def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
+    """Every step that can be the one for now: the newest homework or its review, the Fix File, the next class, the finished picture."""
     e = html.escape
-    push = {w: (a, b) for w, a, b in (prog or {}).get("push", [])}
-    out = []
-    wk = lambda n: (f"{name} &middot; " if name else "") + f"Week {n}"
-    for n in range(1, latest + 1):
-        a, b = push.get(n, (0, 0))
-        out.append(step_card(wk(n), "Class", f"{a} of {b} used naturally" if b else "Done", w=n, extra=dots(a, b) if b else ""))
-        c = bywk.get(n)
-        if c:
-            rev, day, due = reviewed(c), "", ""
-            if n == latest and not rev:
-                day, due = due_of(homework_source(c))
-            at = f' data-hw="{e(c["href"].split("/")[-1])}" data-rev="{int(rev)}" data-due="{day}"' if n == latest else ""
-            out.append(step_card(wk(n), "Homework review" if rev else "Homework", "Ready" if rev and n == latest else due, "See my review" if rev else "Start" if n == latest else "Open",
-                                 href=f"../../{c['href']}", w=n, attrs=at))
-            if JOURNEY == "line" and n == latest and not rev:
-                out.append(step_card(wk(n), "Homework review", "After you send it", w=n, attrs=" data-next"))
-        elif n == latest and week == latest:
-            out.append(step_card(wk(n), "No homework this week", "Look through your Fix File" if fix else "", "Open my Fix File" if fix else "", href=f"../../{e(fix)}" if fix else "", w=n))
-    for n in range(total + 1, week + 1):  # the two final Production Push classes
-        day = int(final.get("day", 2)) if final else 0
-        out.append(step_card(wk(n), "Production Push", f"{final['used']} used naturally" if day == n - total else "Done", w=n))
+    ses = lambda n: (f"{name} &middot; " if name else "") + f"Session {n} of {total + 2}"
+    fixgo = dict(button="Open my Fix File", href=f"../../{e(fix)}") if fix else {}
+    out = ""
+    c = bywk.get(latest)
+    if c:
+        rev, day, due = reviewed(c), "", ""
+        if not rev:
+            day, due = due_of(homework_source(c))
+        out += step_card(ses(latest), "Homework review" if rev else "Homework", "" if rev else due, "See my review" if rev else "Start", f"../../{c['href']}",
+                         attrs=f' data-hw="{e(c["href"].split("/")[-1])}" data-rev="{int(rev)}" data-due="{day}"')
+    elif latest and week == latest:
+        out += step_card(ses(latest), "No homework this session", "Look through your Fix File" if fix else "", **fixgo, attrs=" data-alt")
     if week > total and not over and fix:
-        out.append(step_card(wk(week), "Fix File", "Look through it before our class", "Open my Fix File", href=f"../../{e(fix)}", w=week))
+        out += step_card(ses(week), "Fix File", "Look through it before our class", **fixgo, attrs=" data-alt")
     dates = st.get("next_class") or st.get("upcoming_classes")
     if dates or (not over and (st.get("meet") or not latest)):
         n = week + 1
         z = f' data-z="{e(st["tz"])}"' if st.get("tz") else ""
-        out.append(step_card(wk(n) if n <= total + 2 else "Next", "Production Push" if total < n <= total + 2 else "Class", "Our next class" if latest else "Your first homework appears here after it",
-                             "Join" if st.get("meet") else "", href=f"../../exercises/meet-{st['id']}.html" if st.get("meet") else "", w=n,
-                             attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}'))
-        if JOURNEY == "line" and n <= total:
-            out.append(step_card(wk(n), "Homework", "After class", w=n, attrs=" data-next"))
+        out += step_card(ses(n) if n <= total + 2 and not over else "", "Production Push" if total < n <= total + 2 and not over else "Next class", "" if latest else "Your first homework appears here after it",
+                         "Join" if st.get("meet") else "", f"../../exercises/meet-{st['id']}.html" if st.get("meet") else "",
+                         attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}')
     if over:
-        out.append(step_card(wk(min(week, total + 2)), "Your picture is complete", "", "Share my picture", opens="p-more" if sharing else "share", w=week, attrs=" data-end"))
-    if JOURNEY == "line":
-        return '<div class="jl" aria-label="Your weeks, step by step">' + "".join(out) + "</div>"
-    return ('<div class="jr" role="region" aria-label="Your weeks, step by step">' + "".join(out)
-            + '</div><div class="jn"><button type="button" aria-label="Step before">&larr;</button><button type="button" aria-label="Next step">&rarr;</button></div>')
+        out += step_card(ses(min(week, total + 2)), "Your picture is complete", "", "Share", opens="p-more" if sharing else "share", attrs=" data-end")
+    return f'<div class="steps">{out}</div>'
+
+
+def roadmap(bywk, latest, total, week, fix, over, sharing):
+    """Every session of the round, words first (Bianca, Dec 28, 2026: "Like they see the full roadmap", "I just don't think I want it to be all pictures",
+    "Only homework is bigger and homework review is smaller"). Faint = not yet, gold = now, white = done. No class here: Join is at the top."""
+    e = html.escape
+    li = lambda cls, n, body, attrs="": f'<li class="{cls}"{attrs}><b>{n}</b><div>{body}</div></li>'
+    word = lambda t, href="": f'<a class="hw" href="../../{e(href)}">{t}</a>' if href else f'<span class="hw">{t}</span>'
+    out = ""
+    for n in range(1, total + 1):
+        c = bywk.get(n)
+        if not c:
+            out += li("done", n, '<span class="hw no">No homework</span>') if n <= max(latest, min(week, total)) else li("", n, word("Homework") + '<span class="rv"><i></i><span>Homework review</span></span>')
+            continue
+        rev = reviewed(c)
+        # an older homework whose review never went on the page shows no empty place for it
+        r = (f'<a class="rv on" href="../../{e(c["href"])}"><i></i><span>Homework review</span></a>' if rev else
+             '<span class="rv"><i></i><span>Homework review</span></span>' if n >= latest - 1 else "")
+        out += li("cur" if n == latest and not rev and week <= total else "done", n, word("Homework", c["href"]) + r, " data-l" if n == latest else "")
+    for n in range(total + 1, total + 3):
+        out += li("done" if week >= n or over else "", n, '<span class="hw">Production Push</span>', " data-push" if n == week + 1 and not over else "")
+    out += li("done end" if over else "end", "", word("Your finished Fix File", fix if over else ""))
+    out += li("done end" if over else "end", "", f'<button type="button" class="hw" data-open="{"p-more" if sharing else "share"}">Your picture</button>' if over else word("Your picture"))
+    return f'<main class="rm"><h2>Your roadmap</h2><ol>{out}</ol></main>'
 
 
 shutil.rmtree(f"{ROOT}/s", ignore_errors=True)
@@ -1028,16 +1034,18 @@ for st in ACTIVE:
         more = (('<div class="btns"></div>' if st["id"] == "sm" else "") + sharing + keep_pack(st) + arch + practice + pwa_hint())  # .btns: where the Sample page's notebook button goes
         week = max(latest, push_ses, total + int(final.get("day", 2)) if final else 0)
         eye = " &middot; ".join(x for x in [esc, f"{WORD} {cur_cycle}" if cur_cycle > 1 and "cycle_word" in st else "",
-                                            f"Week {week} of {total + 2}" if week else ""] if x)
+                                            f"Session {week} of {total + 2}" if week else ""] if x)
         if final:
             prog = after_final(prog, final)
-        steps = journey(st, bywk, nohw, latest, total, week, prog, final, fix if fix_now else "", over, bool(sharing), f"{WORD} {cur_cycle}" if cur_cycle > 1 and not latest else "")
+        rnd = f"{WORD} {cur_cycle}" if cur_cycle > 1 and "cycle_word" in st else ""
+        fx = fix if fix_now else ""
+        steps = steps_now(st, bywk, latest, total, week, fx, over, bool(sharing), rnd)
         out = out.replace("<body>", '<body class="calm">')
-        out += calm_page(st, eye, prog, steps, [
+        out += calm_page(st, eye, prog, steps, roadmap(bywk, latest, total, week, fx, over, bool(sharing)), [
             ("p-ses", "Book", site_block(st)),
             ("p-fix", "Fix File", fix_card(fix, fixc, push_ses or latest) if fix_now else ""),
             ("p-pay", "Payments", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else ""),
-            ("p-more", "More", more)])
+            ("p-more", "More", more)], over)
         out += TAIL.replace("</body>", present_js(st) + "</body>")
         os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
         open(f"{ROOT}/s/{st['slug']}/index.html", "w").write(out)

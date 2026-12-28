@@ -13,19 +13,22 @@
    Light or dark follows the phone or computer. data-theme on <html> forces one (used for previews). */
 
 /* ---------- colours: practice pages with a design of their own keep it, on the site's white and blue ---------- */
-@media (prefers-color-scheme:light){:root[data-ree~="page"]:not([data-theme="dark"]){--paper:#FFFFFF;--card:#F5F6FA;--line:#E3E7F0;--accent:#3C518A;--accent-soft:#E6EAF4;--mark:#DDE5F8}}
-:root[data-ree~="page"][data-theme="light"]{--paper:#FFFFFF;--card:#F5F6FA;--line:#E3E7F0;--accent:#3C518A;--accent-soft:#E6EAF4;--mark:#DDE5F8}
+@media (prefers-color-scheme:light){:root[data-ree~="page"]:not([data-theme="dark"]){--paper:#FFFFFF;--card:#F5F6FA;--line:#E3E7F0;--accent:#3C548A;--accent-soft:#E6EAF4;--mark:#DDE5F8}}
+:root[data-ree~="page"][data-theme="light"]{--paper:#FFFFFF;--card:#F5F6FA;--line:#E3E7F0;--accent:#3C548A;--accent-soft:#E6EAF4;--mark:#DDE5F8}
 
 /* ---------- colours: homework ---------- */
 :root[data-ree~="homework"]{
---paper:#FFFFFF;--card:#F5F6FA;--ink:#1F2A4D;--muted:#5B6687;--line:#E3E7F0;--accent:#3C518A;--accent-soft:#E6EAF4;--on-accent:#FFFFFF;
---mark:#DDE5F8;--fx:#FFF1B8;--pc-goldtxt:#80600F;--carry:#A34E12;--pc-goldbg:#EAEEF6;--pc-goldtrack:#D3DAEA;--hero:#3C518A;color-scheme:light}
+--done:#2F8A4E;--floor:#3C548A;--floor-num:#3C548A;--ceil:#EFBB49;--ceil-num:#EFBB49;--flc-bg:#F5F6FA;
+--paper:#FFFFFF;--card:#F5F6FA;--ink:#1F2A4D;--muted:#5B6687;--line:#E3E7F0;--accent:#3C548A;--accent-soft:#E6EAF4;--on-accent:#FFFFFF;
+--mark:#DDE5F8;--fx:#FFF1B8;--pc-goldtxt:#80600F;--carry:#A34E12;--pc-goldbg:#EAEEF6;--pc-goldtrack:#D3DAEA;--hero:#3C548A;color-scheme:light}
 @media (prefers-color-scheme:dark){:root[data-ree~="homework"]:not([data-theme="light"]){
+--done:#6FCF8F;--floor:#A9B8E6;--floor-num:#A9B8E6;--ceil:#EFBB49;--ceil-num:#EFBB49;--flc-bg:#1D2746;
 --paper:#131A2E;--card:#1D2746;--ink:#E8ECF7;--muted:#9AA5C6;--line:#2E3A60;--accent:#A9B8E6;--accent-soft:#26325A;--on-accent:#131A2E;
---mark:#4A4326;--fx:#5A4E1C;--pc-goldtxt:#E2BC5A;--carry:#F0A167;--pc-goldbg:#26325A;--pc-goldtrack:#3A4672;--hero:#24305A;color-scheme:dark}}
+--mark:#4A4326;--fx:#5A4E1C;--pc-goldtxt:#EFBB49;--carry:#F0A167;--pc-goldbg:#26325A;--pc-goldtrack:#3A4672;--hero:#24305A;color-scheme:dark}}
 :root[data-ree~="homework"][data-theme="dark"]{
+--done:#6FCF8F;--floor:#A9B8E6;--floor-num:#A9B8E6;--ceil:#EFBB49;--ceil-num:#EFBB49;--flc-bg:#1D2746;
 --paper:#131A2E;--card:#1D2746;--ink:#E8ECF7;--muted:#9AA5C6;--line:#2E3A60;--accent:#A9B8E6;--accent-soft:#26325A;--on-accent:#131A2E;
---mark:#4A4326;--fx:#5A4E1C;--pc-goldtxt:#E2BC5A;--carry:#F0A167;--pc-goldbg:#26325A;--pc-goldtrack:#3A4672;--hero:#24305A;color-scheme:dark}
+--mark:#4A4326;--fx:#5A4E1C;--pc-goldtxt:#EFBB49;--carry:#F0A167;--pc-goldbg:#26325A;--pc-goldtrack:#3A4672;--hero:#24305A;color-scheme:dark}
 
 /* Preply version: pink labels */
 :root[data-ree~="preply"]{--pc-goldtxt:#B32E68}
@@ -34,35 +37,38 @@
 
 /* ---------- colours: Fix File ---------- */
 :root[data-ree~="fixfile"]{
---bg:#FFFFFF;--tint:#F3F5FA;--surface:#FFFFFF;--fg:#1F2A4D;--navy:#3C518A;--muted:#5B6687;--line:#DADEE9;--gold:#80600F;--mid:#80600F;--gold-soft:#E6EAF4;
---ok:#3C518A;--ok-soft:#E6EAF4;--hero:#3C518A;--easy:#E6F4EA;color-scheme:light}
+--bg:#FFFFFF;--tint:#F3F5FA;--surface:#FFFFFF;--fg:#1F2A4D;--navy:#3C548A;--muted:#5B6687;--line:#DADEE9;--gold:#80600F;--mid:#80600F;--gold-soft:#E6EAF4;
+--ok:#3C548A;--ok-soft:#E6EAF4;--hero:#3C548A;--easy:#E6F4EA;color-scheme:light}
 @media (prefers-color-scheme:dark){:root[data-ree~="fixfile"]:not([data-theme="light"]){
---bg:#131A2E;--tint:#1A2340;--surface:#1D2746;--fg:#E8ECF7;--navy:#A9B8E6;--muted:#9AA5C6;--line:#2E3A60;--gold:#E0B65A;--mid:#E0B65A;--gold-soft:#26325A;
+--bg:#131A2E;--tint:#1A2340;--surface:#1D2746;--fg:#E8ECF7;--navy:#A9B8E6;--muted:#9AA5C6;--line:#2E3A60;--gold:#EFBB49;--mid:#EFBB49;--gold-soft:#26325A;
 --ok:#A9B8E6;--ok-soft:#26325A;--hero:#24305A;--easy:#1D3A28;color-scheme:dark}}
 :root[data-ree~="fixfile"][data-theme="dark"]{
---bg:#131A2E;--tint:#1A2340;--surface:#1D2746;--fg:#E8ECF7;--navy:#A9B8E6;--muted:#9AA5C6;--line:#2E3A60;--gold:#E0B65A;--mid:#E0B65A;--gold-soft:#26325A;
+--bg:#131A2E;--tint:#1A2340;--surface:#1D2746;--fg:#E8ECF7;--navy:#A9B8E6;--muted:#9AA5C6;--line:#2E3A60;--gold:#EFBB49;--mid:#EFBB49;--gold-soft:#26325A;
 --ok:#A9B8E6;--ok-soft:#26325A;--hero:#24305A;--easy:#1D3A28;color-scheme:dark}
 
 /* ---------- colours: the student's own page ---------- */
 :root[data-ree~="hub"]{
---bg:#FFFFFF;--card:#F5F6FA;--ink:#1F2A4D;--body-text:#4B5B70;--dim:#5A6378;--border:#DCE1EB;--fill:#1F2A4D;--fill-hover:#3C518A;--on-fill:#FFFFFF;
---link:#3C518A;--gold-soft:#E6EAF4;--on-soft:#3C518A;--goldtxt:#80600F;--chip:#E7EBF3;--okbg:#E3F3E7;--oktxt:#1F7A3A;--msg:#B0413E;--field:#FFFFFF;
---band:linear-gradient(135deg,#1F2A4D 0%,#3C518A 62%,#6F81A8 100%);--panel:#1F2A4D;
+--sky:#3C548A;--top:#2B3656;--top-ink:#FFFFFF;--top-dim:#96A4C0;--top-line:#6F81A8;--glass:#3C548A;--done:#43AB6B;--ceil:#EFBB49;
+--bg:#FFFFFF;--card:#F5F6FA;--ink:#2B3656;--body-text:#4B5B70;--dim:#5A6378;--border:#DCE1EB;--fill:#2B3656;--fill-hover:#3C548A;--on-fill:#FFFFFF;
+--link:#3C548A;--gold-soft:#E6EAF4;--on-soft:#3C548A;--goldtxt:#80600F;--chip:#E7EBF3;--okbg:#E3F3E7;--oktxt:#1F7A3A;--msg:#B0413E;--field:#FFFFFF;
+--band:linear-gradient(135deg,#2B3656 0%,#3C548A 62%,#6F81A8 100%);--panel:#2B3656;
 --shadow:0 1px 2px rgba(31,42,77,.05),0 8px 24px rgba(31,42,77,.08);color-scheme:light}
 @media (prefers-color-scheme:dark){:root[data-ree~="hub"]:not([data-theme="light"]){
+--sky:#2B3656;--top:#2B3656;--top-ink:#FFFFFF;--top-dim:#96A4C0;--top-line:#6F81A8;--glass:#3F4E75;--done:#43AB6B;--ceil:#EFBB49;
 --bg:#131A2E;--card:#1D2746;--ink:#E8ECF7;--body-text:#C3CBE6;--dim:#9AA5C6;--border:#2E3A60;--fill:#A9B8E6;--fill-hover:#C3CEF0;--on-fill:#131A2E;
---link:#A9B8E6;--gold-soft:#26325A;--on-soft:#C3CEF0;--goldtxt:#E0B65A;--chip:#26325A;--okbg:#1D3A28;--oktxt:#7FD1A6;--msg:#E88F7D;--field:#131A2E;
---band:linear-gradient(135deg,#1A2340 0%,#24305A 62%,#3C518A 100%);--panel:#24305A;
+--link:#A9B8E6;--gold-soft:#26325A;--on-soft:#C3CEF0;--goldtxt:#EFBB49;--chip:#26325A;--okbg:#1D3A28;--oktxt:#7FD1A6;--msg:#E88F7D;--field:#131A2E;
+--band:linear-gradient(135deg,#1A2340 0%,#24305A 62%,#3C548A 100%);--panel:#24305A;
 --shadow:0 1px 2px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}}
 :root[data-ree~="hub"][data-theme="dark"]{
+--sky:#2B3656;--top:#2B3656;--top-ink:#FFFFFF;--top-dim:#96A4C0;--top-line:#6F81A8;--glass:#3F4E75;--done:#43AB6B;--ceil:#EFBB49;
 --bg:#131A2E;--card:#1D2746;--ink:#E8ECF7;--body-text:#C3CBE6;--dim:#9AA5C6;--border:#2E3A60;--fill:#A9B8E6;--fill-hover:#C3CEF0;--on-fill:#131A2E;
---link:#A9B8E6;--gold-soft:#26325A;--on-soft:#C3CEF0;--goldtxt:#E0B65A;--chip:#26325A;--okbg:#1D3A28;--oktxt:#7FD1A6;--msg:#E88F7D;--field:#131A2E;
---band:linear-gradient(135deg,#1A2340 0%,#24305A 62%,#3C518A 100%);--panel:#24305A;
+--link:#A9B8E6;--gold-soft:#26325A;--on-soft:#C3CEF0;--goldtxt:#EFBB49;--chip:#26325A;--okbg:#1D3A28;--oktxt:#7FD1A6;--msg:#E88F7D;--field:#131A2E;
+--band:linear-gradient(135deg,#1A2340 0%,#24305A 62%,#3C548A 100%);--panel:#24305A;
 --shadow:0 1px 2px rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.25);color-scheme:dark}
 
 /* ---------- colours: the password page ---------- */
 :root[data-ree~="door"]{
---paper:#FFFFFF;--card:#F5F6FA;--ink:#1F2A4D;--muted:#5A6378;--line:#DCE1EB;--field:#FFFFFF;--navy:#3C518A;color-scheme:light}
+--paper:#FFFFFF;--card:#F5F6FA;--ink:#1F2A4D;--muted:#5A6378;--line:#DCE1EB;--field:#FFFFFF;--navy:#3C548A;color-scheme:light}
 @media (prefers-color-scheme:dark){:root[data-ree~="door"]:not([data-theme="light"]){
 --paper:#131A2E;--card:#1D2746;--ink:#E8ECF7;--muted:#9AA5C6;--line:#2E3A60;--field:#131A2E;--navy:#24305A;color-scheme:dark}}
 :root[data-ree~="door"][data-theme="dark"]{
@@ -73,22 +79,26 @@
 @media (prefers-color-scheme:dark){:root[data-ree~="old"]:not([data-theme="light"]){filter:invert(.92) hue-rotate(180deg);background:#fff}
 :root[data-ree~="old"]:not([data-theme="light"]) img{filter:invert(1) hue-rotate(180deg)}}
 
+/* ---------- one font, four sizes, for every student page: big = numbers and page titles, mid = titles and the words being learned, normal, small ---------- */
+:root[data-ree]{--t-big:34px;--t-mid:20px;--t:16px;--t-s:13px}
+[data-ree~="hub"] body,[data-ree~="hub"] body *{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif!important}
+
 /* ---------- shapes and letters: homework and Fix Files ---------- */
 :where([data-ree~="page"]) :is(body,button,input,textarea,select){font-family:"Montserrat","Helvetica Neue",Arial,sans-serif!important}
 :where([data-ree~="page"]) h1,:where([data-ree~="page"]) h2,:where([data-ree~="page"]) h3,:where([data-ree~="page"]) .term,:where([data-ree~="page"]) .grp-term,:where([data-ree~="page"]) .pc-h,:where([data-ree~="page"]) .edit .now,:where([data-ree~="page"]) .hw-title{font-family:"Montserrat","Helvetica Neue",Arial,sans-serif!important;font-weight:800!important;letter-spacing:-.02em!important}
-:where([data-ree~="page"]) .pc-h{font-size:23px!important;line-height:1.2!important}
+:where([data-ree~="page"]) .pc-h{font-size:var(--t-mid)!important;line-height:1.2!important}
 :where([data-ree~="page"]) .card{border:0!important;border-radius:24px!important;box-shadow:none!important}
 :where([data-ree~="page"]) .pp-row{grid-template-columns:4.6em 1fr 5.8em!important}
 :where([data-ree~="page"]) .pp-n{white-space:nowrap}
 :where([data-ree~="page"]) .lenswitch{display:flex;gap:6px;margin-top:9px}
-:where([data-ree~="page"]) .lenswitch button{flex:1;border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 10px;font:700 12.5px "Montserrat",sans-serif;cursor:pointer}
+:where([data-ree~="page"]) .lenswitch button{flex:1;border:1.5px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 10px;font:700 var(--t-s) "Montserrat",sans-serif;cursor:pointer}
 :where([data-ree~="page"]) .lenswitch button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 :where([data-ree~="page"]) .hw-logo{border-radius:0!important;box-shadow:none!important}
 :where([data-ree~="page"]) .btn{border-radius:999px!important;font-weight:700}
 :where([data-ree~="page"]) .edit .was:has(s,.miss){text-decoration:none!important;color:var(--ink)!important}
 :where([data-ree~="page"]) .edit .was s{color:var(--bad);text-decoration:line-through;text-decoration-thickness:2px;font-weight:700}
 :where([data-ree~="page"]) .edit .was .miss{color:var(--bad);font-weight:800;padding:0 2px}
-:where([data-ree~="page"]) .edit .now u{text-decoration:underline;text-decoration-color:#D9AE4A;text-decoration-thickness:3px;text-underline-offset:4px}
+:where([data-ree~="page"]) .edit .now u{text-decoration:underline;text-decoration-color:#EFBB49;text-decoration-thickness:3px;text-underline-offset:4px}
 
 /* ---------- Fix File cards ---------- */
 :root[data-ree~="cards"]{--display:"Montserrat","Helvetica Neue",Arial,sans-serif;--body:"Montserrat","Helvetica Neue",Arial,sans-serif}
@@ -108,8 +118,8 @@
 :where([data-ree~="fixfile"]) .chip small{opacity:1}
 :where([data-ree~="fixfile"]) :is(.plan,.boardhead,.thanks) .eyebrow{color:var(--gold)}
 :where([data-ree~="fixfile"]) .orig summary{opacity:1}
-:where([data-ree~="fixfile"]) .steps li::before{background:#D9AE4A}
-:where([data-ree~="fixfile"]) .cbtn.wa{background:#D9AE4A;border-color:#D9AE4A}
+:where([data-ree~="fixfile"]) .steps li::before{background:#EFBB49}
+:where([data-ree~="fixfile"]) .cbtn.wa{background:#EFBB49;border-color:#EFBB49}
 :where([data-ree~="fixfile"]) .card.kept{opacity:.85}
 :where([data-ree~="fixfile"]) .card.kept .orig summary{opacity:1}
 :where([data-ree~="fixfile"]) .card.seen{background:var(--ok-soft)!important;opacity:.88}
@@ -119,3 +129,94 @@
 :where([data-ree~="fixfile"]) .meter i.g{background:var(--navy)!important}
 :where([data-ree~="homework"]) body.rv-on .rvbtn{color:var(--on-accent)!important}
 :where([data-ree~="homework"]) .pc-num{color:var(--pc-goldtxt)!important}
+
+/* the first page says each thing once: the name and the week are in the title, Back appears when there is something to go back to */
+:where([data-ree~="homework"]) .hw-eye{display:none}
+:where([data-ree~="homework"]) .hw-logo{width:84px!important}
+:where([data-ree~="homework"]) .hw-hero h1{font-size:var(--t-mid)!important;line-height:1.25!important}
+:where([data-ree~="homework"]) #back:disabled{display:none}
+:where([data-ree~="homework"]) .howto summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+:where([data-ree~="homework"]) .howto summary::-webkit-details-marker{display:none}
+:where([data-ree~="homework"]) .howto summary::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0}
+:where([data-ree~="homework"]) .howto[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+:where([data-ree~="homework"]) .howto[open] summary{margin-bottom:12px}
+
+/* ---------- the floor and ceiling chart: homework, and the student's own page (white floor on navy there). Nothing moves ---------- */
+[data-ree~="preply"]{--ceil:#FF7AAC;--ceil-num:#FF7AAC}
+[data-ree~="hub"] .flc{--floor:#FFFFFF;--floor-num:#FFFFFF;--ink:#FFFFFF;--muted:#FFFFFF;--under:rgba(255,255,255,.14)}
+.flc.green{--floor:var(--done)}
+.flc-n{display:block;font:800 var(--t-big)/1 "Montserrat",sans-serif;letter-spacing:-.03em;color:var(--floor-num);font-variant-numeric:lining-nums}
+.flc-n.off{opacity:.4}
+.flc-l,.flc-p{display:block;margin-top:4px;font:600 var(--t)/1.3 "Montserrat",sans-serif;color:var(--ink)}
+.flc-p{margin-top:0;font-size:var(--t-s);font-weight:500;color:var(--muted)}
+.flc-m{position:relative;height:150px;margin-top:14px}
+.flc-m svg{display:block;width:100%;height:100%;overflow:visible}
+.flc-band{fill:var(--under,var(--accent-soft))}
+.flc-fl{fill:var(--floor)}[data-ree~="hub"] .flc-fl{fill-opacity:.88}[data-ree~="hub"] .flc.green .flc-fl{fill-opacity:1}
+.flc-r{fill:var(--done)}
+.flc-cl{fill:none;stroke:var(--ceil);stroke-width:3.5px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.flc-c{position:absolute;right:0;margin-bottom:9px;font:500 var(--t-s)/1.2 "Montserrat",sans-serif;color:var(--ink)}
+.flc-todo{margin:14px 0 0;font-size:var(--t)}
+
+/* ---------- the student's own page: Join and the menu on top, the mountain, one step for now, the roadmap under it ---------- */
+[data-ree~="hub"] body.calm{background:var(--top) linear-gradient(var(--sky),var(--top) 900px) no-repeat;color:var(--top-ink);overflow-x:clip}
+.calm .topp,.calm .rm{max-width:480px;margin:0 auto;padding:22px 28px 0}
+.calm button{font-family:"Montserrat",sans-serif;cursor:pointer}
+.calm .topbar{display:flex;align-items:flex-start}
+.calm .topbar img{width:44px;height:auto;display:block;margin-right:auto}
+.calm .joinbar{display:flex;align-items:center;gap:12px;margin-right:10px;min-height:44px}
+.calm .joinbar small{font-size:var(--t-s);line-height:1.3;text-align:right}
+.calm .joinbar a{display:flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;font-size:var(--t-s);font-weight:700;text-decoration:none}
+.calm .joinbar[hidden]{display:none}
+.calm .mb{position:relative;width:44px;height:44px;margin-right:-8px;padding:0 8px;border:0;background:none}
+.calm .mb i{display:block;height:2px;border-radius:2px;background:#fff}.calm .mb i+i{margin-top:9px}
+.calm :is(.mb,.ml button).due::after{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ceil)}
+.calm .mb.due::after{position:absolute;right:2px;top:4px}.calm .ml .due::after{margin-left:10px;vertical-align:2px}
+.calm .who{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.calm .flc{margin-top:30px}
+.calm .flc-n{font-size:calc(var(--t-big)*3);letter-spacing:-.05em;margin-left:-.05em}
+.calm .flc-m{width:100vw;margin:22px 0 0 calc(50% - 50vw);height:230px}
+.calm .flc-c{right:max(28px,calc(50vw - 212px))}
+.calm .steps{margin:28px -14px 0}
+.calm .topbar+.who+.steps{margin-top:60px}
+.calm .jc{border:1px solid rgba(255,255,255,.35);border-radius:28px;padding:22px;background:var(--glass);box-shadow:0 14px 34px rgba(15,22,45,.28)}
+.calm .jc[hidden]{display:none}
+.calm .jc small{font-size:var(--t-s)}
+.calm .jc h2{font-size:calc(var(--t-mid)*1.4);line-height:1.2;letter-spacing:-.02em;margin-top:4px}
+.calm .jc p{font-size:var(--t);line-height:1.4}.calm .jc p:empty{display:none}
+.calm .jc :is(a,button){display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:18px;border:0;border-radius:999px;background:var(--ceil);color:#2B3656;font-size:var(--t);font-weight:800;text-decoration:none}
+/* the roadmap: faint = not yet, gold = now, white = done */
+.calm .rm{padding-top:64px;padding-bottom:70px}
+.calm .rm h2{font-size:calc(var(--t-mid)*1.3);letter-spacing:-.02em;margin-bottom:22px}
+.calm .rm ol{list-style:none}
+.calm .rm li{position:relative;display:grid;grid-template-columns:36px 1fr;gap:18px;padding-bottom:26px;color:var(--top-dim)}
+.calm .rm li::before{content:"";position:absolute;left:17px;top:18px;bottom:-18px;width:2px;background:var(--top-line);opacity:.6}
+.calm .rm li:last-child::before{display:none}.calm .rm li:last-child{padding-bottom:0}
+.calm .rm li.done:has(+:is(.done,.cur))::before{background:#fff;opacity:1}
+.calm .rm b{position:relative;box-sizing:border-box;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--top-line);background:var(--top);font-size:var(--t-s);font-weight:700}
+.calm .rm .end b{width:16px;height:16px;margin:10px}
+.calm .rm .done b{background:#fff;border-color:#fff;color:#2B3656}
+.calm .rm .cur b{background:var(--ceil);border-color:var(--ceil);color:#2B3656;box-shadow:0 0 0 5px rgba(239,187,73,.25)}
+.calm .rm .hw{display:block;width:fit-content;padding:4px 0;border:0;background:none;color:inherit;font-size:calc(var(--t-mid)*1.1);line-height:28px;font-weight:600;letter-spacing:-.01em;text-decoration:none;text-align:left}
+.calm .rm .done .hw{color:#fff;font-weight:800}.calm .rm .cur .hw{color:var(--ceil);font-weight:800}.calm .rm .end .hw{font-size:var(--t)}
+.calm .rm .hw.no{font-size:var(--t);font-weight:500}
+.calm .rm .rv{display:flex;align-items:flex-end;gap:6px;width:fit-content;padding:4px 0 6px;color:var(--top-dim);font-size:var(--t-s);font-weight:500;text-decoration:none}
+.calm .rm .rv i{box-sizing:border-box;width:28px;height:28px;border-radius:50%;border:1px solid var(--top-line);background:center/cover}
+.calm .rm .rv span{padding:4px 11px;border:1px solid var(--top-line);border-radius:13px 13px 13px 4px;line-height:18px}
+.calm .rm .rv.on i{border:1.5px solid #fff}.calm .rm .rv.on span{background:#fff;border-color:#fff;color:#2B3656;font-weight:600}
+.calm .rm .rv.nw i{border-color:var(--ceil)}.calm .rm .rv.nw span{background:var(--ceil);border-color:var(--ceil)}
+/* the menu, and what opens in it */
+.calm dialog{box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0 0 40px;overflow-y:auto;background:var(--top);color:#fff}
+.calm dialog.in{background:var(--bg);color:var(--ink)}
+.calm .mt{position:sticky;top:0;z-index:2;display:flex;max-width:640px;margin:0 auto;padding:16px 16px 8px;background:inherit}
+.calm .mt button{width:48px;height:48px;border:0;background:none;color:inherit;font-size:calc(var(--t-mid)*1.4);line-height:1}
+.calm .mt .cl{margin-left:auto}
+.calm .ml{display:flex;flex-direction:column;align-items:flex-start;max-width:480px;margin:8px auto 0;padding:0 28px}
+.calm .ml button{width:100%;min-height:64px;border:0;background:none;color:#fff;font-size:calc(var(--t-mid)*1.3);font-weight:700;text-align:left}
+.calm dialog :is(.ml,.panel,.bk)[hidden]{display:none}
+.calm .panel{max-width:640px;margin:0 auto;padding:8px 20px 20px}
+.calm .panel>.sec:first-of-type,.calm .panel>.sec:first-child,.calm .panel>.fixcard:first-of-type,.calm .panel>.arch:first-child{margin-top:0}
+.calm details.arch summary{flex-wrap:nowrap}.calm details.arch summary small{text-align:right;line-height:1.35}
+@media(max-width:374px){.calm .topp,.calm .rm{padding-left:20px;padding-right:20px}.calm .steps{margin-left:-8px;margin-right:-8px}.calm .joinbar{gap:8px;margin-right:4px}.calm .joinbar a{padding:0 14px}}
+.calm footer{display:none}
+.calm :is(a,button,summary):focus-visible{outline:3px solid var(--ceil);outline-offset:2px}
