@@ -1020,9 +1020,14 @@ ASK = "Hi Bianca! I know someone who would like to work on their English with yo
 THANKS = "If your friend joins, you choose a thank-you: 10% off your next cycle, or a free class to chat and practice your words again. It adds up with every friend."
 
 
+# The public code on the picture (Bianca, Dec 29, 2026: "the generic code that links to my student as well, so that they still get the benefits if they share it on their page
+# to a broader audience"). Just the first name, "share_code" in private/students.json; no code for students who pay through Preply. The offer is set here, once, and on Wix.
+SHARE_OFFER = "50% off"  # Bianca is still choosing: "$5 off" or "50% off"
+
+
 def share_two(st, prog, first, line):
-    """One picture for social media ("actually, let's do the one share image for socials"), never with a code, a name or an offer. Under it: ask Bianca for a code
-    for one person. Codes are made on Wix one at a time, never shown on a page. The ready message opens WhatsApp; a website student copies it."""
+    """One picture for social media ("actually, let's do the one share image for socials") with the public code. Under it: ask Bianca for a code
+    for one person (FROMMARIA1, free consultation). Those are made on Wix one at a time, never shown on a page. The ready message opens WhatsApp; a website student copies it."""
     e = html.escape
     wk, worked, used = prog["hist"][-1]
     n, day = prog["cycle"], prog.get("day")
@@ -1032,14 +1037,16 @@ def share_two(st, prog, first, line):
     else:
         top, low, tall = mountain(prog)
         fills = [("nx", low + "V240H0Z")] if used else []
-    data = {"num": prog["push_used"] if day == 1 else used, "all": worked, "top": top, "fills": fills, "story": line + "\nrealenglisherrors.com", "ask": ASK}
+    code = "" if (st.get("platform") or "").lower() == "preply" else st.get("share_code") or ""
+    data = {"num": prog["push_used"] if day == 1 else used, "all": worked, "top": top, "fills": fills, "story": line + "\n" + (f"Use my code {code} for {SHARE_OFFER} your first consultation.\n" if code else "") + "realenglisherrors.com", "ask": ASK, "code": code, "offer": f"for {SHARE_OFFER} your first consultation"}
     pre = (st.get("platform") or "").lower() == "preply"  # "preply people don't count" (Bianca, Dec 29, 2026): only the picture, no codes and no thank-yous
     here = st.get("site")
     ask = (f'<button type="button" class="ob" data-ask>Copy a message to me</button>' if here else
            f'<a class="ob" href="https://wa.me/{WHATSAPP}?text={urllib.parse.quote(ASK)}" target="_blank" rel="noopener">Ask me for a code</a>')
     row = lambda k, t, d, b: f'<div class="shx"><h3>{t}</h3><p>{d}</p><button type="button" class="ob" data-share="{k}">{b}</button></div>'
     return (f"<div class=\"shw\" data-s='{e(json.dumps(data), quote=True)}'><h2>{LOVE}</h2>"
-            + row("story", "Please help me grow", "A picture to post on your story or anywhere you like. It shows your number, never your errors.", "Share on social media")
+            + row("story", "Please help me grow", "A picture to post on your story or anywhere you like. It shows your number, never your errors."
+                  + (f" When someone signs up for a cycle with your code {e(code)}, you get 10% off your next one." if code else ""), "Share on social media")
             + f'<div class="shx"><h3>Have someone in mind?</h3><p>Ask me for a code, just for them.{" Paste the message to me in our chat." if here else ""}</p><p>{THANKS}</p>{ask}</div>' * (not pre) + "</div>")
 
 
@@ -1051,9 +1058,10 @@ function draw(){var W=1080,H=1920,c=document.createElement("canvas");c.width=W;c
 function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>60?"-0.035em":"0px";x.fillText(s,px||96,y)}
 x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,96,250,150,150*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
 t(String(D.num||D.all),800,300,800,"#fff",84);t("real errors and gaps",890,52,800);t(D.num?"I now use naturally in English.":"I'm working on in English.",956,52,600,Q);
-var top=1050,tall=440,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),K={nx:"rgba(255,255,255,.16)",lt:"rgba(255,255,255,.07)",fl:"rgba(239,187,73,.32)",wk:"#CBB174",fp:"#EFBB49"},q=function(d){var o=new Path2D();o.addPath(new Path2D(d),m);return o};
+var top=D.code?1010:1050,tall=D.code?400:440,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),K={nx:"rgba(255,255,255,.16)",lt:"rgba(255,255,255,.07)",fl:"rgba(239,187,73,.32)",wk:"#CBB174",fp:"#EFBB49"},q=function(d){var o=new Path2D();o.addPath(new Path2D(d),m);return o};
 D.fills.forEach(function(f){x.fillStyle=K[f[0]];x.fill(q(f[1]))});x.strokeStyle=G;x.lineWidth=5;x.lineJoin="round";x.stroke(q(D.top));
-t("realenglisherrors.com",1610,44,700);
+if(D.code){t("Use my code",1512,44,600);x.letterSpacing="0px";x.font="800 46px Montserrat, Arial, sans-serif";var l=96+318,w=x.measureText(D.code).width+64;x.fillStyle=G;x.beginPath();x.roundRect(l,1456,w,80,40);x.fill();t(D.code,1512,46,800,"#2B3656",l+32);t(D.offer,1580,40,600,Q)}
+t("realenglisherrors.com",D.code?1660:1610,44,700);
 c.toBlob(function(o){if(o)F.story=new File([o],"my-english-results.png",{type:"image/png"})},"image/png")}
 var ak=P.querySelector("[data-ask]");if(ak)ak.onclick=function(){var o=ak.textContent;if(navigator.clipboard)navigator.clipboard.writeText(D.ask).then(function(){ak.textContent="Copied";setTimeout(function(){ak.textContent=o},2200)},function(){})};
 [].forEach.call(P.querySelectorAll("[data-share]"),function(b){b.onclick=function(){var k=b.getAttribute("data-share"),f=F[k],T=D.story;if(!f)return;
@@ -1070,11 +1078,11 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 # road_check.py stops publish.sh when a page misses one. What a gray step will be, in one line, on a tap:
 ROAD_NAME = "Your cycle"  # Bianca, Dec 29, 2026: "something like your cycle or your cycle roadmap". Change it here only
 SAY = {"hw": "What we worked on in class, for you to practice.", "rv": "Your answers, checked by Bianca, with notes for you.", "push": "We go through everything you\u2019ve learned.",
-       "fix": "All your words and patterns, yours to keep.", "share": "A picture of your results, to post if you like."}
+       "fix": "All your words and patterns, yours to keep.", "keep": "Your Fix File, every homework and every review in one file.", "share": "A picture of your results, to post if you like."}
 CHEV = '<svg class="cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>'
 
 
-def glass_road(bywk, latest, total, week, fix, over):
+def glass_road(bywk, latest, total, week, fix, over, keep=None):
     """The road (Bianca, Dec 29, 2026, not the winding line): a glass bar that fills with gold, one row a session: Homework, then Review. Gray = still to come, gold = now, lit = reached.
     What opens, opens under its own row."""
     e = html.escape
@@ -1098,6 +1106,8 @@ def glass_road(bywk, latest, total, week, fix, over):
         now = n == week + 1 and week >= total and not over and not (week == total and bywk.get(latest) and not reviewed(bywk[latest]))
         el.append(["push", f"Production Push day {d}", f"Production Push, day {d}", "done" if week >= n or over else "cur" if now and week > total else "next", "", " data-push" if n == week + 1 and not over else "", SAY["push"]])
     el.append(["fix", "Finished Fix File", "Your finished Fix File", "done" if over and fix else "next", fix if over else "", "", SAY["fix"]])
+    el.append(["keep", "Download everything", "Download everything", "next", "", "", SAY["keep"]] if not keep else
+              ["keep", "Download everything", "Download everything", "next" if keep[2] else "done", "", f' data-keep="{e(keep[0])}" data-until="{e(keep[1])}"' + (" data-demo" if keep[2] else ""), SAY["keep"]])
     groups = [el[2 * n:2 * n + 2] for n in range(total)] + [[x] for x in el[2 * total:]]
     upto = max([k for k, g in enumerate(groups, 1) if k <= total + 2 and any(x[3] != "next" for x in g)] or [0])  # the gold reaches this session
     rows = ""
@@ -1162,7 +1172,53 @@ if(a){a.hidden=u<=now;var ud=u.toLocaleDateString("en-US",o),cd=next.toLocaleDat
     return (photo_css().replace(".rm .rv.on i", ".rm .k-rv:is(.done,.past) i") + '<div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar + f'</div><h1 class="who">{who}</h1>'
             + '<header class="topp">' + glass_chart(prog, first) + '</header><div class="sheet">' + steps + road + '<section class="tools" aria-label="Your things">' + "".join(glass_line(*x) for x in lines if x[2] or x[3] or x[4])
             + "</section>" + (f'<section class="rest" id="rest">{rest}</section>' if rest else "") + "</div>"
-            + (DEMO_DOOR if st.get("demo_door") else "") + js + UNFOLD_JS + SHARE_TWO_JS)
+            + (DEMO_DOOR if st.get("demo_door") else "") + js + UNFOLD_JS + SHARE_TWO_JS + (KEEP_JS if "data-keep=" in road else ""))
+
+
+# "Download everything" (Bianca, Dec 29, 2026: "it should instruct them to open it on a computer and then download everything there. And then a smaller option for a PDF as
+# well", "My goal is to remove everything afterwards", "3 months is fine"). The page stays until one week after the last spaced review (13 weeks after Push day 2).
+KEEP_WEEKS = 14  # the one place for how long a page stays
+
+
+def keep_of(st, over):
+    """(file, last day as text, only a demo) for the step on the road; None = still to come. "keep" in private/students.json: the page keep.py made.
+    The date counts from "keep_from" (Push day 2). A student with a class still to come has no date: nothing ends."""
+    if not st.get("keep") or not (over or st.get("demo_door")):
+        return None
+    d = datetime.date.fromisoformat(st.get("keep_from") or st.get("handover") or datetime.date.today().isoformat()) + datetime.timedelta(weeks=KEEP_WEEKS)
+    ahead = over and (st.get("next_class") or st.get("upcoming_classes"))
+    return st["keep"], "" if ahead else f"{d:%B} {d.day}, {d.year}", not over
+
+
+KEEP_JS = """<script>(function(){
+var b=document.querySelector("[data-keep]");if(!b)return;
+var demo=b.hasAttribute("data-demo"),until=b.getAttribute("data-until"),F=b.getAttribute("data-keep");
+if(demo){if(location.search!=="?done"){return}
+b.removeAttribute("data-say");[].forEach.call(document.querySelectorAll(".rd .nd.next,.rd .nd.cur"),function(x){x.classList.remove("next","cur");x.classList.add("done")});[].forEach.call(document.querySelectorAll(".rd .w1"),function(x){x.classList.add("lit")})}
+/* a computer gets the whole file; a phone can only preview it, so there the PDF, and the link for later */
+var pc=matchMedia("(hover:hover) and (pointer:fine)").matches,row=b.closest(".w1"),k=document.createElement("div");k.className="kp";
+k.innerHTML=(until?'<p class="un"></p>':"")+(pc?'<p>Your Fix File, every homework and every review in one file. It opens without internet.</p><button type="button" class="kb" data-f="0">Download everything</button><button type="button" class="kl" data-f="1">or as a PDF</button>':
+'<p>Open this page on a computer to download everything: your Fix File, every homework and every review.</p><button type="button" class="kb" data-send>Send myself the link</button><button type="button" class="kl" data-f="1">or get a PDF here</button>');
+if(until)k.firstChild.textContent="Your page is here until "+until+". Download everything to keep it.";
+row.after(k);b.onclick=function(){k.scrollIntoView({block:"center",behavior:"smooth"})};
+var say=function(x,t,ms){var o=x.getAttribute("data-o")||x.textContent;x.setAttribute("data-o",o);x.textContent=t;if(ms)setTimeout(function(){x.textContent=o},ms)};
+var sd=k.querySelector("[data-send]");if(sd)sd.onclick=function(){var u=location.origin+location.pathname;if(navigator.share)navigator.share({title:"My English page",url:u}).catch(function(){});else navigator.clipboard.writeText(u).then(function(){say(sd,"Link copied",2200)})};
+/* the file is locked like every homework. It opens unseen, with the key this page saves, and hands the file over */
+function get(n){return new Promise(function(ok,no){var f=document.createElement("iframe"),t=0;f.hidden=true;f.title="Download";f.src="../../"+(n?F.replace(".html","-pdf.html"):F);document.body.appendChild(f);
+(function wait(){var w=null;try{w=f.contentWindow.KEEP}catch(x){}
+if(w){var s=atob(w.gz),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);var name=w.name,type=w.type;f.remove();
+return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).blob().then(function(o){ok(new File([o],name,{type:type}))},no)}
+if(t++>600){f.remove();return no()}setTimeout(wait,100)})()})}
+function save(o){var a=document.createElement("a");a.href=URL.createObjectURL(o);a.download=o.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},6e4)}
+[].forEach.call(k.querySelectorAll("[data-f]"),function(x){var ready=null;x.onclick=function(){
+if(ready){navigator.share({files:[ready]}).catch(function(){});return}
+if(x.disabled)return;x.disabled=true;say(x,"Getting it ready\u2026");try{localStorage.setItem("staticrypt_passphrase",document.body.getAttribute("data-key"))}catch(e){}
+get(+x.getAttribute("data-f")).then(function(o){x.disabled=false;
+/* opened from the home screen an iPhone page can't download: the share sheet has "Save to Files", and it needs a tap of its own */
+if(navigator.standalone&&navigator.canShare&&navigator.canShare({files:[o]})){ready=o;return say(x,"Save the PDF")}
+save(o);say(x,"Downloaded",3e3)},function(){x.disabled=false;say(x,"That didn\u2019t work. Try again",3e3)})}});
+if(demo)setTimeout(function(){k.scrollIntoView({block:"center"})},300);
+})()</script>"""
 
 
 GLASS_JS = """/* the top bar stays with the number and the mountain, and floats once they are out of sight: never glass over the progress */
@@ -1403,7 +1459,7 @@ for st in ACTIVE:
             arch += "".join(row_html(c, k, "../../") for k, c in older)
             arch += "</div></details>"
         practice = ('<div class="sec"><h2>Practice</h2></div><div class="rows">' + "".join(row_html(c, None, "../../") for c in extra) + "</div>") if extra and st.get("show_practice") else ""
-        door = '<div class="sec"><h2>Try it</h2></div><p class="desc" style="margin-top:0"><a href="?">Homework time</a> &middot; <a href="?today">The last day</a> &middot; <a href="?late">After the deadline</a> &middot; <a href="?class">10 minutes before class</a> &middot; <a href="?page">The first version, on its own page</a></p>' if st.get("demo_door") else ""
+        door = '<div class="sec"><h2>Try it</h2></div><p class="desc" style="margin-top:0"><a href="?">Homework time</a> &middot; <a href="?today">The last day</a> &middot; <a href="?late">After the deadline</a> &middot; <a href="?class">10 minutes before class</a> &middot; ' + ('<a href="?done">After the cycle: download everything</a> &middot; ' if st.get("keep") else "") + '<a href="?page">The first version, on its own page</a></p>' if st.get("demo_door") else ""
         more = (door + ('<div class="btns"></div>' if st["id"] == "sm" else "") + sharing + keep_pack(st) + arch + practice + pwa_hint())  # .btns: where the Sample page's notebook button goes
         week = max(latest, push_ses, total + int(final.get("day", 2)) if final else 0)
         eye = " &middot; ".join(x for x in [esc, f"{WORD} {cur_cycle}" if cur_cycle > 1 and "cycle_word" in st else "",
@@ -1418,7 +1474,7 @@ for st in ACTIVE:
         out = out.replace("<body>", '<body class="calm" data-inside data-key="' + saved_key(st) + '">' if st.get("inside") else '<body class="calm">')  # "inside": Sample first, then everyone (Bianca's yes)
         if st.get("inside"):
             demo = f'<div class="btns"></div>' if st["id"] == "sm" else ""
-            out += glass_page(st, eye, prog, steps, glass_road(bywk, latest, total, week, fx, over), [
+            out += glass_page(st, eye, prog, steps, glass_road(bywk, latest, total, week, fx, over, keep_of(st, over)), [
                 ("p-fix", "Fix File", f'{fixc["total"]} cards' if fixc else "", "", fix if fix_now else ""),
                 ("p-pay", "Payments", "", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else "", ""),
                 ("p-ses", "Schedule", "", site_block(st), ""),
