@@ -306,67 +306,84 @@ def push_mountain(by, done, reach, tall, curve):
     return ceil, "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
 
+MIN_DIP = 3  # out of 240: one miss in a big class would be a hair without it
+
+
 def real_mountain(first, by, done, tall, reach=0):
-    """The mountain with every class as it really went (Bianca, Dec 29, 2026: "the grey is completely full to the yellow line so it doesn't show where she missed
-    anything in the very next class", "the green should really show the same", "the yellow slightly transparent would look much better").
+    """The mountain, as Bianca described it on Dec 29, 2026: "what runs that line is what we work on", then "two transparent yellows", "the week-to-week one more
+    transparent, and then the other one is the final push", "Once we get to the final push, we don't really care about the week-to-week stuff".
     first: [[class, right in the very next class, right by now, tested, all], ...]; by, done: the final push, as in after_final.
-    The classes of the final push take the share of the width that the push reached, so the yellow looks like the number; inside that, every class is as wide as
-    the next. A dip = cards missed, as deep as the share of that class (never shallower than GAP). A class with no test yet stays empty.
-    Returns the line on top and the fills as [(css class, path)]: "nx" next class, "lt" got later, "fp" final push, "fl" only in the final push, not in the next class."""
-    n, total = len(first), sum(x[4] for x in first) or 1
-    xs, ys, v = [0.0], [float(MH)], 0
-    for i, x in enumerate(first):
+    The line goes straight from class to class (steep = many new things), every class as wide as the next, only the corners a little round.
+    A dip = missed. It is as deep as the missed share: 4 of 16 missed = a quarter of the way down ("Are you sure that they're proportionate to the full amount
+    per week?"), as wide as the class, flat at the bottom, never shallower than MIN_DIP. The push always wins: where it has been there is only the strong yellow with its own dips.
+    Returns the line on top and the fills as [(css class, path)]: "wk" week to week, "fp" final push."""
+    n, total, W = len(first), sum(x[4] for x in first) or 1, MW / len(first)
+    ys, v = [float(MH)], 0
+    for x in first:
         v += x[4]
-        k = sum(1 for y in first if y[0] in {int(b[0]) for b in (by or [])[:done]})
-        xs.append(MW * (reach * (i + 1) / k if i < k else reach + (1 - reach) * (i + 1 - k) / (n - k)) if k and k < n else MW * (i + 1) / n)
-        ys.append(MH - MH * tall * v / total)
-    d = [(b - a) / (q - o) for a, b, o, q in zip(ys, ys[1:], xs, xs[1:])]
-    m = [d[0]] + [0 if u * w <= 0 else 2 * u * w / (u + w) for u, w in zip(d, d[1:])] + [d[-1]]
-    H, steps = [q - o for o, q in zip(xs, xs[1:])], 16
+        ys.append(MH - (MH - 3) * tall * v / total)
 
-    def top(i, t):
-        a, b = ys[i], ys[i + 1]
-        return ((2 * t ** 3 - 3 * t ** 2 + 1) * a + (t ** 3 - 2 * t ** 2 + t) * H[i] * m[i] + (3 * t ** 2 - 2 * t ** 3) * b + (t ** 3 - t ** 2) * H[i] * m[i + 1])
-
-    def edge(i, share):
-        """the top of one class, lowered by the share that was missed"""
-        miss, pts = 1 - share, []
-        for k in range(steps + 1):
-            t = k / steps
-            y = top(i, t)
-            deep = max(miss * (MH - ys[i + 1]), GAP) * math.sin(math.pi * t) ** 2 if miss > 0 else 0
-            pts.append(f"{xs[i] + H[i] * t:.1f},{min(MH, y + deep):.1f}")
-        return pts
-    fill = lambda i, share: f"M{xs[i]:.1f},{MH}L" + "L".join(edge(i, share)) + f"V{MH}Z"
-    band = lambda i, one, now: "M" + "L".join(edge(i, now) + edge(i, one)[::-1]) + "Z"  # what was missed first and right later
-    push = {int(c): a / w for c, a, w in by[:done]} if by else {}
-    out = {"nx": "", "lt": "", "fp": "", "fl": ""}
-    for i, (c, one, now, tested, _) in enumerate(first):
-        if not tested:
-            continue
-        a, b = one / tested, max(one, now) / tested
+    def raw(x):
+        i = min(n - 1, max(0, int(x / W)))
+        return ys[i] + (ys[i + 1] - ys[i]) * (x / W - i)
+    top = lambda x: sum(raw(min(MW, max(0, x + k))) for k in range(-5, 6)) / 11
+    push = {int(c): (a, t) for c, a, t in (by or [])[:done]}
+    share = lambda a, t: (t - min(a, t)) / t
+    parts = {"wk": [], "fp": []}  # (from, to, missed share), class by class
+    for i, (c, one, now, tested, every) in enumerate(first):
+        a = i * W
         if c in push:
-            out["fp"] += fill(i, min(a, push[c]))
-            out["fl"] += band(i, a, push[c]) if push[c] > a else ""
-        else:
-            out["nx"] += fill(i, a)
-            out["lt"] += band(i, a, b) if b > a else ""
-    line = "M" + "L".join(f"{xs[i] + H[i] * k / steps:.1f},{top(i, k / steps):.1f}" for i in range(n) for k in range(steps + 1) if k or not i)
-    return line, [(k, v) for k, v in out.items() if v]
+            right, t = push[c]
+            parts["fp"].append((a, a + W * min(1, t / every), share(right, t)))
+            if t >= every or not tested:
+                continue
+            a += W * t / every  # the lesson ended in the middle of this class
+        if tested:
+            parts["wk"].append((a, (i + 1) * W, share(one, tested)))
+
+    def fill(a, b, miss):
+        ramp, o = min(8, (b - a) / 3), []
+        for k in range(61):
+            x = a + (b - a) * k / 60
+            t = min(1, (x - a) / ramp, (b - x) / ramp)
+            y = top(x)
+            o.append(f"{x:.1f},{min(MH, y + (max(miss * (MH - y), MIN_DIP) if miss else 0) * t * t * (3 - 2 * t)):.1f}")
+        return o
+    def area(L):  # neighbors in one path, so no thin line shows between two classes
+        d, end = "", None
+        for a, b, miss in L:
+            if end is None or abs(a - end) > .01:
+                d += (f"V{MH}Z" if d else "") + f"M{a:.1f},{MH}"
+            d += "L" + "L".join(fill(a, b, miss)); end = b
+        return d + f"V{MH}Z" if d else ""
+    line = "M" + "L".join(f"{MW * k / 200:.1f},{top(MW * k / 200):.1f}" for k in range(201))
+    return line, [(k, area(L)) for k, L in parts.items() if L]
 
 
 def real_chart(p, first):
-    """floor_chart for the page where everything opens inside ("inside" in private/students.json), with the real gaps."""
-    week, worked, used = p["hist"][-1]
-    n, day, pushed = p["cycle"], p.get("day"), p.get("push_used") or 0
+    """The number, the mountain, the class numbers and the folded key, for the page where everything opens inside ("inside" in private/students.json). The number
+    always says what the yellow shows, in one short line; the key is closed ("if it's really clear, it doesn't really need the key as much")."""
+    n, day, week = p["cycle"], p.get("day"), p["hist"][-1][0]
     tall = .4 + .6 * min(1, (week - 1) / max(1, n - 1))
-    line, fills = real_mountain(first, p.get("by"), p.get("done") or 0, tall, p.get("reach") or 0)
-    num, words = (pushed, "used naturally in the final push") if day == 1 else (used, "used naturally")
-    tested, one = sum(x[3] for x in first), sum(x[1] for x in first)
-    alt = f"Session {week} of {n}. {worked} worked on. {one} of {tested} right in the very next class." + (f" Final push so far: {pushed}." if day else "")
-    return (f'<div class="flc real"><b class="flc-n{"" if num else " off"}">{num}</b><span class="flc-l">{words}<i>of {worked} worked on</i></span><div class="flc-m">'
-            f'<svg viewBox="0 0 {MW} {MH}" preserveAspectRatio="none" role="img" aria-label="{alt}">' + "".join(f'<path class="f-{k}" d="{d}"/>' for k, d in fills)
-            + f'<path class="flc-cl" d="{line}"/></svg></div></div>')
+    line, fills = real_mountain(first, p.get("by"), p.get("done") or 0, tall)
+    every, tested, one = (sum(x[k] for x in first) for k in (4, 3, 1))
+    num, words = ((p.get("push_used") or 0, "so far in your final push" if day == 1 else "right in your final push") if day else
+                  (one, "right in the very next class") if tested else (every, "new things to work on"))
+    ic = lambda d: f'<svg viewBox="0 0 34 20" width="34" height="20" aria-hidden="true">{d}</svg>'
+    dip = "M0,20V4H7C10,4 9,11 12,11H22C25,11 24,4 27,4H34V20Z"
+    kinds = {k for k, _ in fills}
+    key = [(ic('<path class="flc-cl" d="M1,18L12,9L20,8L33,2"/>'), "What you worked on in each class")]
+    if "fp" in kinds:
+        key += [(ic(f'<path class="f-fp" d="M0,4H34V20H0Z"/>'), "Right in your final push"), (ic(f'<path class="f-fp" d="{dip}"/>'), "A dip: not right in the push yet")]
+        key += [(ic('<path class="f-wk" d="M0,4H34V20H0Z"/>'), "Still to come (your class results)")] if "wk" in kinds else []
+    elif "wk" in kinds:
+        key += [(ic('<path class="f-wk" d="M0,4H34V20H0Z"/>'), "Right in the very next class"), (ic(f'<path class="f-wk" d="{dip}"/>'), "A dip: missed")]
+    alt = f"{num} {words}. {every} worked on in {len(first)} classes."
+    grad = f'<linearGradient id="wk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{MH}"><stop class="wk0"/><stop class="wk1" offset="1"/></linearGradient>'
+    return (f'<div class="flc real"><b class="flc-n">{num}</b><span class="flc-l">{words}</span><div class="flc-m">'
+            f'<svg viewBox="0 0 {MW} {MH}" preserveAspectRatio="none" role="img" aria-label="{alt}">{grad}' + "".join(f'<path class="f-{k}" d="{d}"/>' for k, d in fills)
+            + f'<path class="flc-cl" d="{line}"/></svg></div><ol class="flc-x" aria-hidden="true">' + "".join(f"<li>{x[0]}</li>" for x in first) + "</ol>"
+            + '<details class="flc-k"><summary>What does this show?</summary>' + "".join(f"<p>{a}<span>{b}</span></p>" for a, b in key) + "</details></div>")
 
 
 def floor_chart(p):

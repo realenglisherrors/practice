@@ -1051,7 +1051,7 @@ function draw(){var W=1080,H=1920,c=document.createElement("canvas");c.width=W;c
 function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>60?"-0.035em":"0px";x.fillText(s,px||96,y)}
 x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,96,250,150,150*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
 t(String(D.num||D.all),800,300,800,"#fff",84);t("real errors and gaps",890,52,800);t(D.num?"I now use naturally in English.":"I'm working on in English.",956,52,600,Q);
-var top=1050,tall=440,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),K={nx:"rgba(255,255,255,.16)",lt:"rgba(255,255,255,.07)",fp:"rgba(239,187,73,.7)",fl:"rgba(239,187,73,.32)"},q=function(d){var o=new Path2D();o.addPath(new Path2D(d),m);return o};
+var top=1050,tall=440,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),K={nx:"rgba(255,255,255,.16)",lt:"rgba(255,255,255,.07)",fl:"rgba(239,187,73,.32)",wk:"#A89465",fp:"#EFBB49"},q=function(d){var o=new Path2D();o.addPath(new Path2D(d),m);return o};
 D.fills.forEach(function(f){x.fillStyle=K[f[0]];x.fill(q(f[1]))});x.strokeStyle=G;x.lineWidth=5;x.lineJoin="round";x.stroke(q(D.top));
 t("realenglisherrors.com",1610,44,700);
 c.toBlob(function(o){if(o)F.story=new File([o],"my-english-results.png",{type:"image/png"})},"image/png")}
@@ -1120,23 +1120,7 @@ def glass_chart(prog, first):
                 f'<path class="f-all" d="{line}V240H0Z"/><path class="flc-cl" d="{line}"/></svg></div></div>')
     if not first:
         return floor_chart(prog)
-    out = real_chart(prog, first)
-    line = re.search(r'class="flc-cl" d="([^"]+)"', out)[1]
-    if not prog.get("day"):  # before the final push what went right is gold; in the push, gold is the push
-        out = out.replace('class="f-nx"', 'class="f-fp"').replace('class="f-lt"', 'class="f-fl"')
-    # no hard edge where the gold stops (Bianca, Dec 28, 2026): it runs out softly into what is still to come
-    def soft(m):
-        x0 = max(float(x) for x in re.findall(r"([\d.]+),[\d.]+", m[2]))
-        if x0 > 385:
-            return m[0]
-        last = [float(y) for x, y in re.findall(r"([\d.]+),([\d.]+)", m[2]) if float(x) == x0]
-        y0, w, pts = min(last), min(64, 390 - x0), []
-        for i in range(13):
-            t = i / 12
-            pts.append(f"{x0 + w * t:.1f},{y0 + (240 - y0) * t * t * (3 - 2 * t):.1f}")
-        return f'<path class="{m[1]}" d="{m[2]}M{x0:.1f},240L' + "L".join(pts) + 'Z"/>'
-    out = re.sub(r'<path class="(f-fp|f-nx)" d="([^"]+)"/>', soft, out)
-    return re.sub(r"(<svg[^>]*>)", rf'\1<path class="f-all" d="{line}V240H0Z"/>', out, count=1)
+    return real_chart(prog, first)
 
 
 def glass_line(i, label, value="", body="", href=""):
