@@ -960,9 +960,16 @@ def photo_css():
     return f"<style>.rm .rv.on i{{background-image:url({m[0]})}}</style>" if m else ""
 
 
+# What a friend gets with the code: the one place for these words (page, picture and message). Bianca, Dec 29, 2026: "when they check out for the consultation and apply the code the balance goes to 0".
+GIFT = {"page": "A free first consultation", "msg": "a free first consultation", "use": "Book at realenglisherrors.com and use the code {code} at checkout.",
+        "big": ["A free first", "consultation."], "how": "Use this code at checkout"}
+AGREE = "I&rsquo;ll only send this privately to close friends and family. I won&rsquo;t post it."
+
+
 def share_two(st, prog, first, line):
     """Two ways to share (Bianca, Dec 29, 2026: "Two sharing options: Please help me grow (social media story post) and then the one with the coupon code for their
-    friends and family"; "very clear that the coupon is really only for their close people not to be blasted all over"). The story picture never carries a code, a name or an offer. The second one shows only when the student has a code ("share_code")."""
+    friends and family"; "very clear that the coupon is really only for their close people not to be blasted all over"). The story picture never carries a code, a name or an offer. The second one shows only when the student has a code ("share_code"),
+    and its code and picture stay hidden until the student ticks AGREE ("so maybe it's just behind an agreement"), every time the page is opened."""
     e = html.escape
     wk, worked, used = prog["hist"][-1]
     n, day = prog["cycle"], prog.get("day")
@@ -974,11 +981,13 @@ def share_two(st, prog, first, line):
         fills = [("nx", low + "V240H0Z")] if used else []
     code, name = st.get("share_code") or "", st["name"].split()[0]
     data = {"num": prog["push_used"] if day == 1 else used, "all": worked, "top": top, "fills": fills, "code": code, "name": name, "story": line + "\nrealenglisherrors.com",
-            "gift": f"I'm working on my own English errors with Bianca at Real English Errors, and I have a personal gift for you: a free first consultation. Book at realenglisherrors.com and use the code {code} at checkout. It's just for you, so please don't pass it on or post it."}
+            "big": GIFT["big"], "how": GIFT["how"],
+            "gift": f"I'm working on my own English errors with Bianca at Real English Errors, and I have a personal gift for you: {GIFT['msg']}. {GIFT['use'].format(code=code)} It's just for you, so please don't pass it on or post it."}
     row = lambda k, t, d, b: f'<div class="shx"><h3>{t}</h3><p>{d}</p><button type="button" class="ob" data-share="{k}">{b}</button></div>'
     return (f"<div class=\"shw\" data-s='{e(json.dumps(data), quote=True)}'><h2>{LOVE}</h2>"
             + row("story", "Please help me grow", "A picture for your social media story. It shows your number, never your errors.", "Share my story")
-            + (row("gift", "For friends and family", f"A free first consultation with your code, <b>{e(code)}</b>. It&rsquo;s just for the people closest to you. Please send it privately and don&rsquo;t post it.", "Send the gift") if code else "") + "</div>")
+            + (f'<div class="shx"><h3>For friends and family</h3><p>A gift with your own code, just for the people closest to you.</p><label class="agr"><input type="checkbox"><span>{AGREE}</span></label>'
+               f'<div class="agd" hidden><p>{GIFT["page"]} with your code, <b>{e(code)}</b>.</p><button type="button" class="ob" data-share="gift">Send the gift</button></div></div>' if code else "") + "</div>")
 
 
 SHARE_TWO_JS = """<script>(function(){
@@ -988,15 +997,16 @@ function make(){if(logo.complete&&logo.naturalWidth){draw("story");if(D.code)dra
 function draw(kind){var gift=kind==="gift",W=1080,H=gift?1350:1920,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),G="#EFBB49",Q="#CED9EF";
 function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>60?"-0.035em":"0px";x.fillText(s,px||96,y)}
 x.fillStyle="#2B3656";x.fillRect(0,0,W,H);var ly=gift?96:250;x.drawImage(logo,96,ly,150,150*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
-if(gift){t("A personal gift from "+D.name+", just for you",470,40,600,Q);t("A free first",580,104,800);t("consultation.",692,104,800,G);
+if(gift){t("A personal gift from "+D.name+", just for you",470,40,600,Q);t(D.big[0],580,104,800);t(D.big[1],692,104,800,G);
 t("Find your own real",800,42,600);t("English errors with Bianca.",856,42,600);
 x.font="800 58px Montserrat, Arial, sans-serif";x.letterSpacing="0.06em";var w=x.measureText(D.code).width+112;x.fillStyle=G;x.beginPath();x.roundRect(96,950,w,124,62);x.fill();x.fillStyle="#2B3656";x.textAlign="left";x.fillText(D.code,152,1033);
-t("Use this code at checkout",1140,36,500,Q);t("realenglisherrors.com",1250,40,700)}
+t(D.how,1140,36,500,Q);t("realenglisherrors.com",1250,40,700)}
 else{t(String(D.num||D.all),800,300,800,"#fff",84);t("real errors and gaps",890,52,800);t(D.num?"I now use naturally in English.":"I'm working on in English.",956,52,600,Q);
 var top=1050,tall=440,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),K={nx:"rgba(255,255,255,.16)",lt:"rgba(255,255,255,.07)",fp:"rgba(239,187,73,.7)",fl:"rgba(239,187,73,.32)"},q=function(d){var o=new Path2D();o.addPath(new Path2D(d),m);return o};
 D.fills.forEach(function(f){x.fillStyle=K[f[0]];x.fill(q(f[1]))});x.strokeStyle=G;x.lineWidth=5;x.lineJoin="round";x.stroke(q(D.top));
 t("realenglisherrors.com",1610,44,700)}
 c.toBlob(function(o){if(o)F[kind]=new File([o],gift?"a-gift-for-you.png":"my-english-story.png",{type:"image/png"})},"image/png")}
+var ag=P.querySelector(".agr input");if(ag){ag.checked=false;ag.onchange=function(){P.querySelector(".agd").hidden=!ag.checked}}
 [].forEach.call(P.querySelectorAll("[data-share]"),function(b){b.onclick=function(){var k=b.getAttribute("data-share"),f=F[k],T=k==="gift"?D.gift:D.story;if(!f)return;
 var say=function(m){var o=b.textContent;b.textContent=m;setTimeout(function(){b.textContent=o},2200)};
 if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:T}).catch(function(){});return}
