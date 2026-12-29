@@ -692,7 +692,7 @@ var P=document.querySelector(".shw");if(!P)return;var D=JSON.parse(P.getAttribut
 logo.onload=make;logo.src=document.querySelector(".topbar img").src;if(document.fonts)Promise.all([document.fonts.load("800 40px Montserrat"),document.fonts.load("600 40px Montserrat")]).then(make,make);
 function make(){if(logo.complete&&logo.naturalWidth)draw()}
 function draw(){var W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),G="#EFBB49",Q="#CED9EF";
-function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>120?"-0.035em":"0px";x.fillText(s,px||96,y)}
+function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>120?"-0.015em":"0px";x.fillText(s,px||96,y)}
 x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,96,250,132,132*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
 var N="#2B3656",y=D.kinds?1100:900,b=function(l,r,w,h,o,f){x.fillStyle=f;x.beginPath();x.roundRect(l,r,w,h,o);x.fill()};
 t(String(D.num||D.all),680,260,800,"#fff",84);t(D.num?"real errors and gaps, fixed":"real errors and gaps I'm fixing",762,52,800);
