@@ -962,7 +962,7 @@ def photo_css():
 
 def share_two(st, prog, first, line):
     """Two ways to share (Bianca, Dec 29, 2026: "Two sharing options: Please help me grow (social media story post) and then the one with the coupon code for their
-    friends and family"). The story picture never carries a code, a name or an offer. The second one shows only when the student has a code ("share_code")."""
+    friends and family"; "very clear that the coupon is really only for their close people not to be blasted all over"). The story picture never carries a code, a name or an offer. The second one shows only when the student has a code ("share_code")."""
     e = html.escape
     wk, worked, used = prog["hist"][-1]
     n, day = prog["cycle"], prog.get("day")
@@ -974,11 +974,11 @@ def share_two(st, prog, first, line):
         fills = [("nx", low + "V240H0Z")] if used else []
     code, name = st.get("share_code") or "", st["name"].split()[0]
     data = {"num": prog["push_used"] if day == 1 else used, "all": worked, "top": top, "fills": fills, "code": code, "name": name, "story": line + "\nrealenglisherrors.com",
-            "gift": f"I'm working on my own English errors with Bianca at Real English Errors, and I have a gift for you: a free first consultation. Book at realenglisherrors.com and use the code {code} at checkout."}
+            "gift": f"I'm working on my own English errors with Bianca at Real English Errors, and I have a personal gift for you: a free first consultation. Book at realenglisherrors.com and use the code {code} at checkout. It's just for you, so please don't pass it on or post it."}
     row = lambda k, t, d, b: f'<div class="shx"><h3>{t}</h3><p>{d}</p><button type="button" class="ob" data-share="{k}">{b}</button></div>'
     return (f"<div class=\"shw\" data-s='{e(json.dumps(data), quote=True)}'><h2>{LOVE}</h2>"
             + row("story", "Please help me grow", "A picture for your social media story. It shows your number, never your errors.", "Share my story")
-            + (row("gift", "For friends and family", f"A free first consultation with your code, <b>{e(code)}</b>.", "Send the gift") if code else "") + "</div>")
+            + (row("gift", "For friends and family", f"A free first consultation with your code, <b>{e(code)}</b>. It&rsquo;s just for the people closest to you. Please send it privately and don&rsquo;t post it.", "Send the gift") if code else "") + "</div>")
 
 
 SHARE_TWO_JS = """<script>(function(){
@@ -988,7 +988,7 @@ function make(){if(logo.complete&&logo.naturalWidth){draw("story");if(D.code)dra
 function draw(kind){var gift=kind==="gift",W=1080,H=gift?1350:1920,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),G="#EFBB49",Q="#CED9EF";
 function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>60?"-0.035em":"0px";x.fillText(s,px||96,y)}
 x.fillStyle="#2B3656";x.fillRect(0,0,W,H);var ly=gift?96:250;x.drawImage(logo,96,ly,150,150*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
-if(gift){t("A gift from "+D.name,470,40,600,Q);t("A free first",580,104,800);t("consultation.",692,104,800,G);
+if(gift){t("A personal gift from "+D.name+", just for you",470,40,600,Q);t("A free first",580,104,800);t("consultation.",692,104,800,G);
 t("Find your own real",800,42,600);t("English errors with Bianca.",856,42,600);
 x.font="800 58px Montserrat, Arial, sans-serif";x.letterSpacing="0.06em";var w=x.measureText(D.code).width+112;x.fillStyle=G;x.beginPath();x.roundRect(96,950,w,124,62);x.fill();x.fillStyle="#2B3656";x.textAlign="left";x.fillText(D.code,152,1033);
 t("Use this code at checkout",1140,36,500,Q);t("realenglisherrors.com",1250,40,700)}
