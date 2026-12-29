@@ -290,32 +290,29 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.16
 .calm[data-inside] :is(h1,h2,h3){font-weight:500!important}
 /* the road */
 .calm[data-inside] .rm{padding:64px 0 0}.calm[data-inside] .rm h2{margin:0 0 26px;padding:0 var(--m)}
-.calm .w1{position:relative}.calm .w1 svg{display:block;width:100%;overflow:visible}
-.calm .w1 path{fill:none;stroke:rgba(255,255,255,.12);stroke-width:10}.calm .w1 .l{stroke:#fff;stroke-width:3;opacity:0}.calm .w1 .l.on{opacity:1}
-.calm .nd{-webkit-tap-highlight-color:transparent;position:absolute;top:0;box-sizing:border-box;width:40%;height:100%;margin:0;padding:0;border:0;background:none;color:#fff;font-size:15px;font-weight:500;line-height:1.2;text-align:center;text-decoration:none}
-.calm .nd.L{left:3.08%}.calm .nd.R{right:3.08%}
-.calm .nd i{position:absolute;left:50%;top:40.48%;width:14px;height:14px;transform:translate(-50%,-50%);border-radius:50%;background:#fff center/cover}
-.calm .nd span{position:absolute;left:50%;top:65%;transform:translateX(-50%);white-space:nowrap}
-.calm .nd.k-push span{font-size:14px}.calm .nd.k-push.R span{transform:translateX(-54%)}
-.calm .nd.k-rv i{width:34px;height:34px}.calm .nd.k-rv.past i{filter:grayscale(1);opacity:.62}
-.calm .nd.next{color:var(--gray);font-weight:400}.calm .nd.next i{background:#7081AB}.calm .nd.k-rv.next i{background:#4B5A86;box-shadow:inset 0 0 0 1.5px #7081AB}
-.calm .nd.cur{color:var(--ceil);font-weight:600}.calm .nd:not(.k-rv).cur i{width:22px;height:22px;background:var(--ceil)}
-.calm .nd.k-rv.cur i{box-shadow:0 0 0 3px var(--sheet),0 0 0 6px var(--ceil)}
-.calm .nd:is(.sel,[aria-expanded="true"]) i{box-shadow:0 0 0 4px var(--sheet),0 0 0 6px currentColor}.calm .nd.next.sel{color:#fff}
-.calm .nd:focus-visible{outline-offset:-6px;border-radius:24px}
-/* what opens on the road opens under its own row, and the road runs on beside it */
-.calm .rd :is(.unf,.say){position:relative}
-.calm .rd :is(.unf,.say)::after{content:"";position:absolute;top:0;bottom:0;width:10px;background:rgba(255,255,255,.12)}
-.calm .rd :is(.unf,.say).lit::before{content:"";position:absolute;top:0;bottom:0;width:3px;background:#fff}
-.calm .rd .say.sR::after{left:calc(95.385% - 5px)}.calm .rd .say.sR.lit::before{left:calc(95.385% - 1.5px)}.calm .rd .say.sL::after{left:calc(4.615% - 5px)}.calm .rd .say.sL.lit::before{left:calc(4.615% - 1.5px)}
+.calm[data-inside] .rd{max-width:462px;margin:0 auto;padding:0 var(--m)}
+.calm .w1{position:relative;display:grid;grid-template-columns:1fr 124px;align-items:center;height:56px;padding-left:64px}
+.calm .w1 em{position:absolute;left:0;top:0;bottom:0;box-sizing:border-box;width:44px;font-style:normal;background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 45%,rgba(255,255,255,.13));border:solid rgba(255,255,255,.28);border-width:0 1px}
+.calm .w1 em.t0{border-top-width:1px;border-radius:22px 22px 0 0}.calm .w1 em.t1{border-bottom-width:1px;border-radius:0 0 22px 22px}
+.calm .w1.lit em::before{content:"";position:absolute;inset:0 -1px -.5px;background:linear-gradient(90deg,#F6CF78,#EFBB49 45%,#E3AE3C)}
+.calm .w1.lit em.t0::before{top:-1px;border-radius:22px 22px 0 0}.calm .w1.lit:not(:has(~ .w1.lit)) em::before{border-bottom-left-radius:22px;border-bottom-right-radius:22px}.calm .w1.lit:not(:has(~ .w1.lit)) em.t0::before{border-radius:22px}
+.calm[data-inside] .rm .w1 em b{position:absolute;inset:0;display:grid;place-items:center;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:15px;font-weight:500;color:var(--gray)}.calm[data-inside] .rm .w1.lit em b{color:#2B3656;font-weight:600}
+.calm .nd{-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:12px;box-sizing:border-box;height:100%;margin:0;padding:0;border:0;background:none;color:#fff;font-size:17px;font-weight:400;line-height:1.2;text-align:left;text-decoration:none;white-space:nowrap}
+.calm .nd:not(.k-rv,.k-hw){grid-column:1/3}
+.calm .nd i{display:none}.calm .nd.k-rv i{display:block;flex:none;width:30px;height:30px;border-radius:50%;background:#fff center/cover}.calm .nd.k-rv.past i{filter:grayscale(1);opacity:.62}
+.calm .nd.next{color:var(--gray)}.calm .nd.k-rv.next i{background:#4B5A86;box-shadow:inset 0 0 0 1px #7081AB}
+.calm .nd.cur{color:var(--ceil);font-weight:600}.calm .nd.k-rv.cur i{box-shadow:0 0 0 3px var(--sheet),0 0 0 5px var(--ceil)}
+.calm .nd.next.sel{color:#fff}.calm .nd:focus-visible{outline-offset:-4px;border-radius:14px}
+/* what opens on the road opens under its own row; one line about a gray step keeps the bar running beside it */
+.calm .rd .say{position:relative}.calm .rd .say::after{content:"";position:absolute;left:0;top:0;bottom:0;box-sizing:border-box;width:44px;background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 45%,rgba(255,255,255,.13));border:solid rgba(255,255,255,.28);border-width:0 1px}
+.calm .rd .say:has(~ .w1.lit)::after{background:linear-gradient(90deg,#F6CF78,#EFBB49 45%,#E3AE3C);border-color:transparent}.calm .rd .w1:not(:has(em))+.say::after,.calm .rd .w1:has(em.t1)+.say::after{display:none}
 .calm .say{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.3,0,.1,1)}.calm .say.open{grid-template-rows:1fr}
-.calm .say>div{overflow:hidden;min-height:0}.calm .say p{padding:16px 14% 24px;font-size:16px;line-height:1.5;color:#fff;opacity:0;transition:opacity .3s}.calm .say.open p{opacity:1}
+.calm .say>div{overflow:hidden;min-height:0}.calm .say p{padding:4px 8px 18px 64px;font-size:16px;line-height:1.5;color:#fff;opacity:0;transition:opacity .3s}.calm .say.open p{opacity:1}
 /* homework, review and Fix File, opened */
 .calm[data-inside] .unf{box-sizing:border-box;width:auto;margin:0 0 20px;padding:0}
 .calm[data-inside] .tools>.unf{margin:14px 12px 24px}.calm .ro:has(+.unf){display:none}.calm[data-inside] .in .unf{margin:10px -20px 20px}
 .calm[data-inside] .sheet>.unf{max-width:406px;margin:28px auto 0;width:calc(100% - 24px)}
-.calm .rd .unf{margin:0!important}.calm .rd .unf.sR{padding:0 10.5% 0 3%!important}.calm .rd .unf.sL{padding:0 3% 0 10.5%!important}
-.calm .rd .unf.sR::after{left:calc(95.385% - 5px)}.calm .rd .unf.sR.lit::before{left:calc(95.385% - 1.5px)}.calm .rd .unf.sL::after{left:calc(4.615% - 5px)}.calm .rd .unf.sL.lit::before{left:calc(4.615% - 1.5px)}
+.calm[data-inside] .rd .unf{margin:8px calc(12px - var(--m)) 20px}
 .calm[data-inside] .unf .uh{top:0;z-index:5;min-height:60px;padding:0 18px;border-radius:30px 30px 0 0;background:var(--open);box-shadow:inset 0 1px 0 var(--hair);font-size:18px;font-weight:400;letter-spacing:0}
 .calm[data-inside] .unf .uh::before{display:none}
 .calm[data-inside] .unf .uh i{font-size:0;gap:0}.calm[data-inside] .unf .uh i::after{width:9px;height:9px;border-width:1.6px 0 0 1.6px;margin:6px 4px 0 0}
@@ -344,5 +341,5 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.16
 .calm[data-inside] .rest .desc a{color:var(--top-soft)}
 .calm[data-inside] .inst{margin:20px 0 0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none}.calm[data-inside] .inst b{font-weight:500}
 @media(max-width:374px){.calm[data-inside]{--m:20px}.calm[data-inside] .topbar{padding-left:16px}.calm[data-inside] .topbar img{width:36px}.calm[data-inside] .joinbar{gap:8px}.calm[data-inside] .joinbar small{font-size:12px}.calm[data-inside] .joinbar a{padding:0 14px;font-size:14px}
-.flc.real .flc-n{font-size:100px}.flc.real .flc-n,.flc.real .flc-l{padding:0 20px}.calm .nd{font-size:14px}.calm .nd.k-push span{font-size:12.5px}.calm .ro .v{font-size:13px}}
+.flc.real .flc-n{font-size:100px}.flc.real .flc-n,.flc.real .flc-l{padding:0 20px}.calm .w1{grid-template-columns:1fr 104px;padding-left:58px}.calm .nd{font-size:16px;gap:10px}.calm .ro .v{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.calm[data-inside] *{transition:none!important;animation:none!important}}

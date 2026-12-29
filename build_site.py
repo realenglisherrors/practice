@@ -321,8 +321,8 @@ function road(a){return a.closest(".jc")&&$('.w1 a[href="'+a.getAttribute("href"
 function place(a){var c=a.closest(".w1")||a.closest(".ro")||a.closest(".rm li")||a.closest(".jc")&&$(".steps")||a.closest(".fixcard")||a.closest(".row")||a;return c}
 function top(s,smooth){scrollTo({top:Math.max(0,s.getBoundingClientRect().top+scrollY-(smooth?96:0)),behavior:smooth?"smooth":"instant"})}
 function open(a){
-if(now)shut();key();var w1=a.closest(".w1");
-var s=document.createElement("div");s.className="unf"+(w1?" "+w1.getAttribute("data-side"):"");document.body.classList.add("busy");
+if(now)shut();key();
+var s=document.createElement("div");s.className="unf";document.body.classList.add("busy");
 s.innerHTML='<button type="button" class="uh"><span></span><i>Close</i></button><div class="ub"><p>Opening\u2026</p></div>';$("span",s).textContent=name(a);
 place(a).after(s);var f=document.createElement("iframe");f.title=name(a);f.setAttribute("scrolling","no");f.allow="clipboard-write";f.src=a.href;
 now={a:a,s:s,f:f,live:false,timer:0};a.setAttribute("aria-expanded","true");$(".uh",s).onclick=function(){history.back()};
@@ -1023,7 +1023,8 @@ CHEV = '<svg class="cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5
 
 
 def glass_road(bywk, latest, total, week, fix, over):
-    """The road: two steps a row, there and back again. Gray = still to come, gold = now, lit = reached. What opens, opens under its own row."""
+    """The road (Bianca, Dec 29, 2026, not the winding line): a glass bar that fills with gold, one row a session: Homework, then Review. Gray = still to come, gold = now, lit = reached.
+    What opens, opens under its own row."""
     e = html.escape
     el = []  # [kind, label, name, state, href, extra attributes, line on a tap]
     first_rev = min([n for n, c in bywk.items() if reviewed(c)] or [0])
@@ -1031,11 +1032,11 @@ def glass_road(bywk, latest, total, week, fix, over):
         c = bywk.get(n)
         held = n <= max(latest, min(week, total))  # this session is behind the student (or is the one now)
         if not c:
-            el.append(["hw", "No homework" if held else f"Homework {n}", f"Homework {n}", "done" if held else "next", "", "", "There was no homework this session." if held else SAY["hw"]])
+            el.append(["hw", "No homework" if held else "Homework", f"Homework {n}", "done" if held else "next", "", "", "There was no homework this session." if held else SAY["hw"]])
             el.append(["rv", "Review", f"Review of homework {n}", "past" if held else "next", "", "", "There was no homework to review this session." if held else SAY["rv"]])
             continue
         rev, key = reviewed(c), store_key(c)
-        el.append(["hw", f"Homework {n}", f"Homework {n}", "cur" if n == latest and not rev and week <= total else "done", c["href"], rk_attr(key, 0) if rev else "", ""])
+        el.append(["hw", "Homework", f"Homework {n}", "cur" if n == latest and not rev and week <= total else "done", c["href"], rk_attr(key, 0) if rev else "", ""])
         el.append(["rv", "Review", f"Review of homework {n}", "done", c["href"], rk_attr(key, 1) + (" data-l" if n == latest else ""), ""] if rev else
                   # an older homework whose review never went on the page: reached, and one line says so
                   ["rv", "Review", f"Review of homework {n}", "past", "", "", f"Your reviews are here from homework {first_rev}." if first_rev > n else "This review is not on your page."] if n < latest - 1 else
@@ -1043,28 +1044,20 @@ def glass_road(bywk, latest, total, week, fix, over):
     for d in (1, 2):
         n = total + d
         now = n == week + 1 and week >= total and not over and not (week == total and bywk.get(latest) and not reviewed(bywk[latest]))
-        el.append(["push", f"Production Push<br>day {d}", f"Production Push, day {d}", "done" if week >= n or over else "cur" if now and week > total else "next", "", " data-push" if n == week + 1 and not over else "", SAY["push"]])
+        el.append(["push", f"Production Push day {d}", f"Production Push, day {d}", "done" if week >= n or over else "cur" if now and week > total else "next", "", " data-push" if n == week + 1 and not over else "", SAY["push"]])
     el.append(["fix", "Finished Fix File", "Your finished Fix File", "done" if over and fix else "next", fix if over else "", "", SAY["fix"]])
     el.append(["share", "Share", "Share", "done" if over else "next", "", ' data-go="share"' if over else "", SAY["share"]])
-    upto = max([i for i, x in enumerate(el, 1) if x[3] != "next"] or [0])
-    rows, last = "", len(el) // 2 - 1
-    for k in range(last + 1):
-        right = k % 2 == 0  # this row runs to the right and turns there
-        xa, xb = (90, 300) if right else (300, 90)
-        out_, so, si, end = (338, 372, 18, 52) if right else (52, 18, 372, 338)
-        into = f"M{si},0A34,34 0 0 {0 if right else 1} {end},34H{xa}" if k else ""
-        turn = f"M{xb},34H{out_}A34,34 0 0 {1 if right else 0} {so},68V84" if k < last else ""
-        a, b = 2 * k + 1, 2 * k + 2
-        full = (into or f"M{xa},34") + f"H{xb}" + turn[turn.index("H"):] if turn else into + f"H{xb}"
-        lit = lambda d, to: f'<path class="l{" on" if to <= upto else ""}" data-to="{to}" d="{d}"/>' if d else ""
+    groups = [el[2 * n:2 * n + 2] for n in range(total)] + [[x] for x in el[2 * total:]]
+    upto = max([k for k, g in enumerate(groups, 1) if k <= total + 2 and any(x[3] != "next" for x in g)] or [0])  # the gold reaches this session
+    rows = ""
+    for k, g in enumerate(groups, 1):
         nodes = ""
-        for i, side in ((a, "L" if right else "R"), (b, "R" if right else "L")):
-            kind, label, name, state, href, at, say = el[i - 1]
-            at += f' data-el="{kind}{(i + 1) // 2 if kind in ("hw", "rv") else i - 2 * total if kind == "push" else ""}" data-to="{i}" data-name="{e(name)}" aria-label="{e(name)}{", still to come" if state == "next" else ""}"'
+        for kind, label, name, state, href, at, say in g:
+            at += f' data-el="{kind}{k if kind in ("hw", "rv") else k - total if kind == "push" else ""}" data-name="{e(name)}" aria-label="{e(name)}{", still to come" if state == "next" else ""}"'
             tag = f'a href="../../{e(href)}"' if href else 'button type="button"' + (f' data-say="{e(say)}"' if "data-go" not in at else "")
-            nodes += f'<{tag} class="nd {side} k-{kind} {state}"{at}><i></i><span>{label}</span></{tag[:tag.index(" ")]}>'
-        rows += (f'<div class="w1" data-side="{"sR" if right else "sL"}{" lit" if upto > b else ""}"><svg viewBox="0 0 390 84" aria-hidden="true"><path d="{full}"/>'
-                 + lit(into, a) + lit(f"M{xa},34H{xb}", b) + lit(turn, b + 1) + f"</svg>{nodes}</div>")
+            nodes += f'<{tag} class="nd k-{kind} {state}"{at}><i></i><span>{label}</span></{tag[:tag.index(" ")]}>'
+        bar = f'<em class="{"t0" if k == 1 else "t1" if k == total + 2 else ""}" aria-hidden="true"><b>{k}</b></em>' if k <= total + 2 else ""
+        rows += f'<div class="w1{" lit" if k <= upto else ""}">{bar}{nodes}</div>'
     return f'<main class="rm"><h2>Your roadmap</h2><div class="rd">{rows}</div></main>'
 
 
@@ -1120,7 +1113,7 @@ def glass_page(st, who, prog, steps, road, lines, rest, over):
     for x, y in ((';$("small",J).append(D,document.createElement("br"),T)', ';$("small",J).append(D+", "+T)'), ('.replace(":00",""),n=', '.replace(":00","").replace(" ","\\u00a0"),n='), ('if(cur)cur.className="done"', 'if(cur)cur.classList.replace("cur","done")'),
                  ("if(J)J.hidden=N===c}", 'if(J)J.classList.toggle("noj",N===c)}'), ("tick();word()};addEventListener", "tick();word();gold()};addEventListener"),
                  ('if(N===h&&rev){var r=$(".rm li[data-l] .rv");if(r)r.classList.add("nw")}\nif(N===c||N===alt){var p=$(".rm [data-push]");if(p)p.className="cur"}',
-                  'function gold(){if(N===h&&rev){var r=$(".rm .k-rv[data-l]");if(r)r.classList.add("cur")}\nif(N===c||N===alt){var p=$(".rm [data-push]");if(p&&!$(".rm .k-hw.cur")){p.classList.remove("next");p.classList.add("cur");all(".w1 .l").forEach(function(l){if(+l.getAttribute("data-to")<=+p.getAttribute("data-to"))l.classList.add("on")})}}}gold();')):
+                  'function gold(){if(N===h&&rev){var r=$(".rm .k-rv[data-l]");if(r)r.classList.add("cur")}\nif(N===c||N===alt){var p=$(".rm [data-push]");if(p&&!$(".rm .k-hw.cur")){p.classList.remove("next");p.classList.add("cur");for(var w=p.closest(".w1");w;w=w.previousElementSibling)w.classList.add("lit")}}}gold();')):
         assert js.count(x) == 1, x
         js = js.replace(x, y)
     return (photo_css().replace(".rm .rv.on i", ".rm .k-rv:is(.done,.past) i") + '<div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar + f'</div><h1 class="who">{who}</h1>'
@@ -1141,7 +1134,7 @@ all("[data-go]").forEach(function(b){b.onclick=function(){open("p-share");var r=
 var pd=$(".paybar details");if(pd)pd.open=true;
 /* a step that is still to come says in one line what it will be */
 var SY=null,SB=null;all("[data-say]").forEach(function(b){b.onclick=function(){var was=SB,o=SY;if(o){o.classList.remove("open");was.classList.remove("sel");SY=SB=null;setTimeout(function(){o.remove()},400);if(was===b)return}
-var d=document.createElement("div"),w=b.closest(".w1");d.className="say "+w.getAttribute("data-side");d.setAttribute("role","status");d.innerHTML="<div><p></p></div>";$("p",d).textContent=b.getAttribute("data-say");w.after(d);b.classList.add("sel");SY=d;SB=b;d.offsetHeight;d.classList.add("open")}});
+var d=document.createElement("div"),w=b.closest(".w1");d.className="say";d.setAttribute("role","status");d.innerHTML="<div><p></p></div>";$("p",d).textContent=b.getAttribute("data-say");w.after(d);b.classList.add("sel");SY=d;SB=b;d.offsetHeight;d.classList.add("open")}});
 """
 
 
