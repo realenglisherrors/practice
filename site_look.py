@@ -218,7 +218,8 @@ def progress_of(s):
     eye = re.search(r'class="pc-eye">(.*?)</p>', old)
     eye = html.unescape(eye[1]).split(" · ", 1)[-1] if eye else ""
     cyc = int(o.get("cycle") or 12)
-    return {"hist": hist, "cycle": max(cyc, hist[-1][0]), "last": last and (int(last[1]), int(last[2])),
+    # "first" and "kinds" come from the teacher board since Dec 29, 2026 (mountOf in hw.js): how each class went, and grammar, words, pronunciation right by now
+    return {"hist": hist, "first": o.get("first"), "kinds": o.get("kinds"), "cycle": max(cyc, hist[-1][0]), "last": last and (int(last[1]), int(last[2])),
             "todo": (int(todo[1]), todo[2]) if todo else (hist[-1][1] - hist[-1][2], "practice"),
             "eye": eye if "SESSIONS" in eye else f"Week {hist[-1][0]} of {max(cyc, hist[-1][0])}",
             "push": [(int(w), int(a), int(b)) for w, a, b in
@@ -242,7 +243,7 @@ def after_final(p, final):
         a, b, c = by[done - 1]
         by[done - 1:done] = [[a, b, b], [a, 0, c - b]]
     reach = 1 if day == 2 else sum(x[2] for x in by[:done]) / sum(x[2] for x in by) if by else used / total
-    return {**p, "hist": [h for h in p["hist"] if h[0] < w] + [[w, total, floor]], "eye": f"Week {w} of {n}", "day": day, "push_used": used, "reach": reach,
+    return {**p, "hist": [h for h in p["hist"] if h[0] < w] + [[w, total, floor]], "eye": f"Week {w} of {n}", "day": day, "kinds": final.get("kinds"), "push_used": used, "reach": reach,
             "by": by, "done": done}
 
 
