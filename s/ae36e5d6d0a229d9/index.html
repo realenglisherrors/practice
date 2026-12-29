@@ -418,6 +418,17 @@ background:var(--top);color:var(--top-ink);overflow-x:clip}
 .calm footer{display:none}
 .calm :is(a,button,summary):focus-visible{outline:3px solid var(--ceil);outline-offset:2px}
 .calm .rest details.arch+.sec{margin-top:28px!important}
+.calm .unf{position:relative;display:block;box-sizing:border-box;width:min(100vw,720px);margin:14px 0 24px calc(50% - min(50vw,360px));color:#fff;text-align:left}
+.calm .rm li.unf{display:block;min-height:0;margin-bottom:24px}.calm .rm li.unf::before{display:none}
+.calm .unf .uh{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:52px;margin:0;padding:0 20px;border:0;background:var(--top);color:#fff;font-size:var(--t);font-weight:800;text-align:left}
+.calm .unf .uh::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:22px 22px 0 0;background:var(--glass)}
+.calm .unf .uh i{display:flex;align-items:center;gap:9px;font-style:normal;font-size:var(--t-s);font-weight:700;color:var(--top-soft)}
+.calm .unf .uh i::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:2px 0 0 2px;transform:rotate(45deg);margin-top:5px}
+.calm .unf .ub{position:relative;min-height:220px;overflow:hidden;border-radius:0 0 22px 22px;background:var(--glass)}
+.calm .unf .ub p{position:absolute;inset:0;display:grid;place-items:center;color:var(--top-soft);font-size:var(--t)}.calm .unf .ub p a{color:#fff}
+.calm .unf.ok .ub p{display:none}
+.calm .unf iframe{position:relative;display:block;width:100%;height:220px;border:0;opacity:0}.calm .unf.ok iframe{opacity:1}
+.calm .unf:focus-within .uh{outline-offset:-3px}
 </style>
 <link rel="stylesheet" href="https://realenglisherrors.github.io/practice/look2.css" onerror="document.getElementById('ree-look-copy').media='all'">
 <link rel="manifest" href="manifest.webmanifest">
@@ -451,7 +462,7 @@ if(rev)return get("ree-seen:"+f)?c||h:h;
 if(sent)return c||h;
 var due=h.getAttribute("data-due");
 return due&&now-new Date(due+"T23:59:59")>864e5?c||h:h}
-if(sent){$("p",h).textContent="Sent";$("a",h).textContent="Open";if(cur)cur.className="done"}
+function mark(){$("p",h).textContent="Sent";$("a",h).textContent="Open";if(cur)cur.className="done"}if(sent)mark();
 if(rev)all('a[href$="'+f+'"]').forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("ree-seen:"+f,"1")}catch(x){}})});
 var N;function step(){N=pick();K.forEach(function(k){k.hidden=k!==N});
 if(J)J.hidden=N===c}                                    /* one Join at a time */
@@ -466,6 +477,8 @@ all("a[data-rk]").forEach(function(a){a.addEventListener("click",function(){try{
 var look=function(){if(!c||!next||next-Date.now()>75*6e4||document.hidden||location.search)return;fetch(location.href.split("#")[0],{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){if(!t)return;
 var n=new DOMParser().parseFromString(t,"text/html").querySelector(".steps [data-t]"),w=function(e){return e?e.getAttribute("data-t")+"|"+e.getAttribute("data-ts"):""};if(w(n)!==w(c))location.reload()}).catch(function(){})};
 var tick=function(){now=new Date();next=null;dates();step()};
+/* sent, or folded away: the step for now follows at once */
+var after=function(){if(h&&!rev&&!sent&&get("ree-sent:"+f)){sent=true;mark()}tick();word()};addEventListener("ree-sent",after);addEventListener("ree-shut",after);
 look();setInterval(function(){tick();look()},6e4);
 document.addEventListener("visibilitychange",function(){if(!document.hidden){tick();look()}})}
 if(N===h&&rev){var r=$(".rm li[data-l] .rv");if(r)r.classList.add("nw")}
