@@ -306,6 +306,7 @@ def push_mountain(by, done, reach, tall, curve):
     return ceil, "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
 
+CAP = 30  # out of 390: how round the end on the right is
 MIN_DIP = 3  # out of 240: one miss in a big class would be a hair without it
 
 
@@ -313,9 +314,10 @@ def real_mountain(first, by, done, tall, reach=0):
     """The mountain, as Bianca described it on Dec 29, 2026: "what runs that line is what we work on", then "two transparent yellows", "the week-to-week one more
     transparent, and then the other one is the final push", "Once we get to the final push, we don't really care about the week-to-week stuff".
     first: [[class, right in the very next class, right by now, tested, all], ...]; by, done: the final push, as in after_final.
-    The line goes straight from class to class (steep = many new things), every class as wide as the next, only the corners a little round.
+    The line passes through the true total at every class (steep = many new things), every class as wide as the next. Between them one soft curve that never goes
+    down and never swings past a total ("Are we able to round out the mountain just a little more?", Dec 29, 2026).
     A dip = missed. It is as deep as the missed share: 4 of 16 missed = a quarter of the way down ("Are you sure that they're proportionate to the full amount
-    per week?"), as wide as the class, flat at the bottom, never shallower than MIN_DIP. The push always wins: where it has been there is only the strong yellow with its own dips.
+    per week?"), as wide as the class, round, deepest in the middle, never shallower than MIN_DIP. The push always wins: where it has been there is only the strong yellow with its own dips.
     Returns the line on top and the fills as [(css class, path)]: "wk" week to week, "fp" final push."""
     n, total, W = len(first), sum(x[4] for x in first) or 1, MW / len(first)
     ys, v = [float(MH)], 0
@@ -323,10 +325,14 @@ def real_mountain(first, by, done, tall, reach=0):
         v += x[4]
         ys.append(MH - (MH - 3) * tall * v / total)
 
-    def raw(x):
+    d = [b - a for a, b in zip(ys, ys[1:])]
+    # slope at each class: the harmonic mean of both sides, which is what keeps the curve from ever going down or past a total
+    sl = [d[0]] + [2 * a * b / (a + b) if a and b else 0 for a, b in zip(d, d[1:])] + [d[-1]]
+
+    def top(x):
         i = min(n - 1, max(0, int(x / W)))
-        return ys[i] + (ys[i + 1] - ys[i]) * (x / W - i)
-    top = lambda x: sum(raw(min(MW, max(0, x + k))) for k in range(-5, 6)) / 11
+        t = x / W - i
+        return (ys[i] * (1 + 2 * t) * (1 - t) ** 2 + sl[i] * t * (1 - t) ** 2 + ys[i + 1] * t * t * (3 - 2 * t) - sl[i + 1] * t * t * (1 - t))
     push = {int(c): (a, t) for c, a, t in (by or [])[:done]}
     share = lambda a, t: (t - min(a, t)) / t
     parts = {"wk": [], "fp": []}  # (from, to, missed share), class by class
@@ -341,13 +347,18 @@ def real_mountain(first, by, done, tall, reach=0):
         if tested:
             parts["wk"].append((a, (i + 1) * W, share(one, tested)))
 
+    last = max((b for L in parts.values() for _, b, _ in L), default=0)
+    cap = 0 if last > MW - 1 else min(CAP, last / 2)  # the end on the right is round, unless it is the edge of the page
+
     def fill(a, b, miss):
-        ramp, o = min(16, (b - a) * .4), []  # soft slopes; the middle stays at the true depth
+        o = []
         for k in range(61):
             x = a + (b - a) * k / 60
-            t = min(1, (x - a) / ramp, (b - x) / ramp)
             y = top(x)
-            o.append(f"{x:.1f},{min(MH, y + (max(miss * (MH - y), MIN_DIP) if miss else 0) * t * t * (3 - 2 * t)):.1f}")
+            y += (max(miss * (MH - y), MIN_DIP) if miss else 0) * math.sin(math.pi * k / 60) ** 2
+            if cap and x > last - cap:
+                y += (MH - y) * (1 - math.sqrt(max(0, 1 - ((x - last + cap) / cap) ** 2)))
+            o.append(f"{x:.1f},{min(MH, y):.1f}")
         return o
     def area(L):  # neighbors in one path, so no thin line shows between two classes
         d, end = "", None
