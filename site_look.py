@@ -333,6 +333,7 @@ HOME_JS = HOME_START + """<style>.homebar{display:flex;align-items:center;gap:9p
 .homebar::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-left:3px}
 .homerow{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding:0 18px}.homeline{max-width:640px;margin:0 auto -6px;padding:0 18px}
 #toBoardHome{margin-top:12px}</style><script>(function(){
+if(window!==window.parent)return; /* unfolded in the student's page: that page has its own line on top */
 var home="";try{home=localStorage.getItem("ree-home")||""}catch(x){}
 if(!home||home.indexOf(location.origin+"/")!==0)return;
 function link(){var a=document.createElement("a");a.href=home;a.textContent="My page";
