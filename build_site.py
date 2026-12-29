@@ -758,15 +758,16 @@ def share_section(st):
     n_ses = int(st.get("homeworks", 10)) + 2
     t1 = (f"I just finished {n_ses} sessions with Bianca at Real English Errors and wanted to share. If you'd like to find your own real English errors, "
           "she's offering a free consultation to anyone I share this with:\n\U0001F4AC WhatsApp her: wa.me/16047354550\n"
-          f"\U0001F4C5 Or book at realenglisherrors.com and use the code {code} at checkout")
+          f"\U0001F4C5 Or book at realenglisherrors.com and use the code {code} at checkout\n\nIt's just for you, so please don't pass it on or post it.")
     t2 = (f"I just finished {n_ses} sessions with Bianca at Real English Errors. If you'd like to find your own real English errors:\n"
           f"\U0001F4C5 Book at realenglisherrors.com and mention the code {pub}")
-    def card(title, desc, img, text, name):
-        return (f'<div class="sharec"><h3>{title}</h3><p>{desc}</p><img src="{img}" alt="Your results picture" loading="lazy">'
+    def card(title, desc, img, text, name, agree=False):
+        box = (f'<label class="sagr"><input type="checkbox" autocomplete="off"><span>{AGREE}</span></label><div hidden>', "</div>") if agree else ("", "")
+        return (f'<div class="sharec"><h3>{title}</h3><p>{desc}</p>{box[0]}<img src="{img}" alt="Your results picture" loading="lazy">'
                 f'<div class="shbtns"><a class="btn" href="{img}" download="{name}">Download</a>'
-                f'<button type="button" class="btn ghost" data-copy="{html.escape(text, quote=True)}">Copy message</button></div></div>')
+                f'<button type="button" class="btn ghost" data-copy="{html.escape(text, quote=True)}">Copy message</button></div>{box[1]}</div>')
     return ('<div class="sec"><h2>Share what you learned</h2><small>Only if you want to. Neither picture shows your errors.</small></div>'
-            + card("For people you know", "Your results, plus a free consultation for them with your code.", "share-with-code.png", t1, "my-results-with-code.png")
+            + card("For people you know", "Your results, plus a gift with your own code, just for the people closest to you.", "share-with-code.png", t1, "my-results-with-code.png", agree=True)
             + card("To post anywhere", "Your results with no name on it, for groups or social media.", "share-public.png", t2, "my-results.png")
             + SHARE_JS)
 
@@ -774,8 +775,9 @@ def share_section(st):
 SHARE_JS = """<style>.sharec{background:var(--card);border-radius:24px;padding:18px;margin-bottom:14px}.sharec h3{font-weight:800;letter-spacing:-.02em;font-size:1.15rem}
 .sharec p{color:var(--dim);font-size:.9rem;margin:4px 0 12px}.sharec img{display:block;width:100%;max-width:300px;max-height:420px;object-fit:cover;object-position:top;border-radius:14px;margin:0 auto 14px}
 .shbtns{display:flex;gap:10px;flex-wrap:wrap}.shbtns .btn{flex:1;justify-content:center;min-height:48px;cursor:pointer;font-family:inherit}
-.btn.ghost{background:transparent;border:2px solid var(--fill);color:var(--ink)}</style>
-<script>document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;var t=b.getAttribute("data-copy");
+.btn.ghost{background:transparent;border:2px solid var(--fill);color:var(--ink)}.sagr{display:flex;gap:14px;align-items:flex-start;line-height:1.5;cursor:pointer}.sagr input{flex:none;width:24px;height:24px;margin:0;accent-color:#EFBB49}.sagr+div{margin-top:18px}</style>
+<script>[].forEach.call(document.querySelectorAll(".sagr input"),function(i){i.checked=false;i.onchange=function(){i.parentNode.nextElementSibling.hidden=!i.checked}});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;var t=b.getAttribute("data-copy");
 function ok(){var o=b.textContent;b.textContent="Copied!";setTimeout(function(){b.textContent=o},1800)}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();
 function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){}a.remove()}});</script>"""
