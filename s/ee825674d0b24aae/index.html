@@ -465,6 +465,8 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.16
 .calm[data-inside] .jc :is(a,button){display:inline-flex;width:auto;min-height:52px;margin-top:26px;padding:0 28px;font-size:16px;font-weight:600}
 .calm[data-inside] :is(.rm h2,.shw h2,.in .sec h2){font-size:28px!important;font-weight:500;letter-spacing:-.02em;line-height:1.2}
 .calm[data-inside] :is(h1,h2,h3){font-weight:500!important}
+.calm[data-inside] .jc a.mv{display:block;min-height:0;margin-top:10px;padding:0;background:none!important;box-shadow:none;color:var(--top-soft)!important;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:3px}.calm[data-inside] .jc a.mv[hidden]{display:none}
+.topbar.fl .joinbar.noj.soon a{display:inline-flex!important}
 .calm[data-inside] .rm{padding:64px 0 0}.calm[data-inside] .rm h2{margin:0 0 26px;padding:0 var(--m)}
 .calm[data-inside] .rd{max-width:462px;margin:0 auto;padding:0 var(--m)}
 .calm .w1{position:relative;display:grid;grid-template-columns:1fr 124px;align-items:center;height:56px;padding-left:64px}
@@ -559,7 +561,11 @@ if(next){var z=c.getAttribute("data-z"),o={weekday:"short",month:"short",day:"nu
 var D=next.toLocaleDateString("en-US",o),T=next.toLocaleTimeString("en-US",t);if(D===now.toLocaleDateString("en-US",o))D="Today";$("p",c).textContent=D+" \u00b7 "+T;
 if(J){$("small",J).innerHTML="";$("small",J).append(D+", "+T)}
 /* the classroom door: in the last hour the step is the class, with one line that counts down */
-var m=Math.ceil((next-now)/6e4);if(IN&&m<=60)$("p",c).append(document.createElement("br"),m>0?"Your class starts in "+m+(m===1?" minute":" minutes"):"Your class has started")}}
+var m=Math.ceil((next-now)/6e4);if(IN&&m<=60)$("p",c).append(document.createElement("br"),m>0?"Your class starts in "+m+(m===1?" minute":" minutes"):"Your class has started");
+if(J)J.classList.toggle("soon",m<=60);if(J&&m<=60)$("small",J).textContent=m>0?"Starts in "+m+" min":"Class has started";
+/* website students move their own classes: until when, from the booking rules on Wix */
+var mv=c.getAttribute("data-mv");if(mv!==null){var sat=new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"America/Vancouver"}).format(next)==="Sat",u=new Date(next-6e4*(sat?c.getAttribute("data-mvs"):mv)),a=$(".mv");
+if(a){a.hidden=u<=now;var ud=u.toLocaleDateString("en-US",o),cd=next.toLocaleDateString("en-US",o);a.textContent="Need to move it? You can until "+u.toLocaleTimeString("en-US",t)+(ud===cd?"":", "+ud)+(sat?"":", to another time the same week")}}}}
 dates();
 var f=h&&h.getAttribute("data-hw"),rev=h&&h.getAttribute("data-rev")==="1",sent=h&&!rev&&get("ree-sent:"+f),cur=$(".rm .cur");
 /* the one step for now */
@@ -580,10 +586,10 @@ var dl=null,DH=h&&!rev&&+h.getAttribute("data-dl"),cz=c&&c.getAttribute("data-z"
 /* the day a homework was made and the day of a class are Bianca's days (as on the board); what the student reads is in their own time */
 function bday(x){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Vancouver",year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
 function day(x){return new Intl.DateTimeFormat("en-CA",{timeZone:cz,year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
-function deadline(){dl=null;if(!DH||!c)return;var made=h.getAttribute("data-made"),due=h.getAttribute("data-due"),was=due&&bday(new Date(new Date(due+"T20:00:00Z").getTime()+864e5)),
+function deadline(){dl=null;if(!DH||!c)return;var FX=h.getAttribute("data-done");var made=h.getAttribute("data-made"),due=h.getAttribute("data-due"),was=due&&bday(new Date(new Date(due+"T20:00:00Z").getTime()+864e5)),
 L=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).sort(function(a,b){return a-b}),k=L.filter(function(x){return bday(x)>made})[0];
-if(!k||was&&was<bday(now)&&bday(k)>was){try{localStorage.removeItem("ree-dl:"+f)}catch(x){}return}                /* its class is already over */
-dl=new Date(k-(k-new Date(made+"T20:00:00Z")<48*36e5?DH/2:DH)*36e5);
+if(!FX)if(!k||was&&was<bday(now)&&bday(k)>was){try{localStorage.removeItem("ree-dl:"+f)}catch(x){}return}                /* its class is already over */
+dl=FX?new Date(FX):new Date(k-(k-new Date(made+"T20:00:00Z")<48*36e5?DH/2:DH)*36e5);   /* data-done: the class was moved after the homework went to Bianca, so it stays closed */
 try{localStorage.setItem("ree-dl:"+f,String(+dl))}catch(x){}
 var t=dl.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:cz}).replace(":00","").replace(" ","\u00a0"),n=Math.round((new Date(day(dl))-new Date(day(now)))/864e5),p=$("p",h),
 d=dl.toLocaleDateString("en-US",n<7?{weekday:"long",timeZone:cz}:{weekday:"short",month:"short",day:"numeric",timeZone:cz});p.className="";
@@ -634,7 +640,7 @@ var CSS=".homeline,.homerow,.hw-hero,.rvbar,.rv-start .rvbtn,.hero .logo{display
 "body.in :is(.page>.card,.card){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:30px 0!important;margin:0!important}body.in .page>.card+.card,body.in .card+.card{border-top:1px solid var(--line,var(--border,rgba(111,129,168,.3)))!important}body.in .btn,body.in .nav button{border-radius:999px!important;box-shadow:none!important;font-weight:600!important}"+
 "body.in :is(h1,h2,h3,.term,.grp-term,.pc-h,.hw-title){font-weight:500!important;letter-spacing:-.015em!important}body.in :is(b,strong){font-weight:600}body.in :is(textarea,input[type=text]){border:0!important;border-radius:22px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;padding:16px 18px!important}body.in :is(#next,.btn.primary){background:#EFBB49!important;border-color:#EFBB49!important;color:#2B3656!important}"+
 /* light words: nothing heavier than 600, small labels in normal letters, one gold, no bands of another color */
-"body.in :is(.lede,.task-prompt,.due,.def,.dt-t,.dt-l,.dt-m summary,.dt-n,.hw-text>summary,summary,.lenswitch button,.chip,.chip small,.chiplab,.seenbtn,.orig summary,.verb,.date,.rprog,.tlabel,.ppl,.pct,.cbtn,.addr button,.state){font-weight:500!important}body.in :is(.eyebrow,.hw-eye,.pc-eye,.dlab,.when,.wm,.who,.barmark,.chiplab,.lab){font-weight:500!important;letter-spacing:.01em!important;text-transform:none!important;font-size:13.5px!important}body.in :is(.eyebrow,.wm,.pc-eye){color:#EFBB49!important}body.in :is(.big .n,.pc-big){font-weight:500!important;color:#fff!important}body.in .hero em{color:#EFBB49!important}body.in .brandrow{display:none!important}body.in :is(.plan,footer){background:none!important;border-top:1px solid rgba(206,217,239,.24)!important}body.in .plan .rev{background:rgba(255,255,255,.06)!important;border:0!important;border-radius:22px!important}body.in :is(.cbtn,.addr button,.seenbtn){border-radius:999px!important}";
+"body.in :is(.lede,.task-prompt,.due,.def,.dt-t,.dt-l,.dt-m summary,.dt-n,.hw-text>summary,summary,.lenswitch button,.chip,.chip small,.chiplab,.seenbtn,.orig summary,.verb,.date,.rprog,.tlabel,.ppl,.pct,.cbtn,.addr button,.state){font-weight:500!important}body.in :is(.eyebrow,.hw-eye,.pc-eye,.dlab,.when,.wm,.who,.barmark,.chiplab,.lab){font-weight:500!important;letter-spacing:.01em!important;text-transform:none!important;font-size:13.5px!important}body.in :is(.eyebrow,.wm,.pc-eye){color:#EFBB49!important}body.in :is(.big .n,.pc-big){font-weight:500!important;color:#fff!important}body.in .hero em{color:#EFBB49!important}body.in .brandrow{display:none!important}body.in .ree-dl{margin:0!important;padding:2px 18px 14px!important;font-size:14px;line-height:1.45;color:#CED9EF}body.in .ree-dl b{color:#EFBB49;font-weight:600}body.in :is(.plan,footer){background:none!important;border-top:1px solid rgba(206,217,239,.24)!important}body.in .plan .rev{background:rgba(255,255,255,.06)!important;border:0!important;border-radius:22px!important}body.in :is(.cbtn,.addr button,.seenbtn){border-radius:999px!important}";
 function name(a){if(a.hasAttribute("data-name"))return a.getAttribute("data-name");var li=a.closest(".rm li"),n=li&&$("b",li),t=a.textContent.trim();if(a.closest(".jc"))return $("h2",a.closest(".jc")).textContent;
 if(a.classList.contains("rv"))t="Homework review";if(/Fix File/.test(t))t="Fix File";if(a.classList.contains("row"))t=$(".wk",a)?$(".wk",a).textContent:t;return t+(n&&n.textContent?" "+n.textContent:"")}
 function road(a){return a.closest(".jc")&&$('.w1 a[href="'+a.getAttribute("href")+'"]'+(a.hasAttribute("data-rv")?'[data-rv="'+a.getAttribute("data-rv")+'"]':""))||a}
@@ -654,6 +660,10 @@ var door=d&&d.getElementById("staticrypt_content");if(door&&!door.classList.cont
 if(n>400){$(".ub p",o.s).innerHTML='<a target="_blank" rel="noopener">Open it on its own page</a>';$(".ub p a",o.s).href=o.a.href;return}
 setTimeout(function(){wait(o,n+1)},n<60?50:250)}
 function fit(o,d){if(d.getElementById("ree-in"))return;var w=o.f.contentWindow,c=d.createElement("style");c.id="ree-in";c.textContent=CSS;d.head.appendChild(c);d.documentElement.setAttribute("data-theme","dark");
+/* the same line as on the page: until when, and it moves with the class */
+var H=o.a.getAttribute("href").split("/").pop(),hc=$('.jc[data-hw="'+H+'"][data-dl][data-rev="0"]'),ht=d.querySelector(".top");
+if(hc&&ht&&!o.a.hasAttribute("data-rv")){var ln=d.createElement("p");ln.className="ree-dl";ht.append(ln);
+var say=function(){if(now!==o)return clearInterval(tm);ln.textContent="";[].forEach.call($("p",hc).childNodes,function(x){ln.append(x.nodeName==="BR"?" · ":x.nodeName==="#text"?x.data.replace(ln.childNodes.length?"Your answers are sent":" ","sent"):d.importNode(x,true))})},tm=setInterval(say,15e3);say()}
 var size=function(){var h=Math.ceil(d.body.getBoundingClientRect().height);if(h&&Math.abs(h-(o.h||0))>1){o.h=h;o.f.style.height=h+"px"}};
 o.ro&&o.ro.disconnect();o.ro=new w.ResizeObserver(size);o.ro.observe(d.body);size();d.body.classList.add("in");o.s.classList.add("ok");
 w.scrollTo=function(){if(o.live)top(o.s)};setTimeout(function(){o.live=true},400);                      /* Next and Back start at the top of the new part */

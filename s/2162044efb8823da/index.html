@@ -465,6 +465,8 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.16
 .calm[data-inside] .jc :is(a,button){display:inline-flex;width:auto;min-height:52px;margin-top:26px;padding:0 28px;font-size:16px;font-weight:600}
 .calm[data-inside] :is(.rm h2,.shw h2,.in .sec h2){font-size:28px!important;font-weight:500;letter-spacing:-.02em;line-height:1.2}
 .calm[data-inside] :is(h1,h2,h3){font-weight:500!important}
+.calm[data-inside] .jc a.mv{display:block;min-height:0;margin-top:10px;padding:0;background:none!important;box-shadow:none;color:var(--top-soft)!important;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:3px}.calm[data-inside] .jc a.mv[hidden]{display:none}
+.topbar.fl .joinbar.noj.soon a{display:inline-flex!important}
 .calm[data-inside] .rm{padding:64px 0 0}.calm[data-inside] .rm h2{margin:0 0 26px;padding:0 var(--m)}
 .calm[data-inside] .rd{max-width:462px;margin:0 auto;padding:0 var(--m)}
 .calm .w1{position:relative;display:grid;grid-template-columns:1fr 124px;align-items:center;height:56px;padding-left:64px}
@@ -559,7 +561,7 @@ if(next){var z=c.getAttribute("data-z"),o={weekday:"short",month:"short",day:"nu
 var D=next.toLocaleDateString("en-US",o),T=next.toLocaleTimeString("en-US",t);if(D===now.toLocaleDateString("en-US",o))D="Today";$("p",c).textContent=D+" \u00b7 "+T;
 if(J){$("small",J).innerHTML="";$("small",J).append(D,document.createElement("br"),T)}
 /* the classroom door: in the last hour the step is the class, with one line that counts down */
-var m=Math.ceil((next-now)/6e4);if(IN&&m<=60)$("p",c).append(document.createElement("br"),m>0?"Your class starts in "+m+(m===1?" minute":" minutes"):"Your class has started")}}
+var m=Math.ceil((next-now)/6e4);if(IN&&m<=60)$("p",c).append(document.createElement("br"),m>0?"Your class starts in "+m+(m===1?" minute":" minutes"):"Your class has started")/*bar*/}}
 dates();
 var f=h&&h.getAttribute("data-hw"),rev=h&&h.getAttribute("data-rev")==="1",sent=h&&!rev&&get("ree-sent:"+f),cur=$(".rm .cur");
 /* the one step for now */
@@ -580,10 +582,10 @@ var dl=null,DH=h&&!rev&&+h.getAttribute("data-dl"),cz=c&&c.getAttribute("data-z"
 /* the day a homework was made and the day of a class are Bianca's days (as on the board); what the student reads is in their own time */
 function bday(x){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Vancouver",year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
 function day(x){return new Intl.DateTimeFormat("en-CA",{timeZone:cz,year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
-function deadline(){dl=null;if(!DH||!c)return;var made=h.getAttribute("data-made"),due=h.getAttribute("data-due"),was=due&&bday(new Date(new Date(due+"T20:00:00Z").getTime()+864e5)),
+function deadline(){dl=null;if(!DH||!c)return;var FX=h.getAttribute("data-done");var made=h.getAttribute("data-made"),due=h.getAttribute("data-due"),was=due&&bday(new Date(new Date(due+"T20:00:00Z").getTime()+864e5)),
 L=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).sort(function(a,b){return a-b}),k=L.filter(function(x){return bday(x)>made})[0];
-if(!k||was&&was<bday(now)&&bday(k)>was){try{localStorage.removeItem("ree-dl:"+f)}catch(x){}return}                /* its class is already over */
-dl=new Date(k-(k-new Date(made+"T20:00:00Z")<48*36e5?DH/2:DH)*36e5);
+if(!FX)if(!k||was&&was<bday(now)&&bday(k)>was){try{localStorage.removeItem("ree-dl:"+f)}catch(x){}return}                /* its class is already over */
+dl=FX?new Date(FX):new Date(k-(k-new Date(made+"T20:00:00Z")<48*36e5?DH/2:DH)*36e5);   /* data-done: the class was moved after the homework went to Bianca, so it stays closed */
 try{localStorage.setItem("ree-dl:"+f,String(+dl))}catch(x){}
 var t=dl.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:cz}).replace(":00",""),n=Math.round((new Date(day(dl))-new Date(day(now)))/864e5),p=$("p",h),
 d=dl.toLocaleDateString("en-US",n<7?{weekday:"long",timeZone:cz}:{weekday:"short",month:"short",day:"numeric",timeZone:cz});p.className="";
