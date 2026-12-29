@@ -1025,20 +1025,20 @@ THANKS = "If your friend joins, you choose a thank-you: 10% off your next cycle,
 SHARE_OFFER = "50% off"  # settled Dec 29, 2026. Never an amount here: publish.sh stops on amounts
 
 
+SHARE_LINES = ["Built from my own errors", "Homework made just for me", "All my fixes, mine to keep forever"]  # never "Fix File" here: strangers don't know the word
+
+
 def share_two(st, prog, first, line):
     """One picture for social media ("actually, let's do the one share image for socials") with the public code. Under it: ask Bianca for a code
     for one person (FROMMARIA1, free consultation). Those are made on Wix one at a time, never shown on a page. The ready message opens WhatsApp; a website student copies it."""
     e = html.escape
     wk, worked, used = prog["hist"][-1]
     n, day = prog["cycle"], prog.get("day")
-    tall = .4 + .6 * min(1, (wk - 1) / max(1, n - 1))
-    if first:
-        top, fills = real_mountain(first, prog.get("by"), prog.get("done") or 0, tall, prog.get("reach") or 0)
-    else:
-        top, low, tall = mountain(prog)
-        fills = [("nx", low + "V240H0Z")] if used else []
+    num = prog["push_used"] if day == 1 else used
+    kinds = prog.get("kinds") or st.get("demo_kinds")  # grammar, words, pronunciation: shown only when they add up to the number
+    kinds = kinds if kinds and num and sum(kinds) == num else None
     code = "" if (st.get("platform") or "").lower() == "preply" else st.get("share_code") or ""
-    data = {"num": prog["push_used"] if day == 1 else used, "all": worked, "top": top, "fills": fills, "story": line + "\n" + (f"Use my code {code} for {SHARE_OFFER} your first consultation.\n" if code else "") + "realenglisherrors.com", "ask": ASK, "code": code, "offer": f"for {SHARE_OFFER} your first consultation"}
+    data = {"num": num, "all": worked, "kinds": kinds, "lines": SHARE_LINES, "story": line + "\n" + (f"Use my code {code} for {SHARE_OFFER} your first consultation.\n" if code else "") + "realenglisherrors.com", "ask": ASK, "code": code, "offer": f"for {SHARE_OFFER} your first consultation"}
     pre = (st.get("platform") or "").lower() == "preply"  # "preply people don't count" (Bianca, Dec 29, 2026): only the picture, no codes and no thank-yous
     here = st.get("site")
     ask = (f'<button type="button" class="ob" data-ask>Copy a message to me</button>' if here else
@@ -1055,13 +1055,15 @@ var P=document.querySelector(".shw");if(!P)return;var D=JSON.parse(P.getAttribut
 logo.onload=make;logo.src=document.querySelector(".topbar img").src;if(document.fonts)Promise.all([document.fonts.load("800 40px Montserrat"),document.fonts.load("600 40px Montserrat")]).then(make,make);
 function make(){if(logo.complete&&logo.naturalWidth)draw()}
 function draw(){var W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),G="#EFBB49",Q="#CED9EF";
-function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>60?"-0.035em":"0px";x.fillText(s,px||96,y)}
-x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,96,250,150,150*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
-t(String(D.num||D.all),800,300,800,"#fff",84);t("real errors and gaps",890,52,800);t(D.num?"I now use naturally in English.":"I'm working on in English.",956,52,600,Q);
-var top=D.code?1010:1050,tall=D.code?400:440,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),K={nx:"rgba(255,255,255,.16)",lt:"rgba(255,255,255,.07)",fl:"rgba(239,187,73,.32)",wk:"#CBB174",fp:"#EFBB49"},q=function(d){var o=new Path2D();o.addPath(new Path2D(d),m);return o};
-D.fills.forEach(function(f){x.fillStyle=K[f[0]];x.fill(q(f[1]))});x.strokeStyle=G;x.lineWidth=5;x.lineJoin="round";x.stroke(q(D.top));
-if(D.code){t("Use my code",1512,44,600);x.letterSpacing="0px";x.font="800 46px Montserrat, Arial, sans-serif";var l=96+318,w=x.measureText(D.code).width+64;x.fillStyle=G;x.beginPath();x.roundRect(l,1456,w,80,40);x.fill();t(D.code,1512,46,800,"#2B3656",l+32);t(D.offer,1580,40,600,Q)}
-t("realenglisherrors.com",D.code?1660:1610,44,700);
+function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>120?"-0.035em":"0px";x.fillText(s,px||96,y)}
+x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,96,250,132,132*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
+var N="#2B3656",y=D.kinds?1185:900,b=function(l,r,w,h,o,f){x.fillStyle=f;x.beginPath();x.roundRect(l,r,w,h,o);x.fill()};
+t(String(D.num||D.all),655,230,800,"#fff",86);t(D.num?"real errors and gaps, fixed":"real errors and gaps I'm fixing",730,52,800);
+if(D.kinds){b(96,782,888,316,28,"#fff");var C=[N,G,"#96A4C0"],K=["grammar patterns","words and expressions","pronunciation fixes"],an=-Math.PI/2,big=Math.max.apply(0,D.kinds);D.kinds.forEach(function(n,i){var L=2*Math.PI*n/D.num,h=868+i*84;
+if(n){x.strokeStyle=C[i];x.lineWidth=40;x.beginPath();x.arc(250,940,92,an+.03,an+Math.max(L-.03,.04));x.stroke()}an+=L;b(404,h-28,26,26,7,C[i]);t(String(n),h,50,800,N,450);t(K[i],h,big>99?32:36,600,N,big>99?566:528)})}
+D.lines.forEach(function(s,i){var h=y+i*74;x.strokeStyle=G;x.lineWidth=7;x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(100,h-14);x.lineTo(113,h-1);x.lineTo(138,h-30);x.stroke();t(s,h,42,600,"#fff",164)});y+=240;x.fillStyle="rgba(206,217,239,.3)";x.fillRect(96,y-44,888,2);y+=36;
+if(D.code){t("Use my code",y,42,600);var l=96+x.measureText("Use my code").width+24;x.font="800 44px Montserrat, Arial, sans-serif";b(l,y-53,x.measureText(D.code).width+60,76,38,G);t(D.code,y,44,800,N,l+30);t(D.offer,y+72,42,600);y+=144}
+t("realenglisherrors.com",y,42,800,G);
 c.toBlob(function(o){if(o)F.story=new File([o],"my-english-results.png",{type:"image/png"})},"image/png")}
 var ak=P.querySelector("[data-ask]");if(ak)ak.onclick=function(){var o=ak.textContent;if(navigator.clipboard)navigator.clipboard.writeText(D.ask).then(function(){ak.textContent="Copied";setTimeout(function(){ak.textContent=o},2200)},function(){})};
 [].forEach.call(P.querySelectorAll("[data-share]"),function(b){b.onclick=function(){var k=b.getAttribute("data-share"),f=F[k],T=D.story;if(!f)return;
@@ -1144,7 +1146,7 @@ def glass_line(i, label, value="", body="", href=""):
 
 def glass_page(st, who, prog, steps, road, lines, rest, over):
     ft = st.get("first_try") or {}
-    first = ft.get("by") if prog and int(ft.get("cycle", 1)) == int(st.get("cycle", st.get("fixfile_cycle", 1))) else None
+    first = (prog.get("first") or (ft.get("by") if int(ft.get("cycle", 1)) == int(st.get("cycle", st.get("fixfile_cycle", 1))) else None)) if prog else None  # from the newest homework, else first_try (the try-out pages)
     if prog:
         wk, n = prog["hist"][-1][0], prog["cycle"]
         line = (f"I just finished {n} sessions of working on my own English errors with Bianca." if prog.get("day") == 2 else
@@ -1242,7 +1244,7 @@ def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
     e = html.escape
     share = ""
     ft = st.get("first_try") or {}
-    first = ft.get("by") if prog and st.get("inside") and int(ft.get("cycle", 1)) == int(st.get("cycle", st.get("fixfile_cycle", 1))) else None  # how each class went in the very next class
+    first = (prog.get("first") or (ft.get("by") if int(ft.get("cycle", 1)) == int(st.get("cycle", st.get("fixfile_cycle", 1))) else None)) if prog and st.get("inside") else None  # how each class went in the very next class
     if prog:
         wk, worked, used = prog["hist"][-1]
         ceil, floor, tall = mountain(prog)
