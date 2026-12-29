@@ -311,7 +311,6 @@ background:var(--top);color:var(--top-ink);overflow-x:clip}
 .calm[data-inside] .shw h2{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:14px 0 6px}
 .calm[data-inside] .shx{padding:24px 0}.calm[data-inside] .shx+.shx{border-top:1px solid var(--hair)}
 .calm[data-inside] .shx h3{font-size:20px;font-weight:800;letter-spacing:-.02em}.calm[data-inside] .shx p{margin:6px 0 18px;font-size:16px;line-height:1.5;color:var(--top-soft)}.calm[data-inside] .shx p b{color:#fff}
-.calm[data-inside] .agr{display:flex;gap:14px;align-items:flex-start;font-size:16px;line-height:1.5;color:#fff;cursor:pointer}.calm[data-inside] .agr input{flex:none;width:24px;height:24px;margin:0;accent-color:#EFBB49}.calm[data-inside] .agd{margin-top:20px}
 .calm[data-inside] .ob,.calm[data-inside] .fc-go{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:48px;padding:0 24px;border:1.5px solid var(--ceil);border-radius:999px;background:none;color:var(--ceil);font-size:16px;font-weight:700;text-decoration:none}
 .calm[data-inside] .unf .uh::before,.calm[data-inside] .unf .ub{border-radius:0;background:var(--top)}
 .calm[data-inside] .unf .uh{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:0 28px;min-height:60px;font-size:18px;letter-spacing:-.01em}
