@@ -12,6 +12,10 @@ from site_look import after_final, floor_chart, look_links, mountain, progress_o
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 students = json.load(open(f"{ROOT}/private/students.json"))
+for x in students:  # the private copy of a real page (private/test_copy.py) always shows that student's newest payment and class dates
+    if x.get("copy_of"):
+        base = next(b for b in students if b["id"] == x["copy_of"])
+        x.update({k: base[k] for k in ("payment", "next_class", "upcoming_classes", "booked_dates") if k in base})
 cards = json.load(open(f"{ROOT}/private/cards.json"))
 
 CSS = """
