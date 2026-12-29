@@ -7,7 +7,7 @@ Sources of truth:
 
 Run:  python3 build_site.py
 """
-import datetime, json, re, html, os, shutil, hashlib, secrets, unicodedata
+import datetime, json, re, html, os, shutil, hashlib, secrets, unicodedata, urllib.parse
 from site_look import after_final, floor_chart, look_links, mountain, progress_of, real_chart, real_mountain
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -741,33 +741,27 @@ TSTYLE = """<style>.tform .tq{display:block;margin:18px 0 0}.tform .tq b{display
 
 
 def share_section(st):
-    """Replaces the testimonial form: two sharing pictures (with a gift code, and a public one with no name on it) + the same fixed message for everyone.
-    Pictures live in private/share/<id>/code.png and public.png (made with the sharing-image skill) and are copied next to the student's page."""
-    if not st.get("handover"):
+    """Replaces the testimonial form: the one sharing picture (Bianca, Dec 29, 2026: "let's do the one share image for socials") + the same fixed message for everyone.
+    On a page with "inside" the Share part has the picture already (share_two), so nothing here. The picture lives in private/share/<id>/public.png (made with the sharing-image skill) and is copied next to the student's page."""
+    if not st.get("handover") or st.get("inside"):
         return ""
     src = f"{ROOT}/private/share/{st['id']}"
-    if not (os.path.exists(f"{src}/code.png") and os.path.exists(f"{src}/public.png")):
+    if not os.path.exists(f"{src}/public.png"):
         return ""
     os.makedirs(f"{ROOT}/s/{st['slug']}", exist_ok=True)
-    for a, b in (("code.png", "share-with-code.png"), ("public.png", "share-public.png")):
+    for a, b in (("public.png", "share-public.png"),):
         # plain read/write: macOS fcopyfile fails with "Resource deadlock avoided" on Desktop files (iCloud / file provider)
         with open(f"{src}/{a}", "rb") as fi, open(f"{ROOT}/s/{st['slug']}/{b}", "wb") as fo:
             shutil.copyfileobj(fi, fo)
-    code = st.get("share_code") or "FROM" + re.sub(r"[^A-Z]", "", st["name"].upper())
     pub = st.get("public_code", "")
     n_ses = int(st.get("homeworks", 10)) + 2
-    t1 = (f"I just finished {n_ses} sessions with Bianca at Real English Errors and wanted to share. If you'd like to find your own real English errors, "
-          "she's offering a free consultation to anyone I share this with:\n\U0001F4AC WhatsApp her: wa.me/16047354550\n"
-          f"\U0001F4C5 Or book at realenglisherrors.com and use the code {code} at checkout\n\nIt's just for you, so please don't pass it on or post it.")
     t2 = (f"I just finished {n_ses} sessions with Bianca at Real English Errors. If you'd like to find your own real English errors:\n"
           f"\U0001F4C5 Book at realenglisherrors.com and mention the code {pub}")
-    def card(title, desc, img, text, name, agree=False):
-        box = (f'<label class="sagr"><input type="checkbox" autocomplete="off"><span>{AGREE}</span></label><div hidden>', "</div>") if agree else ("", "")
-        return (f'<div class="sharec"><h3>{title}</h3><p>{desc}</p>{box[0]}<img src="{img}" alt="Your results picture" loading="lazy">'
+    def card(title, desc, img, text, name):
+        return (f'<div class="sharec"><h3>{title}</h3><p>{desc}</p><img src="{img}" alt="Your results picture" loading="lazy">'
                 f'<div class="shbtns"><a class="btn" href="{img}" download="{name}">Download</a>'
-                f'<button type="button" class="btn ghost" data-copy="{html.escape(text, quote=True)}">Copy message</button></div>{box[1]}</div>')
-    return ('<div class="sec"><h2>Share what you learned</h2><small>Only if you want to. Neither picture shows your errors.</small></div>'
-            + card("For people you know", "Your results, plus a gift with your own code, just for the people closest to you.", "share-with-code.png", t1, "my-results-with-code.png", agree=True)
+                f'<button type="button" class="btn ghost" data-copy="{html.escape(text, quote=True)}">Copy message</button></div></div>')
+    return ('<div class="sec"><h2>Share what you learned</h2><small>Only if you want to. The picture never shows your errors.</small></div>'
             + card("To post anywhere", "Your results with no name on it, for groups or social media.", "share-public.png", t2, "my-results.png")
             + SHARE_JS)
 
@@ -775,9 +769,8 @@ def share_section(st):
 SHARE_JS = """<style>.sharec{background:var(--card);border-radius:24px;padding:18px;margin-bottom:14px}.sharec h3{font-weight:800;letter-spacing:-.02em;font-size:1.15rem}
 .sharec p{color:var(--dim);font-size:.9rem;margin:4px 0 12px}.sharec img{display:block;width:100%;max-width:300px;max-height:420px;object-fit:cover;object-position:top;border-radius:14px;margin:0 auto 14px}
 .shbtns{display:flex;gap:10px;flex-wrap:wrap}.shbtns .btn{flex:1;justify-content:center;min-height:48px;cursor:pointer;font-family:inherit}
-.btn.ghost{background:transparent;border:2px solid var(--fill);color:var(--ink)}.sagr{display:flex;gap:14px;align-items:flex-start;line-height:1.5;cursor:pointer}.sagr input{flex:none;width:24px;height:24px;margin:0;accent-color:#EFBB49}.sagr+div{margin-top:18px}</style>
-<script>[].forEach.call(document.querySelectorAll(".sagr input"),function(i){i.checked=false;i.onchange=function(){i.parentNode.nextElementSibling.hidden=!i.checked}});
-document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;var t=b.getAttribute("data-copy");
+.btn.ghost{background:transparent;border:2px solid var(--fill);color:var(--ink)}</style>
+<script>document.addEventListener("click",function(e){var b=e.target.closest("[data-copy]");if(!b)return;var t=b.getAttribute("data-copy");
 function ok(){var o=b.textContent;b.textContent="Copied!";setTimeout(function(){b.textContent=o},1800)}
 if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else fb();
 function fb(){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){}a.remove()}});</script>"""
@@ -962,16 +955,16 @@ def photo_css():
     return f"<style>.rm .rv.on i{{background-image:url({m[0]})}}</style>" if m else ""
 
 
-# What a friend gets with the code: the one place for these words (page, picture and message). Bianca, Dec 29, 2026: "when they check out for the consultation and apply the code the balance goes to 0".
-GIFT = {"page": "A free first consultation", "msg": "a free first consultation", "use": "Book at realenglisherrors.com and use the code {code} at checkout.",
-        "big": ["A free first", "consultation."], "how": "Use this code at checkout"}
-AGREE = "I&rsquo;ll only send this privately to close friends and family. I won&rsquo;t post it."
+# Asking for a code (Bianca, Dec 29, 2026: "they can reach out and ask me for a code each time they have someone so it could be like FROMPAULA1").
+ASK = "Hi Bianca! I know someone who would like to work on their English with you. Could I have a code for them?"
+# The thank-you (Bianca, Dec 29, 2026: "each person who signs up after the consultation should get my original student 10% off their next cycle or a free class to chat and practice their words again", "each friend compounds").
+THANKS = {False: "If your friend joins, you choose a thank-you: 10% off your next cycle, or a free class to chat and practice your words again. It adds up with every friend.",
+          True: "If your friend joins, my thank-you is a free class to chat and practice your words again. It adds up with every friend."}
 
 
 def share_two(st, prog, first, line):
-    """Two ways to share (Bianca, Dec 29, 2026: "Two sharing options: Please help me grow (social media story post) and then the one with the coupon code for their
-    friends and family"; "very clear that the coupon is really only for their close people not to be blasted all over"). The story picture never carries a code, a name or an offer. The second one shows only when the student has a code ("share_code"),
-    and its code and picture stay hidden until the student ticks AGREE ("so maybe it's just behind an agreement"), every time the page is opened."""
+    """One picture for social media ("actually, let's do the one share image for socials"), never with a code, a name or an offer. Under it: ask Bianca for a code
+    for one person. Codes are made on Wix one at a time, never shown on a page. The ready message opens WhatsApp; a Preply or website student copies it."""
     e = html.escape
     wk, worked, used = prog["hist"][-1]
     n, day = prog["cycle"], prog.get("day")
@@ -981,35 +974,31 @@ def share_two(st, prog, first, line):
     else:
         top, low, tall = mountain(prog)
         fills = [("nx", low + "V240H0Z")] if used else []
-    code, name = st.get("share_code") or "", st["name"].split()[0]
-    data = {"num": prog["push_used"] if day == 1 else used, "all": worked, "top": top, "fills": fills, "code": code, "name": name, "story": line + "\nrealenglisherrors.com",
-            "big": GIFT["big"], "how": GIFT["how"],
-            "gift": f"I'm working on my own English errors with Bianca at Real English Errors, and I have a personal gift for you: {GIFT['msg']}. {GIFT['use'].format(code=code)} It's just for you, so please don't pass it on or post it."}
+    data = {"num": prog["push_used"] if day == 1 else used, "all": worked, "top": top, "fills": fills, "story": line + "\nrealenglisherrors.com", "ask": ASK}
+    pre = (st.get("platform") or "").lower() == "preply"  # pays on Preply: no 10% there, so only the free class
+    here = pre or st.get("site")
+    ask = (f'<button type="button" class="ob" data-ask>Copy a message to me</button>' if here else
+           f'<a class="ob" href="https://wa.me/{WHATSAPP}?text={urllib.parse.quote(ASK)}" target="_blank" rel="noopener">Ask me for a code</a>')
     row = lambda k, t, d, b: f'<div class="shx"><h3>{t}</h3><p>{d}</p><button type="button" class="ob" data-share="{k}">{b}</button></div>'
     return (f"<div class=\"shw\" data-s='{e(json.dumps(data), quote=True)}'><h2>{LOVE}</h2>"
             + row("story", "Please help me grow", "A picture for your social media story. It shows your number, never your errors.", "Share my story")
-            + (f'<div class="shx"><h3>For friends and family</h3><p>A gift with your own code, just for the people closest to you.</p><label class="agr"><input type="checkbox"><span>{AGREE}</span></label>'
-               f'<div class="agd" hidden><p>{GIFT["page"]} with your code, <b>{e(code)}</b>.</p><button type="button" class="ob" data-share="gift">Send the gift</button></div></div>' if code else "") + "</div>")
+            + f'<div class="shx"><h3>Have someone in mind?</h3><p>Ask me for a code, just for them.{" Paste the message to me in our chat." if here else ""}</p><p>{THANKS[pre]}</p>{ask}</div>' * (st.get("share_ask") is not False) + "</div>")
 
 
 SHARE_TWO_JS = """<script>(function(){
 var P=document.querySelector(".shw");if(!P)return;var D=JSON.parse(P.getAttribute("data-s")),F={},logo=new Image();
 logo.onload=make;logo.src=document.querySelector(".topbar img").src;if(document.fonts)Promise.all([document.fonts.load("800 40px Montserrat"),document.fonts.load("600 40px Montserrat")]).then(make,make);
-function make(){if(logo.complete&&logo.naturalWidth){draw("story");if(D.code)draw("gift")}}
-function draw(kind){var gift=kind==="gift",W=1080,H=gift?1350:1920,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),G="#EFBB49",Q="#CED9EF";
+function make(){if(logo.complete&&logo.naturalWidth)draw()}
+function draw(){var W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),G="#EFBB49",Q="#CED9EF";
 function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>60?"-0.035em":"0px";x.fillText(s,px||96,y)}
-x.fillStyle="#2B3656";x.fillRect(0,0,W,H);var ly=gift?96:250;x.drawImage(logo,96,ly,150,150*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
-if(gift){t("A personal gift from "+D.name+", just for you",470,40,600,Q);t(D.big[0],580,104,800);t(D.big[1],692,104,800,G);
-t("Find your own real",800,42,600);t("English errors with Bianca.",856,42,600);
-x.font="800 58px Montserrat, Arial, sans-serif";x.letterSpacing="0.06em";var w=x.measureText(D.code).width+112;x.fillStyle=G;x.beginPath();x.roundRect(96,950,w,124,62);x.fill();x.fillStyle="#2B3656";x.textAlign="left";x.fillText(D.code,152,1033);
-t(D.how,1140,36,500,Q);t("realenglisherrors.com",1250,40,700)}
-else{t(String(D.num||D.all),800,300,800,"#fff",84);t("real errors and gaps",890,52,800);t(D.num?"I now use naturally in English.":"I'm working on in English.",956,52,600,Q);
+x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,96,250,150,150*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
+t(String(D.num||D.all),800,300,800,"#fff",84);t("real errors and gaps",890,52,800);t(D.num?"I now use naturally in English.":"I'm working on in English.",956,52,600,Q);
 var top=1050,tall=440,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),K={nx:"rgba(255,255,255,.16)",lt:"rgba(255,255,255,.07)",fp:"rgba(239,187,73,.7)",fl:"rgba(239,187,73,.32)"},q=function(d){var o=new Path2D();o.addPath(new Path2D(d),m);return o};
 D.fills.forEach(function(f){x.fillStyle=K[f[0]];x.fill(q(f[1]))});x.strokeStyle=G;x.lineWidth=5;x.lineJoin="round";x.stroke(q(D.top));
-t("realenglisherrors.com",1610,44,700)}
-c.toBlob(function(o){if(o)F[kind]=new File([o],gift?"a-gift-for-you.png":"my-english-story.png",{type:"image/png"})},"image/png")}
-var ag=P.querySelector(".agr input");if(ag){ag.checked=false;ag.onchange=function(){P.querySelector(".agd").hidden=!ag.checked}}
-[].forEach.call(P.querySelectorAll("[data-share]"),function(b){b.onclick=function(){var k=b.getAttribute("data-share"),f=F[k],T=k==="gift"?D.gift:D.story;if(!f)return;
+t("realenglisherrors.com",1610,44,700);
+c.toBlob(function(o){if(o)F.story=new File([o],"my-english-story.png",{type:"image/png"})},"image/png")}
+var ak=P.querySelector("[data-ask]");if(ak)ak.onclick=function(){var o=ak.textContent;if(navigator.clipboard)navigator.clipboard.writeText(D.ask).then(function(){ak.textContent="Copied";setTimeout(function(){ak.textContent=o},2200)},function(){})};
+[].forEach.call(P.querySelectorAll("[data-share]"),function(b){b.onclick=function(){var k=b.getAttribute("data-share"),f=F[k],T=D.story;if(!f)return;
 var say=function(m){var o=b.textContent;b.textContent=m;setTimeout(function(){b.textContent=o},2200)};
 if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:T}).catch(function(){});return}
 var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();
@@ -1216,7 +1205,7 @@ for st in ACTIVE:
         sharing = share_section(st)
         arch = ""
         final = st.get("final_push") if prog and int((st.get("final_push") or {}).get("cycle", 1)) == cur_cycle else None
-        over = bool(sharing) or bool(final and int(final.get("day", 2)) == 2)
+        over = bool(sharing) or bool(st.get("inside") and st.get("handover")) or bool(final and int(final.get("day", 2)) == 2)
         fix_old = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) < cur_cycle
         older = [(k, c) for k, c in weekly if k[0] < cur_cycle]
         prev = st.get("fixfile_prev") or {}  # a finished cycle's Fix File, once "fixfile" points at the current cycle's
