@@ -1021,7 +1021,7 @@ THANKS = "If your friend joins, you choose a thank-you: 10% off your next cycle,
 
 
 # The public code on the picture (Bianca, Dec 29, 2026: "the generic code that links to my student as well, so that they still get the benefits if they share it on their page
-# to a broader audience"). Just the first name, "share_code" in private/students.json; no code for students who pay through Preply. The offer is set here, once, and on Wix.
+# to a broader audience"). Never the student's name ("I don't want the shared coupon code to give away their name, really"): "share_code" in private/students.json; no code for students who pay through Preply. The offer is set here, once, and on Wix.
 SHARE_OFFER = "50% off"  # settled Dec 29, 2026. Never an amount here: publish.sh stops on amounts
 
 
