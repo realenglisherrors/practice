@@ -306,6 +306,69 @@ def push_mountain(by, done, reach, tall, curve):
     return ceil, "M" + "L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
 
 
+def real_mountain(first, by, done, tall, reach=0):
+    """The mountain with every class as it really went (Bianca, Dec 29, 2026: "the grey is completely full to the yellow line so it doesn't show where she missed
+    anything in the very next class", "the green should really show the same", "the yellow slightly transparent would look much better").
+    first: [[class, right in the very next class, right by now, tested, all], ...]; by, done: the final push, as in after_final.
+    The classes of the final push take the share of the width that the push reached, so the yellow looks like the number; inside that, every class is as wide as
+    the next. A dip = cards missed, as deep as the share of that class (never shallower than GAP). A class with no test yet stays empty.
+    Returns the line on top and the fills as [(css class, path)]: "nx" next class, "lt" got later, "fp" final push, "fl" only in the final push, not in the next class."""
+    n, total = len(first), sum(x[4] for x in first) or 1
+    xs, ys, v = [0.0], [float(MH)], 0
+    for i, x in enumerate(first):
+        v += x[4]
+        k = sum(1 for y in first if y[0] in {int(b[0]) for b in (by or [])[:done]})
+        xs.append(MW * (reach * (i + 1) / k if i < k else reach + (1 - reach) * (i + 1 - k) / (n - k)) if k and k < n else MW * (i + 1) / n)
+        ys.append(MH - MH * tall * v / total)
+    d = [(b - a) / (q - o) for a, b, o, q in zip(ys, ys[1:], xs, xs[1:])]
+    m = [d[0]] + [0 if u * w <= 0 else 2 * u * w / (u + w) for u, w in zip(d, d[1:])] + [d[-1]]
+    H, steps = [q - o for o, q in zip(xs, xs[1:])], 16
+
+    def top(i, t):
+        a, b = ys[i], ys[i + 1]
+        return ((2 * t ** 3 - 3 * t ** 2 + 1) * a + (t ** 3 - 2 * t ** 2 + t) * H[i] * m[i] + (3 * t ** 2 - 2 * t ** 3) * b + (t ** 3 - t ** 2) * H[i] * m[i + 1])
+
+    def edge(i, share):
+        """the top of one class, lowered by the share that was missed"""
+        miss, pts = 1 - share, []
+        for k in range(steps + 1):
+            t = k / steps
+            y = top(i, t)
+            deep = max(miss * (MH - ys[i + 1]), GAP) * math.sin(math.pi * t) ** 2 if miss > 0 else 0
+            pts.append(f"{xs[i] + H[i] * t:.1f},{min(MH, y + deep):.1f}")
+        return pts
+    fill = lambda i, share: f"M{xs[i]:.1f},{MH}L" + "L".join(edge(i, share)) + f"V{MH}Z"
+    band = lambda i, one, now: "M" + "L".join(edge(i, now) + edge(i, one)[::-1]) + "Z"  # what was missed first and right later
+    push = {int(c): a / w for c, a, w in by[:done]} if by else {}
+    out = {"nx": "", "lt": "", "fp": "", "fl": ""}
+    for i, (c, one, now, tested, _) in enumerate(first):
+        if not tested:
+            continue
+        a, b = one / tested, max(one, now) / tested
+        if c in push:
+            out["fp"] += fill(i, min(a, push[c]))
+            out["fl"] += band(i, a, push[c]) if push[c] > a else ""
+        else:
+            out["nx"] += fill(i, a)
+            out["lt"] += band(i, a, b) if b > a else ""
+    line = "M" + "L".join(f"{xs[i] + H[i] * k / steps:.1f},{top(i, k / steps):.1f}" for i in range(n) for k in range(steps + 1) if k or not i)
+    return line, [(k, v) for k, v in out.items() if v]
+
+
+def real_chart(p, first):
+    """floor_chart for the page where everything opens inside ("inside" in private/students.json), with the real gaps."""
+    week, worked, used = p["hist"][-1]
+    n, day, pushed = p["cycle"], p.get("day"), p.get("push_used") or 0
+    tall = .4 + .6 * min(1, (week - 1) / max(1, n - 1))
+    line, fills = real_mountain(first, p.get("by"), p.get("done") or 0, tall, p.get("reach") or 0)
+    num, words = (pushed, "used naturally in the final push") if day == 1 else (used, "used naturally")
+    tested, one = sum(x[3] for x in first), sum(x[1] for x in first)
+    alt = f"Session {week} of {n}. {worked} worked on. {one} of {tested} right in the very next class." + (f" Final push so far: {pushed}." if day else "")
+    return (f'<div class="flc real"><b class="flc-n{"" if num else " off"}">{num}</b><span class="flc-l">{words}<i>of {worked} worked on</i></span><div class="flc-m">'
+            f'<svg viewBox="0 0 {MW} {MH}" preserveAspectRatio="none" role="img" aria-label="{alt}">' + "".join(f'<path class="f-{k}" d="{d}"/>' for k, d in fills)
+            + f'<path class="flc-cl" d="{line}"/></svg></div></div>')
+
+
 def floor_chart(p):
     """The chart as HTML: one main number, the mountain with the gold ceiling line, the ceiling's number at its end. After Push day 1 the number is
     the push so far, so it matches the green (Bianca: "This looks slightly too crazy"). Nothing moves
@@ -342,7 +405,7 @@ var a=link(),t=document.querySelector(".top-inner");a.className="homebar";
 if(t){var w=document.createElement("div");w.className="homeline";w.appendChild(a);var p=t.closest(".top")||t;p.parentNode.insertBefore(w,p)} /* scrolls away, so typing keeps its room */
 else{var r=document.createElement("div");r.className="homerow";r.appendChild(a);document.body.insertBefore(r,document.body.firstChild)}
 /* the student's page knows the homework is sent, and the way back is under the button */
-new MutationObserver(function(){var b=document.getElementById("toBoard");if(!b||b.textContent.indexOf("Sent")!==0||document.getElementById("toBoardHome"))return;
+new MutationObserver(function(){var b=document.getElementById("toBoard");if(!b||!/^(Sent|Finished)/.test(b.textContent)||document.getElementById("toBoardHome"))return;
 try{localStorage.setItem("ree-sent:"+location.pathname.split("/").pop(),"1")}catch(x){}
 var h=link();h.id="toBoardHome";h.className="btn";h.textContent="Back to my page";b.after(h)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 })()</script>""" + HOME_END
