@@ -1028,35 +1028,34 @@ def glass_road(bywk, latest, total, week, fix, over):
     What opens, opens under its own row."""
     e = html.escape
     el = []  # [kind, label, name, state, href, extra attributes, line on a tap]
-    first_rev = min([n for n, c in bywk.items() if reviewed(c)] or [0])
+    newest = max([n for n, c in bywk.items() if reviewed(c)] or [0])  # Bianca's photo stands here and nowhere else ("a lot of photos of me", Dec 29, 2026)
     for n in range(1, total + 1):
         c = bywk.get(n)
         held = n <= max(latest, min(week, total))  # this session is behind the student (or is the one now)
         if not c:
             el.append(["hw", "No homework" if held else "Homework", f"Homework {n}", "done" if held else "next", "", "", "There was no homework this session." if held else SAY["hw"]])
-            el.append(["rv", "Review", f"Review of homework {n}", "past" if held else "next", "", "", "There was no homework to review this session." if held else SAY["rv"]])
+            el.append(["rv", "Review", f"Review of homework {n}", "past" if held else "next", "", "", "" if held else SAY["rv"]])
             continue
         rev, key = reviewed(c), store_key(c)
         el.append(["hw", "Homework", f"Homework {n}", "cur" if n == latest and not rev and week <= total else "done", c["href"], rk_attr(key, 0) if rev else "", ""])
         el.append(["rv", "Review", f"Review of homework {n}", "done", c["href"], rk_attr(key, 1) + (" data-l" if n == latest else ""), ""] if rev else
-                  # an older homework whose review never went on the page: reached, and one line says so
-                  ["rv", "Review", f"Review of homework {n}", "past", "", "", f"Your reviews are here from homework {first_rev}." if first_rev > n else "This review is not on your page."] if n < latest - 1 else
+                  # an older homework whose review never went on the page: reached, and it stays gray
+                  ["rv", "Review", f"Review of homework {n}", "past", "", "", ""] if n < latest - 1 else
                   ["rv", "Review", f"Review of homework {n}", "next", "", "", SAY["rv"]])
     for d in (1, 2):
         n = total + d
         now = n == week + 1 and week >= total and not over and not (week == total and bywk.get(latest) and not reviewed(bywk[latest]))
         el.append(["push", f"Production Push day {d}", f"Production Push, day {d}", "done" if week >= n or over else "cur" if now and week > total else "next", "", " data-push" if n == week + 1 and not over else "", SAY["push"]])
     el.append(["fix", "Finished Fix File", "Your finished Fix File", "done" if over and fix else "next", fix if over else "", "", SAY["fix"]])
-    el.append(["share", "Share", "Share", "done" if over else "next", "", ' data-go="share"' if over else "", SAY["share"]])
     groups = [el[2 * n:2 * n + 2] for n in range(total)] + [[x] for x in el[2 * total:]]
     upto = max([k for k, g in enumerate(groups, 1) if k <= total + 2 and any(x[3] != "next" for x in g)] or [0])  # the gold reaches this session
     rows = ""
     for k, g in enumerate(groups, 1):
         nodes = ""
         for kind, label, name, state, href, at, say in g:
-            at += f' data-el="{kind}{k if kind in ("hw", "rv") else k - total if kind == "push" else ""}" data-name="{e(name)}" aria-label="{e(name)}{", still to come" if state == "next" else ""}"'
-            tag = f'a href="../../{e(href)}"' if href else 'button type="button"' + (f' data-say="{e(say)}"' if "data-go" not in at else "")
-            nodes += f'<{tag} class="nd k-{kind} {state}"{at}><i></i><span>{label}</span></{tag[:tag.index(" ")]}>'
+            at += f' data-el="{kind}{k if kind in ("hw", "rv") else k - total if kind == "push" else ""}" data-name="{e(name)}" aria-label="{e(name)}{", still to come" if state == "next" else ", not on this page" if state == "past" else ""}"'
+            tag = f'a href="../../{e(href)}"' if href else 'button type="button"' + (f' data-say="{e(say)}"' if say else " disabled")
+            nodes += f'<{tag} class="nd k-{kind} {state}"{at}><span>{label}</span>{"<i></i>" if kind == "rv" and k == newest else ""}</{tag[:tag.index(" ")]}>'
         bar = f'<em class="{"t0" if k == 1 else "t1" if k == total + 2 else ""}" aria-hidden="true"><b>{k}</b></em>' if k <= total + 2 else ""
         rows += f'<div class="w1{" lit" if k <= upto else ""}">{bar}{nodes}</div>'
     return f'<main class="rm"><h2>{ROAD_NAME}</h2><div class="rd">{rows}</div></main>'
@@ -1106,6 +1105,8 @@ def glass_page(st, who, prog, steps, road, lines, rest, over):
         line = (f"I just finished {n} sessions of working on my own English errors with Bianca." if prog.get("day") == 2 else
                 f"I'm in session {wk} of {n} of working on my own English errors with Bianca.")
         lines = [x for y in lines for x in ([y, ("p-share", "Share", "", share_two(st, prog, first, line), "")] if y[0] == "p-pay" else [y])]
+    else:  # nothing to share yet: the line is there from the first day, gray
+        lines = [x for y in lines for x in ([y, ("p-share", "Share", "After homework 1", f'<p class="desc">{html.escape(SAY["share"])}</p>', "")] if y[0] == "p-pay" else [y])]
     join = f'<a href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener">Join class</a>' if st.get("meet") else ""
     bar = f'<div class="joinbar"><small></small>{join}</div>' if (join or st.get("next_class") or st.get("upcoming_classes")) and not over else ""
     js = CALM_JS
@@ -1131,7 +1132,6 @@ function open(id){B.forEach(function(b){var i=b.getAttribute("data-open"),on=i==
 B.forEach(function(b){b.onclick=function(){open(b.getAttribute("aria-expanded")==="true"?"":b.getAttribute("data-open"))}});
 var pay=$('[data-open="p-pay"]'),pb=$(".paybar .pb-head");if(pay&&pb)$(".v",pay).textContent=pb.textContent.replace(/^Payments go through/,"Through").replace(/^All your classes are paid$/,"All paid");
 if($(".paybar.due")){pay.classList.add("due");pay.setAttribute("aria-label","Payments: something to pay")}
-all("[data-go]").forEach(function(b){b.onclick=function(){open("p-share");var r=$("#r-p-share");if(r)r.scrollIntoView({behavior:"smooth",block:"center"})}});
 var pd=$(".paybar details");if(pd)pd.open=true;
 /* a step that is still to come says in one line what it will be */
 var SY=null,SB=null;all("[data-say]").forEach(function(b){b.onclick=function(){var was=SB,o=SY;if(o){o.classList.remove("open");was.classList.remove("sel");SY=SB=null;setTimeout(function(){o.remove()},400);if(was===b)return}
