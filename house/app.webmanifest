@@ -1,13 +1,13 @@
 {
- "name": "House",
- "short_name": "House",
+ "name": "Home Hub",
+ "short_name": "Home Hub",
  "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
  "orientation": "landscape",
- "background_color": "#f7ead0",
- "theme_color": "#f7ead0",
+ "background_color": "#d5dee6",
+ "theme_color": "#d5dee6",
  "icons": [
   {
    "src": "icon-192.png",
