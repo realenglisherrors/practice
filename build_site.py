@@ -1051,7 +1051,7 @@ function draw(){var W=1080,H=1920,c=document.createElement("canvas");c.width=W;c
 function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>60?"-0.035em":"0px";x.fillText(s,px||96,y)}
 x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,96,250,150,150*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
 t(String(D.num||D.all),800,300,800,"#fff",84);t("real errors and gaps",890,52,800);t(D.num?"I now use naturally in English.":"I'm working on in English.",956,52,600,Q);
-var top=1050,tall=440,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),K={nx:"rgba(255,255,255,.16)",lt:"rgba(255,255,255,.07)",fl:"rgba(239,187,73,.32)",wk:"#A89465",fp:"#EFBB49"},q=function(d){var o=new Path2D();o.addPath(new Path2D(d),m);return o};
+var top=1050,tall=440,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),K={nx:"rgba(255,255,255,.16)",lt:"rgba(255,255,255,.07)",fl:"rgba(239,187,73,.32)",wk:"#CBB174",fp:"#EFBB49"},q=function(d){var o=new Path2D();o.addPath(new Path2D(d),m);return o};
 D.fills.forEach(function(f){x.fillStyle=K[f[0]];x.fill(q(f[1]))});x.strokeStyle=G;x.lineWidth=5;x.lineJoin="round";x.stroke(q(D.top));
 t("realenglisherrors.com",1610,44,700);
 c.toBlob(function(o){if(o)F.story=new File([o],"my-english-results.png",{type:"image/png"})},"image/png")}
