@@ -324,10 +324,40 @@ def floor_chart(p):
             + f'<path class="flc-cl" d="{ceil}"/></svg><span class="flc-c" aria-hidden="true" style="bottom:{tall * 100:.1f}%">ceiling {worked}</span></div></div>')
 
 
+# --- homework, review and Fix File open from the student's own page and go back to it (Bianca, Dec 29, 2026: "I'm wondering if there's a way for the
+# homework to just pop open embedded in the student page", "only if it works super well and smoothly though") ---
+# Not a frame: a page inside a page is where iPhones have trouble with the keyboard, and homework is mostly typing. It is the same page and the same link as before;
+# "My page" stands on top when the student has opened their own page on this phone ("ree-home", written by build_site.py). Without that, nothing shows.
+HOME_START, HOME_END = "<!--ree-home-->", "<!--/ree-home-->"
+HOME_JS = HOME_START + """<style>.homebar{display:flex;align-items:center;gap:9px;width:fit-content;min-height:44px;padding-right:16px;color:var(--ink,var(--fg));font:700 15px "Montserrat",sans-serif;text-decoration:none}
+.homebar::before{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 0 2.5px 2.5px;transform:rotate(45deg);margin-left:3px}
+.homerow{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line);padding:0 18px}.homeline{max-width:640px;margin:0 auto -6px;padding:0 18px}
+#toBoardHome{margin-top:12px}</style><script>(function(){
+var home="";try{home=localStorage.getItem("ree-home")||""}catch(x){}
+if(!home||home.indexOf(location.origin+"/")!==0)return;
+function link(){var a=document.createElement("a");a.href=home;a.textContent="My page";
+a.addEventListener("click",function(e){if(document.referrer.split("#")[0]===home&&history.length>1){e.preventDefault();history.back()}});return a} /* back to the same place on the page */
+var a=link(),t=document.querySelector(".top-inner");a.className="homebar";
+if(t){var w=document.createElement("div");w.className="homeline";w.appendChild(a);var p=t.closest(".top")||t;p.parentNode.insertBefore(w,p)} /* scrolls away, so typing keeps its room */
+else{var r=document.createElement("div");r.className="homerow";r.appendChild(a);document.body.insertBefore(r,document.body.firstChild)}
+/* the student's page knows the homework is sent, and the way back is under the button */
+new MutationObserver(function(){var b=document.getElementById("toBoard");if(!b||b.textContent.indexOf("Sent")!==0||document.getElementById("toBoardHome"))return;
+try{localStorage.setItem("ree-sent:"+location.pathname.split("/").pop(),"1")}catch(x){}
+var h=link();h.id="toBoardHome";h.className="btn";h.textContent="Back to my page";b.after(h)}).observe(document.body,{childList:true,subtree:true,characterData:true});
+})()</script>""" + HOME_END
+
+
+def home_bar(s):
+    """Homework and Fix Files: the "My page" line on top. Safe to run twice."""
+    s = re.sub(re.escape(HOME_START) + r".*?" + re.escape(HOME_END), "", s, flags=re.S)
+    k = s.rfind("</body>")
+    return s[:k] + HOME_JS + s[k:] if k != -1 and {"homework", "fixfile"} & set(kind(s).split()) else s
+
+
 def site_look(s):
     """Return the page with the realenglisherrors.com look (and, for homework pages, the Short / Long switch). Safe to run twice."""
     s2 = re.sub(re.escape(START) + r".*?" + re.escape(END) + r"\n?", "", s, flags=re.S)
-    s2 = mark_kind(s2, kind(s2))
+    s2 = home_bar(mark_kind(s2, kind(s2)))
     tag = "" if re.search(r"<html\b", s2) else f'<script>document.documentElement.dataset.ree="{kind(s2)}"</script>\n'
     blk = START + "\n" + tag + FONT + "\n" + look_links() + "\n" + END
     if "--display:" in s2:  # Fix File / Error Bank: styles live in <body>, so go last
