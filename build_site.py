@@ -1017,6 +1017,7 @@ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeT
 # FIRST RULE (Bianca: "I do want all the elements visible though and greyed out", "so it's never a mystery what they're getting/doing", "it's very important we
 # don't lose this"): from day one the road names every step: each homework, each review, both Production Push days, the finished Fix File, Share.
 # road_check.py stops publish.sh when a page misses one. What a gray step will be, in one line, on a tap:
+ROAD_NAME = "Your cycle"  # Bianca, Dec 29, 2026: "something like your cycle or your cycle roadmap". Change it here only
 SAY = {"hw": "What we worked on in class, for you to practice.", "rv": "Your answers, checked by Bianca, with notes for you.", "push": "We go through everything you\u2019ve learned.",
        "fix": "All your words and patterns, yours to keep.", "share": "A picture of your results, to post if you like."}
 CHEV = '<svg class="cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>'
@@ -1058,7 +1059,7 @@ def glass_road(bywk, latest, total, week, fix, over):
             nodes += f'<{tag} class="nd k-{kind} {state}"{at}><i></i><span>{label}</span></{tag[:tag.index(" ")]}>'
         bar = f'<em class="{"t0" if k == 1 else "t1" if k == total + 2 else ""}" aria-hidden="true"><b>{k}</b></em>' if k <= total + 2 else ""
         rows += f'<div class="w1{" lit" if k <= upto else ""}">{bar}{nodes}</div>'
-    return f'<main class="rm"><h2>Your roadmap</h2><div class="rd">{rows}</div></main>'
+    return f'<main class="rm"><h2>{ROAD_NAME}</h2><div class="rd">{rows}</div></main>'
 
 
 def glass_chart(prog, first):
