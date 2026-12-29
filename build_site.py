@@ -958,13 +958,12 @@ def photo_css():
 # Asking for a code (Bianca, Dec 29, 2026: "they can reach out and ask me for a code each time they have someone so it could be like FROMPAULA1").
 ASK = "Hi Bianca! I know someone who would like to work on their English with you. Could I have a code for them?"
 # The thank-you (Bianca, Dec 29, 2026: "each person who signs up after the consultation should get my original student 10% off their next cycle or a free class to chat and practice their words again", "each friend compounds").
-THANKS = {False: "If your friend joins, you choose a thank-you: 10% off your next cycle, or a free class to chat and practice your words again. It adds up with every friend.",
-          True: "If your friend joins, my thank-you is a free class to chat and practice your words again. It adds up with every friend."}
+THANKS = "If your friend joins, you choose a thank-you: 10% off your next cycle, or a free class to chat and practice your words again. It adds up with every friend."
 
 
 def share_two(st, prog, first, line):
     """One picture for social media ("actually, let's do the one share image for socials"), never with a code, a name or an offer. Under it: ask Bianca for a code
-    for one person. Codes are made on Wix one at a time, never shown on a page. The ready message opens WhatsApp; a Preply or website student copies it."""
+    for one person. Codes are made on Wix one at a time, never shown on a page. The ready message opens WhatsApp; a website student copies it."""
     e = html.escape
     wk, worked, used = prog["hist"][-1]
     n, day = prog["cycle"], prog.get("day")
@@ -975,14 +974,14 @@ def share_two(st, prog, first, line):
         top, low, tall = mountain(prog)
         fills = [("nx", low + "V240H0Z")] if used else []
     data = {"num": prog["push_used"] if day == 1 else used, "all": worked, "top": top, "fills": fills, "story": line + "\nrealenglisherrors.com", "ask": ASK}
-    pre = (st.get("platform") or "").lower() == "preply"  # pays on Preply: no 10% there, so only the free class
-    here = pre or st.get("site")
+    pre = (st.get("platform") or "").lower() == "preply"  # "preply people don't count" (Bianca, Dec 29, 2026): only the picture, no codes and no thank-yous
+    here = st.get("site")
     ask = (f'<button type="button" class="ob" data-ask>Copy a message to me</button>' if here else
            f'<a class="ob" href="https://wa.me/{WHATSAPP}?text={urllib.parse.quote(ASK)}" target="_blank" rel="noopener">Ask me for a code</a>')
     row = lambda k, t, d, b: f'<div class="shx"><h3>{t}</h3><p>{d}</p><button type="button" class="ob" data-share="{k}">{b}</button></div>'
     return (f"<div class=\"shw\" data-s='{e(json.dumps(data), quote=True)}'><h2>{LOVE}</h2>"
             + row("story", "Please help me grow", "A picture for your social media story. It shows your number, never your errors.", "Share my story")
-            + f'<div class="shx"><h3>Have someone in mind?</h3><p>Ask me for a code, just for them.{" Paste the message to me in our chat." if here else ""}</p><p>{THANKS[pre]}</p>{ask}</div>' * (st.get("share_ask") is not False) + "</div>")
+            + f'<div class="shx"><h3>Have someone in mind?</h3><p>Ask me for a code, just for them.{" Paste the message to me in our chat." if here else ""}</p><p>{THANKS}</p>{ask}</div>' * (not pre) + "</div>")
 
 
 SHARE_TWO_JS = """<script>(function(){
