@@ -342,7 +342,7 @@ def real_mountain(first, by, done, tall, reach=0):
             parts["wk"].append((a, (i + 1) * W, share(one, tested)))
 
     def fill(a, b, miss):
-        ramp, o = min(8, (b - a) / 3), []
+        ramp, o = min(16, (b - a) * .4), []  # soft slopes; the middle stays at the true depth
         for k in range(61):
             x = a + (b - a) * k / 60
             t = min(1, (x - a) / ramp, (b - x) / ramp)
@@ -370,7 +370,7 @@ def real_chart(p, first):
     num, words = ((p.get("push_used") or 0, "so far in your final push" if day == 1 else "right in your final push") if day else
                   (one, "right in the very next class") if tested else (every, "new things to work on"))
     ic = lambda d: f'<svg viewBox="0 0 34 20" width="34" height="20" aria-hidden="true">{d}</svg>'
-    dip = "M0,20V4H7C10,4 9,11 12,11H22C25,11 24,4 27,4H34V20Z"
+    dip = "M0,20V4H3C10,4 9,11 15,11H19C25,11 24,4 31,4H34V20Z"
     kinds = {k for k, _ in fills}
     key = [(ic('<path class="flc-cl" d="M1,18L12,9L20,8L33,2"/>'), "What you worked on in each class")]
     if "fp" in kinds:
@@ -379,9 +379,8 @@ def real_chart(p, first):
     elif "wk" in kinds:
         key += [(ic('<path class="f-wk" d="M0,4H34V20H0Z"/>'), "Right in the very next class"), (ic(f'<path class="f-wk" d="{dip}"/>'), "A dip: missed")]
     alt = f"{num} {words}. {every} worked on in {len(first)} classes."
-    grad = f'<linearGradient id="wk" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="{MH}"><stop class="wk0"/><stop class="wk1" offset="1"/></linearGradient>'
     return (f'<div class="flc real"><b class="flc-n">{num}</b><span class="flc-l">{words}</span><div class="flc-m">'
-            f'<svg viewBox="0 0 {MW} {MH}" preserveAspectRatio="none" role="img" aria-label="{alt}">{grad}' + "".join(f'<path class="f-{k}" d="{d}"/>' for k, d in fills)
+            f'<svg viewBox="0 0 {MW} {MH}" preserveAspectRatio="none" role="img" aria-label="{alt}">' + "".join(f'<path class="f-{k}" d="{d}"/>' for k, d in fills)
             + f'<path class="flc-cl" d="{line}"/></svg></div><ol class="flc-x" aria-hidden="true">' + "".join(f"<li>{x[0]}</li>" for x in first) + "</ol>"
             + '<details class="flc-k"><summary>What does this show?</summary>' + "".join(f"<p>{a}<span>{b}</span></p>" for a, b in key) + "</details></div>")
 
