@@ -7,6 +7,7 @@ Sources of truth:
 
 Run:  python3 build_site.py
 """
+import urllib.request
 import datetime, json, re, html, os, shutil, hashlib, secrets, unicodedata, urllib.parse
 from site_look import after_final, floor_chart, look_links, mountain, progress_of, real_chart, real_mountain
 
@@ -314,7 +315,7 @@ var CSS=".homeline,.homerow,.hw-hero,.rvbar,.rv-start .rvbtn,.hero .logo{display
 "body.in :is(.page>.card,.card){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:30px 0!important;margin:0!important}body.in .page>.card+.card,body.in .card+.card{border-top:1px solid var(--line,var(--border,rgba(111,129,168,.3)))!important}body.in .btn,body.in .nav button{border-radius:999px!important;box-shadow:none!important;font-weight:600!important}"+
 "body.in :is(h1,h2,h3,.term,.grp-term,.pc-h,.hw-title){font-weight:500!important;letter-spacing:-.015em!important}body.in :is(b,strong){font-weight:600}body.in :is(textarea,input[type=text]){border:0!important;border-radius:22px!important;background:rgba(255,255,255,.1)!important;color:#fff!important;padding:16px 18px!important}body.in :is(#next,.btn.primary){background:#EFBB49!important;border-color:#EFBB49!important;color:#2B3656!important}"+
 /* light words: nothing heavier than 600, small labels in normal letters, one gold, no bands of another color */
-"body.in :is(.lede,.task-prompt,.due,.def,.dt-t,.dt-l,.dt-m summary,.dt-n,.hw-text>summary,summary,.lenswitch button,.chip,.chip small,.chiplab,.seenbtn,.orig summary,.verb,.date,.rprog,.tlabel,.ppl,.pct,.cbtn,.addr button,.state){font-weight:500!important}body.in :is(.eyebrow,.hw-eye,.pc-eye,.dlab,.when,.wm,.who,.barmark,.chiplab,.lab){font-weight:500!important;letter-spacing:.01em!important;text-transform:none!important;font-size:13.5px!important}body.in :is(.eyebrow,.wm,.pc-eye){color:#EFBB49!important}body.in :is(.big .n,.pc-big){font-weight:500!important;color:#fff!important}body.in .hero em{color:#EFBB49!important}body.in .brandrow{display:none!important}body.in :is(.plan,footer){background:none!important;border-top:1px solid rgba(206,217,239,.24)!important}body.in .plan .rev{background:rgba(255,255,255,.06)!important;border:0!important;border-radius:22px!important}body.in :is(.cbtn,.addr button,.seenbtn){border-radius:999px!important}";
+"body.in :is(.lede,.task-prompt,.due,.def,.dt-t,.dt-l,.dt-m summary,.dt-n,.hw-text>summary,summary,.lenswitch button,.chip,.chip small,.chiplab,.seenbtn,.orig summary,.verb,.date,.rprog,.tlabel,.ppl,.pct,.cbtn,.addr button,.state){font-weight:500!important}body.in :is(.eyebrow,.hw-eye,.pc-eye,.dlab,.when,.wm,.who,.barmark,.chiplab,.lab){font-weight:500!important;letter-spacing:.01em!important;text-transform:none!important;font-size:13.5px!important}body.in :is(.eyebrow,.wm,.pc-eye){color:#EFBB49!important}body.in :is(.big .n,.pc-big){font-weight:500!important;color:#fff!important}body.in .hero em{color:#EFBB49!important}body.in .brandrow{display:none!important}body.in .ree-dl{margin:0!important;padding:2px 18px 14px!important;font-size:14px;line-height:1.45;color:#CED9EF}body.in .ree-dl b{color:#EFBB49;font-weight:600}body.in :is(.plan,footer){background:none!important;border-top:1px solid rgba(206,217,239,.24)!important}body.in .plan .rev{background:rgba(255,255,255,.06)!important;border:0!important;border-radius:22px!important}body.in :is(.cbtn,.addr button,.seenbtn){border-radius:999px!important}";
 function name(a){if(a.hasAttribute("data-name"))return a.getAttribute("data-name");var li=a.closest(".rm li"),n=li&&$("b",li),t=a.textContent.trim();if(a.closest(".jc"))return $("h2",a.closest(".jc")).textContent;
 if(a.classList.contains("rv"))t="Homework review";if(/Fix File/.test(t))t="Fix File";if(a.classList.contains("row"))t=$(".wk",a)?$(".wk",a).textContent:t;return t+(n&&n.textContent?" "+n.textContent:"")}
 function road(a){return a.closest(".jc")&&$('.w1 a[href="'+a.getAttribute("href")+'"]'+(a.hasAttribute("data-rv")?'[data-rv="'+a.getAttribute("data-rv")+'"]':""))||a}
@@ -334,6 +335,10 @@ var door=d&&d.getElementById("staticrypt_content");if(door&&!door.classList.cont
 if(n>400){$(".ub p",o.s).innerHTML='<a target="_blank" rel="noopener">Open it on its own page</a>';$(".ub p a",o.s).href=o.a.href;return}
 setTimeout(function(){wait(o,n+1)},n<60?50:250)}
 function fit(o,d){if(d.getElementById("ree-in"))return;var w=o.f.contentWindow,c=d.createElement("style");c.id="ree-in";c.textContent=CSS;d.head.appendChild(c);d.documentElement.setAttribute("data-theme","dark");
+/* the same line as on the page: until when, and it moves with the class */
+var H=o.a.getAttribute("href").split("/").pop(),hc=$('.jc[data-hw="'+H+'"][data-dl][data-rev="0"]'),ht=d.querySelector(".top");
+if(hc&&ht&&!o.a.hasAttribute("data-rv")){var ln=d.createElement("p");ln.className="ree-dl";ht.append(ln);
+var say=function(){if(now!==o)return clearInterval(tm);ln.textContent="";[].forEach.call($("p",hc).childNodes,function(x){ln.append(x.nodeName==="BR"?" \u00b7 ":x.nodeName==="#text"?x.data.replace(ln.childNodes.length?"Your answers are sent":"\u0000","sent"):d.importNode(x,true))})},tm=setInterval(say,15e3);say()}
 var size=function(){var h=Math.ceil(d.body.getBoundingClientRect().height);if(h&&Math.abs(h-(o.h||0))>1){o.h=h;o.f.style.height=h+"px"}};
 o.ro&&o.ro.disconnect();o.ro=new w.ResizeObserver(size);o.ro.observe(d.body);size();d.body.classList.add("in");o.s.classList.add("ok");
 w.scrollTo=function(){if(o.live)top(o.s)};setTimeout(function(){o.live=true},400);                      /* Next and Back start at the top of the new part */
@@ -826,7 +831,7 @@ if(next){var z=c.getAttribute("data-z"),o={weekday:"short",month:"short",day:"nu
 var D=next.toLocaleDateString("en-US",o),T=next.toLocaleTimeString("en-US",t);if(D===now.toLocaleDateString("en-US",o))D="Today";$("p",c).textContent=D+" \\u00b7 "+T;
 if(J){$("small",J).innerHTML="";$("small",J).append(D,document.createElement("br"),T)}
 /* the classroom door: in the last hour the step is the class, with one line that counts down */
-var m=Math.ceil((next-now)/6e4);if(IN&&m<=60)$("p",c).append(document.createElement("br"),m>0?"Your class starts in "+m+(m===1?" minute":" minutes"):"Your class has started")}}
+var m=Math.ceil((next-now)/6e4);if(IN&&m<=60)$("p",c).append(document.createElement("br"),m>0?"Your class starts in "+m+(m===1?" minute":" minutes"):"Your class has started")/*bar*/}}
 dates();
 var f=h&&h.getAttribute("data-hw"),rev=h&&h.getAttribute("data-rev")==="1",sent=h&&!rev&&get("ree-sent:"+f),cur=$(".rm .cur");
 /* the one step for now */
@@ -847,10 +852,10 @@ var dl=null,DH=h&&!rev&&+h.getAttribute("data-dl"),cz=c&&c.getAttribute("data-z"
 /* the day a homework was made and the day of a class are Bianca's days (as on the board); what the student reads is in their own time */
 function bday(x){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Vancouver",year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
 function day(x){return new Intl.DateTimeFormat("en-CA",{timeZone:cz,year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
-function deadline(){dl=null;if(!DH||!c)return;var made=h.getAttribute("data-made"),due=h.getAttribute("data-due"),was=due&&bday(new Date(new Date(due+"T20:00:00Z").getTime()+864e5)),
+function deadline(){dl=null;if(!DH||!c)return;var FX=h.getAttribute("data-done");var made=h.getAttribute("data-made"),due=h.getAttribute("data-due"),was=due&&bday(new Date(new Date(due+"T20:00:00Z").getTime()+864e5)),
 L=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).sort(function(a,b){return a-b}),k=L.filter(function(x){return bday(x)>made})[0];
-if(!k||was&&was<bday(now)&&bday(k)>was){try{localStorage.removeItem("ree-dl:"+f)}catch(x){}return}                /* its class is already over */
-dl=new Date(k-(k-new Date(made+"T20:00:00Z")<48*36e5?DH/2:DH)*36e5);
+if(!FX)if(!k||was&&was<bday(now)&&bday(k)>was){try{localStorage.removeItem("ree-dl:"+f)}catch(x){}return}                /* its class is already over */
+dl=FX?new Date(FX):new Date(k-(k-new Date(made+"T20:00:00Z")<48*36e5?DH/2:DH)*36e5);   /* data-done: the class was moved after the homework went to Bianca, so it stays closed */
 try{localStorage.setItem("ree-dl:"+f,String(+dl))}catch(x){}
 var t=dl.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:cz}).replace(":00",""),n=Math.round((new Date(day(dl))-new Date(day(now)))/864e5),p=$("p",h),
 d=dl.toLocaleDateString("en-US",n<7?{weekday:"long",timeZone:cz}:{weekday:"short",month:"short",day:"numeric",timeZone:cz});p.className="";
@@ -935,7 +940,53 @@ def deadline_attrs(st, c):
     if not st.get("deadline"):
         return ""
     m = re.search(r'"date":\s*"([A-Z][a-z]+ \d{1,2}, \d{4})"', homework_source(c))
-    return f' data-dl="{DEADLINE_HOURS}" data-made="{datetime.datetime.strptime(m[1], "%B %d, %Y"):%Y-%m-%d}"' if m else ""
+    if not m:
+        return ""
+    made = f'{datetime.datetime.strptime(m[1], "%B %d, %Y"):%Y-%m-%d}'
+    done = deadline_was(st, c, made)
+    return f' data-dl="{DEADLINE_HOURS}" data-made="{made}"' + (f' data-done="{done}"' if done else "")
+
+
+def deadline_was(st, c, made):
+    """A class that is moved after the homework went to Bianca does not open the deadline again (Bianca, Dec 29, 2026: "It's done and would need to be done anyway").
+    The page that is online still knows the class before the move: when its deadline had passed, the new page keeps that moment. "" = the deadline follows the class."""
+    old = WAS.get(st.get("slug"), "")
+    card = re.search(rf'data-hw="{re.escape(html.escape(c["href"].split("/")[-1]))}"[^>]*', old)
+    if not card or f'data-made="{made}"' not in card[0]:
+        return ""
+    kept = re.search(r'data-done="([^"]+)"', card[0])
+    if kept:
+        return kept[1]
+    dates = re.search(r'data-t="([^"]*)" data-ts="([^"]*)"', old)
+    utc, here = datetime.timezone.utc, datetime.timezone(datetime.timedelta(hours=-7))  # Bianca's day, as in the page's script
+    classes = lambda *x: sorted({datetime.datetime.fromisoformat(d) for d in " ".join(x).split()})
+    mine = lambda L: next((d for d in L if f"{d.astimezone(here):%Y-%m-%d}" > made), None)
+    k = mine(classes(*dates.groups())) if dates else None
+    new = classes(st.get("next_class") or "", *(st.get("upcoming_classes") or []))
+    if not k or k in new or datetime.datetime.now(utc) > k:  # nothing moved, or the class is over
+        return ""
+    short = k - datetime.datetime.fromisoformat(made + "T20:00:00+00:00") < datetime.timedelta(hours=48)
+    dl = k - datetime.timedelta(hours=DEADLINE_HOURS / 2 if short else DEADLINE_HOURS)
+    return dl.astimezone(utc).strftime("%Y-%m-%dT%H:%M:%SZ") if dl <= datetime.datetime.now(utc) else ""
+
+
+def move_limit():
+    """Website students move their own classes on Wix. How long before class is read from the booking rules there, never typed in (kept in private/site_rules.json for when Wix can't be reached)."""
+    global MOVE
+    if MOVE is None:
+        f = f"{ROOT}/private/site_rules.json"
+        try:
+            call = lambda u, b, h={}: json.load(urllib.request.urlopen(urllib.request.Request("https://www.wixapis.com/" + u, json.dumps(b).encode(), {"Content-Type": "application/json", **h}), timeout=15))
+            t = call("oauth2/token", {"clientId": "eb0006da-0798-43d4-9972-f524910bbf35", "grantType": "anonymous"})["access_token"]
+            R = [(x["name"], x["bookingPolicy"]["reschedulePolicy"]) for x in call("bookings/v2/services/query", {"query": {}}, {"Authorization": t})["services"]]
+            mins = lambda word: max([r["latestRescheduleInMinutes"] if r.get("limitLatestReschedule") else 0 for n, r in R if word in n and r.get("enabled")], default=None)
+            MOVE = {"cycle": mins("Cycle"), "saturday": mins("Saturday")}
+        except Exception:
+            MOVE = json.load(open(f, encoding="utf-8")) if os.path.exists(f) else {}
+    return MOVE
+
+
+MOVE, WAS = None, {}
 
 
 def due_of(src):
@@ -1112,7 +1163,13 @@ def glass_page(st, who, prog, steps, road, lines, rest, over):
     js = CALM_JS
     a, b = js.index("/* the buttons on the front"), js.index("addEventListener(\"pageshow\"")
     js = js[:a] + GLASS_JS + js[b:]
-    for x, y in ((';$("small",J).append(D,document.createElement("br"),T)', ';$("small",J).append(D+", "+T)'), ('.replace(":00",""),n=', '.replace(":00","").replace(" ","\\u00a0"),n='), ('if(cur)cur.className="done"', 'if(cur)cur.classList.replace("cur","done")'),
+    if ' data-mv="' in steps:  # under the class time, and on the front all week: the Schedule line opens the same page
+        steps = re.sub(r'(<section[^>]*data-mv=.*?</p>|<div class="jc"[^>]*data-mv=.*?</p>)', rf'\1<a class="mv" href="{SITE_AREA}" target="_blank" rel="noopener" hidden></a>', steps, count=1, flags=re.S)
+    for x, y in ((';$("small",J).append(D,document.createElement("br"),T)', ';$("small",J).append(D+", "+T)'), ('/*bar*/}}', """;
+if(J)J.classList.toggle("soon",m<=60);if(J&&m<=60)$("small",J).textContent=m>0?"Starts in "+m+" min":"Class has started";
+/* website students move their own classes: until when, from the booking rules on Wix */
+var mv=c.getAttribute("data-mv");if(mv!==null){var sat=new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"America/Vancouver"}).format(next)==="Sat",u=new Date(next-6e4*(sat?c.getAttribute("data-mvs"):mv)),a=$(".mv");
+if(a){a.hidden=u<=now;var ud=u.toLocaleDateString("en-US",o),cd=next.toLocaleDateString("en-US",o);a.textContent="Need to move it? You can until "+u.toLocaleTimeString("en-US",t)+(ud===cd?"":", "+ud)+(sat?"":", to another time the same week")}}}}"""), ('.replace(":00",""),n=', '.replace(":00","").replace(" ","\\u00a0"),n='), ('if(cur)cur.className="done"', 'if(cur)cur.classList.replace("cur","done")'),
                  ("if(J)J.hidden=N===c}", 'if(J)J.classList.toggle("noj",N===c)}'), ("tick();word()};addEventListener", "tick();word();gold()};addEventListener"),
                  ('if(N===h&&rev){var r=$(".rm li[data-l] .rv");if(r)r.classList.add("nw")}\nif(N===c||N===alt){var p=$(".rm [data-push]");if(p)p.className="cur"}',
                   'function gold(){if(N===h&&rev){var r=$(".rm .k-rv[data-l]");if(r)r.classList.add("cur")}\nif(N===c||N===alt){var p=$(".rm [data-push]");if(p&&!$(".rm .k-hw.cur")){p.classList.remove("next");p.classList.add("cur");for(var w=p.closest(".w1");w;w=w.previousElementSibling)w.classList.add("lit")}}}gold();')):
@@ -1207,9 +1264,11 @@ def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
     if dates or (not over and (st.get("meet") or not latest)):
         n = week + 1
         z = f' data-z="{e(st["tz"])}"' if st.get("tz") else ""
+        r = move_limit() if st.get("site") and st.get("inside") else {}
+        mv = f' data-mv="{r["cycle"]}" data-mvs="{r.get("saturday") or r["cycle"]}"' if r.get("cycle") is not None else ""
         out += step_card(ses(n) if n <= total + 2 and not over else "", "Production Push" if total < n <= total + 2 and not over else "Next class", "" if latest else "Your first homework appears here after it",
                          "Join" if st.get("meet") else "", f"../../exercises/meet-{st['id']}.html" if st.get("meet") else "",
-                         attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}')
+                         attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}{mv}')
     if over:
         out += step_card(ses(min(week, total + 2)), *(("You did it!", LOVE) if st.get("inside") else ("Your picture is complete", "")), "Share", opens="rest" if sharing else "share", attrs=" data-end")
     return f'<div class="steps">{out}</div>'
@@ -1242,6 +1301,11 @@ def roadmap(bywk, latest, total, week, fix, over, sharing, inside=False):
     return f'<main class="rm"><h2>Your roadmap</h2><ol>{out}</ol></main>'
 
 
+if os.path.isdir(f"{ROOT}/s"):  # the pages as they are online, for deadline_was
+    for _d in os.listdir(f"{ROOT}/s"):
+        _p = f"{ROOT}/s/{_d}/index.html"
+        if os.path.exists(_p):
+            WAS[_d] = open(_p, encoding="utf-8").read()
 shutil.rmtree(f"{ROOT}/s", ignore_errors=True)
 for st in ACTIVE:
     if st.get("members"):
