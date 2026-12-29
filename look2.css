@@ -250,70 +250,96 @@ background:var(--top);color:var(--top-ink);overflow-x:clip}
 .calm .rm .shr .bt{min-width:135px;background:var(--glass);border-color:var(--glass);color:#fff;font:inherit;font-weight:800;line-height:28px;cursor:pointer}
 .calm .rest .desc a{color:var(--top-soft)}.calm .rm .end:has(.shr){align-items:flex-start}
 
-/* ---------- one design (Bianca, Dec 29, 2026: "everything looks a bit like a sticker", "it doesn't feel elevated and very cohesive"), for pages with everything inside ----------
-   As on the website: words stand on the navy itself, big and calm. No boxes. One gold button at a time, everything else is a thin outline or plain words, parts are
-   divided by one hairline and by space, never by a panel */
-[data-ree~="hub"] body.calm[data-inside]{--hair:rgba(206,217,239,.16);--glass:transparent;--card:transparent;--panel:transparent;--border:var(--hair)}
-.calm[data-inside] :is(.topp,.rm,.tools,.rest){padding-left:28px;padding-right:28px}
-.calm[data-inside] .topbar img{width:48px}
-.calm[data-inside] .joinbar a{background:none;box-shadow:inset 0 0 0 1.5px var(--ceil);color:var(--ceil)}
-.calm[data-inside] .joinbar small{font-weight:500;color:var(--top-soft)}
-.flc.real{margin-top:52px!important}
-.flc.real .flc-n{font-size:92px;line-height:.9;letter-spacing:-.045em}
-.flc.real .flc-l{margin-top:14px;font-size:18px;font-weight:700}.flc.real .flc-l i{display:block;margin-top:2px;font-style:normal;font-weight:500;color:var(--top-soft)}
-.flc.real .flc-m{height:168px;margin-top:-6px}
-.f-nx{fill:#fff;fill-opacity:.16}.f-lt{fill:#fff;fill-opacity:.07}.f-fp{fill:#EFBB49;fill-opacity:.7}.f-fl{fill:#EFBB49;fill-opacity:.32}
-.flc.real .flc-cl{stroke-width:1.5px}
-.calm[data-inside] .steps{margin:56px 0 0}
-.calm[data-inside] .jc{padding:0;border-radius:0}
-.calm[data-inside] .jc small{font-weight:500}
-.calm[data-inside] .jc h2{margin-top:8px;font-size:40px;line-height:1.08;letter-spacing:-.035em}
-.calm[data-inside] .jc p{margin-top:10px;font-size:17px;line-height:1.5}
-.calm[data-inside] .jc p b{display:inline-block;color:var(--ceil);font-size:22px;letter-spacing:-.02em;line-height:1.3}.calm[data-inside] .jc p.hot{font-size:22px;letter-spacing:-.02em;line-height:1.3}
-.calm[data-inside] .jc :is(a,button){display:inline-flex;width:auto;min-width:148px;min-height:54px;margin-top:26px;padding:0 32px}
-.calm[data-inside] .tools{padding-top:52px}
-.calm[data-inside] .tb{justify-content:flex-start;gap:0 28px;border-top:1px solid var(--hair);padding-top:10px}
-.calm[data-inside] .tb button{padding:0;border:0;border-radius:0;font-size:16px;font-weight:700;background:none!important}
-.calm[data-inside] .tb button[aria-expanded="true"]:not(.fold){color:var(--ceil)}
-.calm[data-inside] .tb .fold{margin-left:auto;padding:0 4px}
-.calm[data-inside] .rm{padding-top:64px;padding-bottom:0}
-.calm[data-inside] .rm h2,.calm[data-inside] .rest h2{font-size:28px!important;font-weight:800;letter-spacing:-.03em;line-height:1.15}
-.calm[data-inside] .rm h2{margin-bottom:14px}
-.calm[data-inside] .rm li{grid-template-columns:28px 1fr;gap:16px;min-height:68px;margin:0;border-top:1px solid var(--hair)}
-.calm[data-inside] .rm li:first-child{border-top:0}
-.calm[data-inside] .rm li::before{display:none}
-.calm[data-inside] .rm b,.calm[data-inside] .rm .done b,.calm[data-inside] .rm .cur b{width:auto;height:auto;display:block;border:0;background:none;box-shadow:none;color:var(--top-soft);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
-.calm[data-inside] .rm .cur b{color:var(--ceil)}.calm[data-inside] .rm li:not(.done,.cur) b{color:var(--top-dim)}
-.calm[data-inside] .rm li>div{justify-content:space-between}
-.calm[data-inside] .rm .hw,.calm[data-inside] .rm .end .hw{padding:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
-.calm[data-inside] .rm .done .hw{font-weight:700}
-.calm[data-inside] .rm .bt{min-width:0;min-height:44px;padding:7px 20px;border:1.5px solid rgba(206,217,239,.38);background:none!important;font-size:16px!important}
-.calm[data-inside] .rm li:not(.done,.cur,.end) .bt{min-height:0;padding:0;border:0;font-weight:500}
-.calm[data-inside] .rm .cur .bt{border-color:var(--ceil);color:var(--ceil)}
-.calm[data-inside] .rm .hw.no{font-weight:500;color:var(--top-soft)}
-.calm[data-inside] .rm .rv{align-items:center;gap:10px;font-size:15px}
-.calm[data-inside] .rm .rv span,.calm[data-inside] .rm .rv.on span,.calm[data-inside] .rm .rv.nw span{padding:0;border:0;background:none;font-weight:500}
-.calm[data-inside] .rm .rv.on span{color:#fff;font-weight:700}.calm[data-inside] .rm .rv.nw span{color:var(--ceil)}
-.calm[data-inside] .rm .rv i{width:34px;height:34px;border:0}.calm[data-inside] .rm .rv:not(.on) i{display:none}.calm[data-inside] .rm .rv.on i{border:0}
-.calm[data-inside] .rm .end:has(.shr){padding:22px 0}.calm[data-inside] .rm .shr{gap:14px;font-size:18px;font-weight:700}
-.calm[data-inside] .rm .end{grid-template-columns:1fr}.calm[data-inside] .rm .end>b{display:none}
-.calm[data-inside] .rest{padding-top:52px}
-.calm[data-inside]{overflow-x:clip}.calm[data-inside] .rest .btns{justify-content:flex-start}
-.calm[data-inside] .rest>*{border-top:1px solid var(--hair);margin:0!important;padding:26px 0}.calm[data-inside] .rest>:is(script,style){display:none}
-.calm[data-inside] .rest>.sec+*{border-top:0;padding-top:0}.calm[data-inside] .rest>.sec{padding-bottom:12px}
-.calm[data-inside] .rest h2{font-size:22px!important}
-.calm[data-inside] details.arch summary{padding:0;background:none;border:0}
-.calm[data-inside] .row{padding:16px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}.calm[data-inside] .row+.row{border-top:1px solid var(--hair)!important}
-.calm[data-inside] .row .badge{display:none}.calm[data-inside] .row .wk{margin-right:auto}
-.calm[data-inside] .inst{padding:26px 0;background:none!important;border-radius:0;box-shadow:none}
-.calm[data-inside] :is(.fixcard,.paybar){padding:8px 0 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
-.calm[data-inside] .fc-eye{display:none}
-.calm[data-inside] .shw h2{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.15;margin:14px 0 6px}
-.calm[data-inside] .shx{padding:24px 0}.calm[data-inside] .shx+.shx{border-top:1px solid var(--hair)}
-.calm[data-inside] .shx h3{font-size:20px;font-weight:800;letter-spacing:-.02em}.calm[data-inside] .shx p{margin:6px 0 18px;font-size:16px;line-height:1.5;color:var(--top-soft)}.calm[data-inside] .shx p b{color:#fff}
-.calm[data-inside] .ob,.calm[data-inside] .fc-go{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:48px;padding:0 24px;border:1.5px solid var(--ceil);border-radius:999px;background:none;color:var(--ceil);font-size:16px;font-weight:700;text-decoration:none}
-.calm[data-inside] .unf .uh::before,.calm[data-inside] .unf .ub{border-radius:0;background:var(--top)}
-.calm[data-inside] .unf .uh{border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);padding:0 28px;min-height:60px;font-size:18px;letter-spacing:-.01em}
-.calm[data-inside] .rm li.unf{margin:0 0 24px calc(50% - min(50vw,360px))}
-.calm[data-inside] .fixcard a.fc-go{display:inline-flex;margin-top:16px;color:var(--ceil);background:none;font-weight:700}
-.calm[data-inside] .paybar :is(summary,.more){padding-left:0;padding-right:0}.calm[data-inside] .paybar summary i{display:none}
+/* ---------- the clear glass page, for pages with everything inside ("inside" in private/students.json) ----------
+   Bianca, Dec 29, 2026: "I think I actually like the calmest one the best, but I do like that glassy top bar on the second one". Drawings: /mnt/project-files/student-layout/three-glass.
+   The number and the mountain stand clear on the navy, never under glass ("I don't really like when the glass covers the progress"): the sheet starts below them, and the top
+   bar scrolls away with them and floats only once they are out of sight. The sheet carries everything else: the step for now, the road, the lines that open in place. The blur is only on the
+   top bar, so it stays smooth on any phone. The road: every step by name, gray until it is reached. */
+[data-ree~="hub"] body.calm[data-inside]{--sheet:#39476C;--open:#435073;--hair:rgba(255,255,255,.3);--gray:#B4C0DA;--m:28px;--glass:var(--open);--card:transparent;--panel:transparent;--border:rgba(206,217,239,.18);background:var(--sheet)}
+.calm[data-inside]{overflow-x:clip}
+.calm[data-inside] .topbar{position:absolute;top:8px;left:0;right:0;z-index:20;align-items:center;justify-content:space-between;box-sizing:border-box;width:calc(100% - 20px);max-width:460px;min-height:78px;margin:0 auto;padding:10px 12px 10px 20px;border-radius:39px;
+background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06)),rgba(48,61,97,.84);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.16),inset -1px 0 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(255,255,255,.22),inset 0 14px 22px -14px rgba(255,255,255,.35),0 16px 34px -14px rgba(18,24,42,.6);}
+.calm[data-inside] .topbar.fl{position:fixed;animation:barin .4s cubic-bezier(.3,0,.1,1)}@keyframes barin{from{transform:translateY(-130%)}}
+.calm[data-inside].busy .topbar.fl{transform:translateY(-130%);visibility:hidden}
+.calm[data-inside] .topbar img{width:40px;margin:0}
+.calm[data-inside] .joinbar{gap:14px;min-width:0}
+.calm[data-inside] .joinbar small{font-size:14px;font-weight:400;color:var(--top-soft);white-space:nowrap}
+.calm[data-inside] .joinbar a{white-space:nowrap;min-height:46px;padding:0 20px;font-weight:600;color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 0 0 1px rgba(255,255,255,.16)}
+.calm[data-inside] .joinbar.noj{padding-right:12px}.calm[data-inside] .joinbar.noj a{display:none}
+/* the number and the mountain, on the navy */
+.calm[data-inside] .topp{max-width:none;padding:138px 0 0;background:var(--top)}
+.calm[data-inside] .flc{margin:0}
+.flc.real .flc-n,.flc.real .flc-l{max-width:430px;margin-left:auto;margin-right:auto;padding:0 28px;box-sizing:border-box}
+.flc.real .flc-n{font-size:112px;font-weight:500;line-height:1;letter-spacing:-.05em;text-indent:-6px}.flc.real .flc-n.off{opacity:1}
+.flc.real .flc-l{margin-top:10px;font-size:18px;font-weight:400;line-height:1.5}.flc.real .flc-l i{display:block;font-style:normal;color:var(--top-soft)}
+.flc.real .flc-m{width:100%;height:270px;margin:-56px 0 0}
+.flc.real .flc-m svg{overflow:hidden}
+.f-all{fill:#3F4E75}.f-nx{fill:#fff;fill-opacity:.035}.f-lt{fill:#fff;fill-opacity:.05}.f-fp{fill:#EFBB49;fill-opacity:.78}.f-fl{fill:#EFBB49;fill-opacity:.4}
+.flc.real .flc-cl{stroke-width:2px}.flc.none .flc-cl{stroke:#7081AB}
+/* the sheet */
+.calm .sheet{position:relative;padding:52px 0 48px;border-top:1px solid rgba(255,255,255,.45);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 90px),var(--sheet)}
+.calm[data-inside] :is(.steps,.rm,.tools,.rest){box-sizing:border-box;width:100%;max-width:430px;margin:0 auto;padding:0 var(--m)}
+.calm[data-inside] .jc{padding:0;border-radius:0;background:none}
+.calm[data-inside] .jc small{font-size:15px;font-weight:400}
+.calm[data-inside] .jc h2{margin-top:6px;font-size:38px;font-weight:500;line-height:1.15;letter-spacing:-.025em}
+.calm[data-inside] .jc p{margin-top:8px;font-size:17px;line-height:1.55}
+.calm[data-inside] .jc p b{display:inline-block;color:var(--ceil);font-size:20px;font-weight:600;letter-spacing:-.01em;line-height:1.4}.calm[data-inside] .jc p.hot{font-size:20px;font-weight:600;line-height:1.4}
+.calm[data-inside] .jc :is(a,button){display:inline-flex;width:auto;min-height:52px;margin-top:26px;padding:0 28px;font-size:16px;font-weight:600}
+.calm[data-inside] :is(.rm h2,.shw h2,.in .sec h2){font-size:28px!important;font-weight:500;letter-spacing:-.02em;line-height:1.2}
+.calm[data-inside] :is(h1,h2,h3){font-weight:500!important}
+/* the road */
+.calm[data-inside] .rm{padding:64px 0 0}.calm[data-inside] .rm h2{margin:0 0 26px;padding:0 var(--m)}
+.calm[data-inside] .rd{max-width:462px;margin:0 auto;padding:0 var(--m)}
+.calm .w1{position:relative;display:grid;grid-template-columns:1fr 124px;align-items:center;height:56px;padding-left:64px}
+.calm .w1 em{position:absolute;left:0;top:0;bottom:0;box-sizing:border-box;width:44px;font-style:normal;background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 45%,rgba(255,255,255,.13));border:solid rgba(255,255,255,.28);border-width:0 1px}
+.calm .w1 em.t0{border-top-width:1px;border-radius:22px 22px 0 0}.calm .w1 em.t1{border-bottom-width:1px;border-radius:0 0 22px 22px}
+.calm .w1.lit em::before{content:"";position:absolute;inset:0 -1px -.5px;background:linear-gradient(90deg,#F6CF78,#EFBB49 45%,#E3AE3C)}
+.calm .w1.lit em.t0::before{top:-1px;border-radius:22px 22px 0 0}.calm .w1.lit:not(:has(~ .w1.lit)) em::before{border-bottom-left-radius:22px;border-bottom-right-radius:22px}.calm .w1.lit:not(:has(~ .w1.lit)) em.t0::before{border-radius:22px}
+.calm[data-inside] .rm .w1 em b{position:absolute;inset:0;display:grid;place-items:center;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:15px;font-weight:500;color:var(--gray)}.calm[data-inside] .rm .w1.lit em b{color:#2B3656;font-weight:600}
+.calm .nd{-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:12px;box-sizing:border-box;height:100%;margin:0;padding:0;border:0;background:none;color:#fff;font-size:17px;font-weight:400;line-height:1.2;text-align:left;text-decoration:none;white-space:nowrap}
+.calm .nd:not(.k-rv,.k-hw){grid-column:1/3}
+.calm .nd i{display:none}.calm .nd.k-rv i{display:block;flex:none;width:30px;height:30px;border-radius:50%;background:#fff center/cover}.calm .nd.k-rv.past i{filter:grayscale(1);opacity:.62}
+.calm .nd.next{color:var(--gray)}.calm .nd.k-rv.next i{background:#4B5A86;box-shadow:inset 0 0 0 1px #7081AB}
+.calm .nd.cur{color:var(--ceil);font-weight:600}.calm .nd.k-rv.cur i{box-shadow:0 0 0 3px var(--sheet),0 0 0 5px var(--ceil)}
+.calm .nd.next.sel{color:#fff}.calm .nd:focus-visible{outline-offset:-4px;border-radius:14px}
+/* what opens on the road opens under its own row; one line about a gray step keeps the bar running beside it */
+.calm .rd .say{position:relative}.calm .rd .say::after{content:"";position:absolute;left:0;top:0;bottom:0;box-sizing:border-box;width:44px;background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 45%,rgba(255,255,255,.13));border:solid rgba(255,255,255,.28);border-width:0 1px}
+.calm .rd .say:has(~ .w1.lit)::after{background:linear-gradient(90deg,#F6CF78,#EFBB49 45%,#E3AE3C);border-color:transparent}.calm .rd .w1:not(:has(em))+.say::after,.calm .rd .w1:has(em.t1)+.say::after{display:none}
+.calm .say{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.3,0,.1,1)}.calm .say.open{grid-template-rows:1fr}
+.calm .say>div{overflow:hidden;min-height:0}.calm .say p{padding:4px 8px 18px 64px;font-size:16px;line-height:1.5;color:#fff;opacity:0;transition:opacity .3s}.calm .say.open p{opacity:1}
+/* homework, review and Fix File, opened */
+.calm[data-inside] .unf{box-sizing:border-box;width:auto;margin:0 0 20px;padding:0}
+.calm[data-inside] .tools>.unf{margin:14px 12px 24px}.calm .ro:has(+.unf){display:none}.calm[data-inside] .in .unf{margin:10px -20px 20px}
+.calm[data-inside] .sheet>.unf{max-width:406px;margin:28px auto 0;width:calc(100% - 24px)}
+.calm[data-inside] .rd .unf{margin:8px calc(12px - var(--m)) 20px}
+.calm[data-inside] .unf .uh{top:0;z-index:5;min-height:60px;padding:0 18px;border-radius:30px 30px 0 0;background:var(--open);box-shadow:inset 0 1px 0 var(--hair);font-size:18px;font-weight:400;letter-spacing:0}
+.calm[data-inside] .unf .uh::before{display:none}
+.calm[data-inside] .unf .uh i{font-size:0;gap:0}.calm[data-inside] .unf .uh i::after{width:9px;height:9px;border-width:1.6px 0 0 1.6px;margin:6px 4px 0 0}
+.calm[data-inside] .unf .ub{border-radius:0 0 30px 30px;background:var(--open)}
+/* the lines that open in place */
+.calm[data-inside] .tools{padding:44px 0 0}
+.calm .ro>:is(a,button){display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:64px;margin:0;padding:0 var(--m);border:0;background:none;color:#fff;font-size:18px;font-weight:400;text-align:left;text-decoration:none}
+.calm .ro .v{margin-left:auto;font-size:15px;color:var(--top-soft);white-space:nowrap}.calm .ro .due .v{color:var(--ceil);font-weight:600}.calm .ro .due .v::before{content:"";display:inline-block;width:9px;height:9px;margin-right:9px;border-radius:50%;background:var(--ceil)}
+.calm .cv{width:20px;flex:none;fill:none;stroke:var(--top-soft);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .45s cubic-bezier(.3,0,.1,1)}.calm [aria-expanded="true"]>.cv{transform:rotate(180deg)}
+.calm .pn{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.3,0,.1,1)}.calm .pn.open{grid-template-rows:1fr}
+.calm .pn>div{min-height:0;overflow:hidden;overflow:clip}
+.calm .pn .in{margin:4px 12px 20px;padding:22px 20px 26px;border-radius:30px;background:var(--open);box-shadow:inset 0 1px 0 var(--hair);opacity:0;transition:opacity .3s}.calm .pn.open .in{opacity:1}
+.calm .in>.sec:first-child{display:none}.calm .in>*{margin-top:0!important}
+.calm[data-inside] :is(.fixcard,.paybar,.sitebk,.hero-card,.tform){margin:0;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
+.calm[data-inside] .paybar summary{display:none}.calm[data-inside] .paybar .more{padding:0;border:0}
+.calm[data-inside] .paybar :is(b,h4){font-weight:500!important}.calm[data-inside] .paybar :is(.ptiles>div,.prow){background:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important;border:0!important}
+.calm[data-inside] .paybar .prow{border-top:1px solid var(--border)!important;padding-top:12px!important;padding-bottom:12px!important}
+.calm[data-inside] .paybar:not([data-pay]) details::after{content:"You pay on Preply.";font-size:17px}
+.calm[data-inside] .shw h2{margin:0 0 4px;font-size:24px!important}
+.calm[data-inside] .shx{padding:20px 0 0}.calm[data-inside] .shx+.shx{margin-top:24px;border-top:1px solid var(--border)}
+.calm[data-inside] .shx h3{font-size:18px;font-weight:500;letter-spacing:-.01em}.calm[data-inside] .shx p{margin:6px 0 0;font-size:16px;line-height:1.5;color:var(--top-soft)}
+.calm[data-inside] :is(.ob,.fc-go,.pn .btn){display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:48px;margin-top:18px;padding:0 24px;border:0;border-radius:999px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 var(--hair);color:#fff;font-size:16px;font-weight:600;text-decoration:none}
+.calm[data-inside] .row{padding:14px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}.calm[data-inside] .row+.row{border-top:1px solid var(--border)!important}
+.calm[data-inside] .row .badge{display:none}.calm[data-inside] .row .wk{margin-right:auto;font-size:17px;font-weight:400}.calm[data-inside] .row .sub{font-size:15px}
+.calm[data-inside] .rest{padding-top:28px}.calm[data-inside] .rest h2{font-size:18px!important;font-weight:400}.calm[data-inside] .rest .sec{margin:0 0 6px}
+.calm[data-inside] .rest .desc a{color:var(--top-soft)}
+.calm[data-inside] .inst{margin:20px 0 0;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none}.calm[data-inside] .inst b{font-weight:500}
+@media(max-width:374px){.calm[data-inside]{--m:20px}.calm[data-inside] .topbar{padding-left:16px}.calm[data-inside] .topbar img{width:36px}.calm[data-inside] .joinbar{gap:8px}.calm[data-inside] .joinbar small{font-size:12px}.calm[data-inside] .joinbar a{padding:0 14px;font-size:14px}
+.flc.real .flc-n{font-size:100px}.flc.real .flc-n,.flc.real .flc-l{padding:0 20px}.calm .w1{grid-template-columns:1fr 104px;padding-left:58px}.calm .nd{font-size:16px;gap:10px}.calm .ro .v{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.calm[data-inside] *{transition:none!important;animation:none!important}}
