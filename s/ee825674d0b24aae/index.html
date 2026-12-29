@@ -694,11 +694,10 @@ function make(){if(logo.complete&&logo.naturalWidth)draw()}
 function draw(){var W=1080,H=1920,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),G="#EFBB49",Q="#CED9EF";
 function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>120?"-0.035em":"0px";x.fillText(s,px||96,y)}
 x.fillStyle="#2B3656";x.fillRect(0,0,W,H);x.drawImage(logo,96,250,132,132*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
-var N="#2B3656",y=D.kinds?1185:900,b=function(l,r,w,h,o,f){x.fillStyle=f;x.beginPath();x.roundRect(l,r,w,h,o);x.fill()};
-t(String(D.num||D.all),655,230,800,"#fff",86);t(D.num?"real errors and gaps, fixed":"real errors and gaps I'm fixing",730,52,800);
-if(D.kinds){b(96,782,888,316,28,"#fff");var C=[N,G,"#96A4C0"],K=["grammar patterns","words and expressions","pronunciation fixes"],an=-Math.PI/2,big=Math.max.apply(0,D.kinds);D.kinds.forEach(function(n,i){var L=2*Math.PI*n/D.num,h=868+i*84;
-if(n){x.strokeStyle=C[i];x.lineWidth=40;x.beginPath();x.arc(250,940,92,an+.03,an+Math.max(L-.03,.04));x.stroke()}an+=L;b(404,h-28,26,26,7,C[i]);t(String(n),h,50,800,N,450);t(K[i],h,big>99?32:36,600,N,big>99?566:528)})}
-D.lines.forEach(function(s,i){var h=y+i*74;x.strokeStyle=G;x.lineWidth=7;x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(100,h-14);x.lineTo(113,h-1);x.lineTo(138,h-30);x.stroke();t(s,h,42,600,"#fff",164)});y+=240;x.fillStyle="rgba(206,217,239,.3)";x.fillRect(96,y-44,888,2);y+=36;
+var N="#2B3656",y=D.kinds?1100:900,b=function(l,r,w,h,o,f){x.fillStyle=f;x.beginPath();x.roundRect(l,r,w,h,o);x.fill()};
+t(String(D.num||D.all),680,260,800,"#fff",84);t(D.num?"real errors and gaps, fixed":"real errors and gaps I'm fixing",762,52,800);
+if(D.kinds)D.kinds.forEach(function(n,i){var a=96+i*304;b(a,820,280,180,28,"rgba(255,255,255,.1)");t(String(n),912,78,800,G,a+28);t(["grammar","vocabulary","pronunciation"][i],966,30,600,"#fff",a+28)});
+D.lines.forEach(function(s,i){var h=y+i*74;x.strokeStyle=G;x.lineWidth=7;x.lineCap=x.lineJoin="round";x.beginPath();x.moveTo(100,h-14);x.lineTo(113,h-1);x.lineTo(138,h-30);x.stroke();t(s,h,42,600,"#fff",164)});y+=270;x.fillStyle="rgba(206,217,239,.3)";x.fillRect(96,y-44,888,2);y+=50;
 if(D.code){t("Use my code",y,42,600);var l=96+x.measureText("Use my code").width+24;x.font="800 44px Montserrat, Arial, sans-serif";b(l,y-53,x.measureText(D.code).width+60,76,38,G);t(D.code,y,44,800,N,l+30);t(D.offer,y+72,42,600);y+=144}
 t("realenglisherrors.com",y,42,800,G);
 c.toBlob(function(o){if(o)F.story=new File([o],"my-english-results.png",{type:"image/png"})},"image/png")}
