@@ -980,7 +980,7 @@ def share_two(st, prog, first, line):
            f'<a class="ob" href="https://wa.me/{WHATSAPP}?text={urllib.parse.quote(ASK)}" target="_blank" rel="noopener">Ask me for a code</a>')
     row = lambda k, t, d, b: f'<div class="shx"><h3>{t}</h3><p>{d}</p><button type="button" class="ob" data-share="{k}">{b}</button></div>'
     return (f"<div class=\"shw\" data-s='{e(json.dumps(data), quote=True)}'><h2>{LOVE}</h2>"
-            + row("story", "Please help me grow", "A picture for your social media story. It shows your number, never your errors.", "Share my story")
+            + row("story", "Please help me grow", "A picture to post on your story or anywhere you like. It shows your number, never your errors.", "Share on social media")
             + f'<div class="shx"><h3>Have someone in mind?</h3><p>Ask me for a code, just for them.{" Paste the message to me in our chat." if here else ""}</p><p>{THANKS}</p>{ask}</div>' * (not pre) + "</div>")
 
 
@@ -995,7 +995,7 @@ t(String(D.num||D.all),800,300,800,"#fff",84);t("real errors and gaps",890,52,80
 var top=1050,tall=440,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),K={nx:"rgba(255,255,255,.16)",lt:"rgba(255,255,255,.07)",fp:"rgba(239,187,73,.7)",fl:"rgba(239,187,73,.32)"},q=function(d){var o=new Path2D();o.addPath(new Path2D(d),m);return o};
 D.fills.forEach(function(f){x.fillStyle=K[f[0]];x.fill(q(f[1]))});x.strokeStyle=G;x.lineWidth=5;x.lineJoin="round";x.stroke(q(D.top));
 t("realenglisherrors.com",1610,44,700);
-c.toBlob(function(o){if(o)F.story=new File([o],"my-english-story.png",{type:"image/png"})},"image/png")}
+c.toBlob(function(o){if(o)F.story=new File([o],"my-english-results.png",{type:"image/png"})},"image/png")}
 var ak=P.querySelector("[data-ask]");if(ak)ak.onclick=function(){var o=ak.textContent;if(navigator.clipboard)navigator.clipboard.writeText(D.ask).then(function(){ak.textContent="Copied";setTimeout(function(){ak.textContent=o},2200)},function(){})};
 [].forEach.call(P.querySelectorAll("[data-share]"),function(b){b.onclick=function(){var k=b.getAttribute("data-share"),f=F[k],T=D.story;if(!f)return;
 var say=function(m){var o=b.textContent;b.textContent=m;setTimeout(function(){b.textContent=o},2200)};
