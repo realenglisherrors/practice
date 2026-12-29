@@ -283,6 +283,62 @@ def site_block(st):
             '@media(max-width:600px){.sitebk .btns{flex-direction:column}.sitebk .btn{width:100%}}</style>')
 
 
+def saved_key(st):
+    """What a phone keeps after the password was typed once with "Remember me" (the page-lock tool's own way of saving it). The student's page puts it
+    there itself, so nothing inside asks again. The password is the first name, which this page shows anyway. "" for a student with a secret code."""
+    pw = norm(st.get("meet_pw") or st["name"]).strip()
+    codes = f"{ROOT}/private/codes.txt"
+    if "|" in st.get("meet_pw", "") or (os.path.exists(codes) and re.search(rf"^{re.escape(st['name'])}=", open(codes, encoding="utf-8").read(), re.I | re.M)):
+        return ""
+    salt = json.load(open(f"{ROOT}/.staticrypt.json"))["salt"].encode()
+    for n, h in ((1000, "sha1"), (14000, "sha256"), (585000, "sha256")):
+        pw = hashlib.pbkdf2_hmac(h, pw.encode(), salt, n, 32).hex()
+    return pw
+
+
+# Homework, homework review and Fix File unfold in the page and fold away again (Bianca, Dec 29, 2026: "a one stop place where everything functions within the
+# same page", "not a bunch of links and passwords nonstop", "like collapsible versions of everything but embedded within", "so it functions much more as an app").
+# The page that unfolds is the same locked page as its old link. It is as tall as what is in it, so the student's page does all the scrolling: one scroll, and the keyboard
+# works as on any page. One thing open at a time; the line on top stays in view and folds it away, and so does the phone's back button.
+UNFOLD_JS = """<script>(function(){
+var $=function(q,e){return (e||document).querySelector(q)},B=document.body,KEY=B.getAttribute("data-key"),now=null;
+if(location.search==="?page")return;
+function key(){if(KEY)try{localStorage.setItem("staticrypt_passphrase",KEY)}catch(x){}}key();
+var CSS=".homeline,.homerow,.hw-hero,.rvbar,.rv-start .rvbtn,.hero .logo{display:none!important}.top{position:static!important}.nav{position:static!important;padding-bottom:18px!important}main{padding-bottom:28px!important}html,body{min-height:0!important;height:auto!important;overflow:hidden!important;padding-top:0!important;padding-bottom:0!important}.bar{position:static!important}.toast{bottom:auto!important;top:var(--see,300px)}.cf-box{bottom:auto!important;top:calc(var(--see,600px) - 620px)!important;height:700px}";
+function name(a){var li=a.closest(".rm li"),n=li&&$("b",li),t=a.textContent.trim();if(a.closest(".jc"))return $("h2",a.closest(".jc")).textContent;
+if(a.classList.contains("rv"))t="Homework review";if(/Fix File/.test(t))t="Fix File";if(a.classList.contains("row"))t=$(".wk",a)?$(".wk",a).textContent:t;return t+(n&&n.textContent?" "+n.textContent:"")}
+function place(a){var c=a.closest(".rm li")||a.closest(".jc")&&$(".steps")||a.closest(".fixcard")||a.closest(".row")||a;return c}
+function top(s,smooth){scrollTo({top:Math.max(0,s.getBoundingClientRect().top+scrollY-(smooth?84:0)),behavior:smooth?"smooth":"instant"})}
+function open(a){
+if(now)shut();key();
+var s=document.createElement(a.closest(".rm li")?"li":"div");s.className="unf";
+s.innerHTML='<button type="button" class="uh"><span></span><i>Close</i></button><div class="ub"><p>Opening\u2026</p></div>';$("span",s).textContent=name(a);
+place(a).after(s);var f=document.createElement("iframe");f.title=name(a);f.setAttribute("scrolling","no");f.allow="clipboard-write";f.src=a.href;
+now={a:a,s:s,f:f,live:false,timer:0};a.setAttribute("aria-expanded","true");$(".uh",s).onclick=function(){history.back()};
+f.onload=function(){wait(now&&now.f===f?now:null)};$(".ub",s).appendChild(f);top(s,true)}
+/* the locked page opens itself; then it is fitted into this page. A reload inside (Short / Long) comes through here again */
+function wait(o,n){if(!o||now!==o)return;n=n||0;var d;try{d=o.f.contentDocument}catch(x){}
+if(d&&d.body&&!d.documentElement.classList.contains("staticrypt-html")&&(d.querySelector(".page,.card,main,section")))return fit(o,d);
+var door=d&&d.getElementById("staticrypt_content");if(door&&!door.classList.contains("hidden")){o.f.style.height="620px";o.s.classList.add("ok")}
+if(n>400){$(".ub p",o.s).innerHTML='<a target="_blank" rel="noopener">Open it on its own page</a>';$(".ub p a",o.s).href=o.a.href;return}
+setTimeout(function(){wait(o,n+1)},n<60?50:250)}
+function fit(o,d){if(d.getElementById("ree-in"))return;var w=o.f.contentWindow,c=d.createElement("style");c.id="ree-in";c.textContent=CSS;d.head.appendChild(c);
+var size=function(){var h=Math.ceil(d.body.getBoundingClientRect().height);if(h&&Math.abs(h-(o.h||0))>1){o.h=h;o.f.style.height=h+"px"}};
+o.ro&&o.ro.disconnect();o.ro=new w.ResizeObserver(size);o.ro.observe(d.body);size();o.s.classList.add("ok");
+w.scrollTo=function(){if(o.live)top(o.s)};setTimeout(function(){o.live=true},400);                      /* Next and Back start at the top of the new part */
+new w.MutationObserver(function(){var b=d.getElementById("toBoard");if(b&&b.textContent.indexOf("Sent")===0){try{localStorage.setItem("ree-sent:"+o.a.href.split("/").pop().split(/[?#]/)[0],"1")}catch(x){}window.dispatchEvent(new Event("ree-sent"))}}).observe(d.body,{childList:true,subtree:true,characterData:true});
+see()}
+function see(){if(!now||!now.h)return;try{var y=innerHeight-now.f.getBoundingClientRect().top-90;now.f.contentDocument.documentElement.style.setProperty("--see",Math.max(60,Math.min(now.h-60,y))+"px")}catch(x){}}
+addEventListener("scroll",see,{passive:true});
+function shut(){if(!now)return;var o=now;now=null;o.ro&&o.ro.disconnect();o.a.setAttribute("aria-expanded","false");o.s.remove();return o}
+addEventListener("popstate",function(){var o=shut();if(o){history.scrollRestoration="auto";var p=place(o.a),r=p.getBoundingClientRect();if(p.hidden||r.top<0||r.top>innerHeight-80)p.scrollIntoView({block:"center"});window.dispatchEvent(new Event("ree-shut"))}});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="/exercises/"]');
+if(!a||a.hasAttribute("download")||a.target==="_blank"||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+e.preventDefault();if(now&&now.a===a)return history.back();
+if(!now){history.scrollRestoration="manual";history.pushState({ree:1},"")}open(a)});
+if(history.state&&history.state.ree)history.replaceState(null,"");
+})()</script>"""
+
 DEMO_DOOR = """<script>if(location.search==="?class"){var e=document.querySelector(".steps [data-t]");e.setAttribute("data-t",new Date(Date.now()+10*6e4).toISOString());e.setAttribute("data-ts","")}</script>"""
 
 
@@ -771,7 +827,7 @@ if(rev)return get("ree-seen:"+f)?c||h:h;
 if(sent)return c||h;
 var due=h.getAttribute("data-due");
 return due&&now-new Date(due+"T23:59:59")>864e5?c||h:h}
-if(sent){$("p",h).textContent="Sent";$("a",h).textContent="Open";if(cur)cur.className="done"}
+function mark(){$("p",h).textContent="Sent";$("a",h).textContent="Open";if(cur)cur.className="done"}if(sent)mark();
 if(rev)all('a[href$="'+f+'"]').forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("ree-seen:"+f,"1")}catch(x){}})});
 var N;function step(){N=pick();K.forEach(function(k){k.hidden=k!==N});
 if(J)J.hidden=N===c}                                    /* one Join at a time */
@@ -786,6 +842,8 @@ all("a[data-rk]").forEach(function(a){a.addEventListener("click",function(){try{
 var look=function(){if(!c||!next||next-Date.now()>75*6e4||document.hidden||location.search)return;fetch(location.href.split("#")[0],{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){if(!t)return;
 var n=new DOMParser().parseFromString(t,"text/html").querySelector(".steps [data-t]"),w=function(e){return e?e.getAttribute("data-t")+"|"+e.getAttribute("data-ts"):""};if(w(n)!==w(c))location.reload()}).catch(function(){})};
 var tick=function(){now=new Date();next=null;dates();step()};
+/* sent, or folded away: the step for now follows at once */
+var after=function(){if(h&&!rev&&!sent&&get("ree-sent:"+f)){sent=true;mark()}tick();word()};addEventListener("ree-sent",after);addEventListener("ree-shut",after);
 look();setInterval(function(){tick();look()},6e4);
 document.addEventListener("visibilitychange",function(){if(!document.hidden){tick();look()}})}
 if(N===h&&rev){var r=$(".rm li[data-l] .rv");if(r)r.classList.add("nw")}
@@ -891,7 +949,7 @@ def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
     return (photo_css() + '<header class="topp"><div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar
             + f'</div><h1 class="who">{who}</h1>' + (floor_chart(prog) if prog else "") + steps + "</header>" + tools + road
             + (f'<section class="rest" id="rest">{rest}</section>' if rest else "")
-            + (DEMO_DOOR if st.get("demo_door") else "") + CALM_JS + (SHARE_PIC_JS if share else ""))
+            + (DEMO_DOOR if st.get("demo_door") else "") + CALM_JS + (UNFOLD_JS if st.get("inside") else "") + (SHARE_PIC_JS if share else ""))
 
 
 def rk_attr(key, review):
@@ -1073,7 +1131,7 @@ for st in ACTIVE:
             arch += "".join(row_html(c, k, "../../") for k, c in older)
             arch += "</div></details>"
         practice = ('<div class="sec"><h2>Practice</h2></div><div class="rows">' + "".join(row_html(c, None, "../../") for c in extra) + "</div>") if extra and st.get("show_practice") else ""
-        door = '<div class="sec"><h2>Try it</h2></div><p class="desc" style="margin-top:0"><a href="?class">10 minutes before class</a> &middot; <a href="?">Homework time</a></p>' if st.get("demo_door") else ""
+        door = '<div class="sec"><h2>Try it</h2></div><p class="desc" style="margin-top:0"><a href="?class">10 minutes before class</a> &middot; <a href="?">Homework time</a> &middot; <a href="?page">The first version, on its own page</a></p>' if st.get("demo_door") else ""
         more = (door + ('<div class="btns"></div>' if st["id"] == "sm" else "") + sharing + keep_pack(st) + arch + practice + pwa_hint())  # .btns: where the Sample page's notebook button goes
         week = max(latest, push_ses, total + int(final.get("day", 2)) if final else 0)
         eye = " &middot; ".join(x for x in [esc, f"{WORD} {cur_cycle}" if cur_cycle > 1 and "cycle_word" in st else "",
@@ -1083,7 +1141,7 @@ for st in ACTIVE:
         rnd = f"{WORD} {cur_cycle}" if cur_cycle > 1 and "cycle_word" in st else ""
         fx = fix if fix_now else ""
         steps = steps_now(st, bywk, latest, total, week, fx, over, bool(sharing), rnd)
-        out = out.replace("<body>", '<body class="calm" data-inside>' if st.get("inside") else '<body class="calm">')  # "inside": Sample first, then everyone (Bianca's yes)
+        out = out.replace("<body>", '<body class="calm" data-inside data-key="' + saved_key(st) + '">' if st.get("inside") else '<body class="calm">')  # "inside": Sample first, then everyone (Bianca's yes)
         out += calm_page(st, eye, prog, steps, roadmap(bywk, latest, total, week, fx, over, bool(sharing)), [
             ("p-fix", "Fix File", fix_card(fix, fixc, push_ses or latest) if fix_now else ""),
             ("p-pay", "Payments", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else ""),
