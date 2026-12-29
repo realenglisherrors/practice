@@ -8,7 +8,7 @@ Sources of truth:
 Run:  python3 build_site.py
 """
 import datetime, json, re, html, os, shutil, hashlib, secrets, unicodedata
-from site_look import after_final, floor_chart, look_links, mountain, progress_of
+from site_look import after_final, floor_chart, look_links, mountain, progress_of, real_chart, real_mountain
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 students = json.load(open(f"{ROOT}/private/students.json"))
@@ -304,7 +304,10 @@ UNFOLD_JS = """<script>(function(){
 var $=function(q,e){return (e||document).querySelector(q)},B=document.body,KEY=B.getAttribute("data-key"),now=null;
 if(location.search==="?page")return;
 function key(){if(KEY)try{localStorage.setItem("staticrypt_passphrase",KEY)}catch(x){}}key();
-var CSS=".homeline,.homerow,.hw-hero,.rvbar,.rv-start .rvbtn,.hero .logo{display:none!important}.top{position:static!important}.nav{position:static!important;padding-bottom:18px!important}main{padding-bottom:28px!important}html,body{min-height:0!important;height:auto!important;overflow:hidden!important;padding-top:0!important;padding-bottom:0!important}.bar{position:static!important}.toast{bottom:auto!important;top:var(--see,300px)}.cf-box{bottom:auto!important;top:calc(var(--see,600px) - 620px)!important;height:700px}";
+var CSS=".homeline,.homerow,.hw-hero,.rvbar,.rv-start .rvbtn,.hero .logo{display:none!important}.top{position:static!important}.nav{position:static!important;padding-bottom:18px!important}main{padding-bottom:28px!important}html,body{min-height:0!important;height:auto!important;overflow:hidden!important;padding-top:0!important;padding-bottom:0!important}.bar{position:static!important}.toast{bottom:auto!important;top:var(--see,300px)}.cf-box{bottom:auto!important;top:calc(var(--see,600px) - 620px)!important;height:700px}"+
+/* the same design as the page around it: words on one calm surface, parts divided by a hairline, no boxes in boxes */
+":root[data-ree][data-theme=dark]{--paper:#2B3656!important;--bg:#2B3656!important;--card:#3F4E75!important;--tint:#35426A!important;--surface:#35426A!important;--ink:#fff!important;--fg:#fff!important;--muted:#CED9EF!important;--line:rgba(150,164,192,.32)!important;--accent:#CED9EF!important;--navy:#CED9EF!important;--accent-soft:#3F4E75!important;--on-accent:#2B3656!important;--gold-soft:#3F4E75!important;--ok:#CED9EF!important;--ok-soft:#3F4E75!important;--pc-goldtxt:#EFBB49!important;--gold:#EFBB49!important;--mid:#EFBB49!important;--pc-goldbg:#3F4E75!important;--pc-goldtrack:#6F81A8!important;--hero:#2B3656!important;--pc-navy:#96A4C0!important;--pc-dot:#6F81A8!important;--pc-light:#3F4E75!important;--pc-gold:#EFBB49!important}body.in .hero::before{display:none}body.in .pc-h{color:#fff!important}body.in .bar,body.in .hero{box-shadow:none!important}"+
+"body.in :is(.page>.card,.card){background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:30px 0!important;margin:0!important}body.in .page>.card+.card,body.in .card+.card{border-top:1px solid var(--line,var(--border,rgba(111,129,168,.3)))!important}body.in .btn,body.in .nav button{border-radius:999px!important;box-shadow:none!important}";
 function name(a){var li=a.closest(".rm li"),n=li&&$("b",li),t=a.textContent.trim();if(a.closest(".jc"))return $("h2",a.closest(".jc")).textContent;
 if(a.classList.contains("rv"))t="Homework review";if(/Fix File/.test(t))t="Fix File";if(a.classList.contains("row"))t=$(".wk",a)?$(".wk",a).textContent:t;return t+(n&&n.textContent?" "+n.textContent:"")}
 function place(a){var c=a.closest(".rm li")||a.closest(".jc")&&$(".steps")||a.closest(".fixcard")||a.closest(".row")||a;return c}
@@ -322,15 +325,18 @@ if(d&&d.body&&!d.documentElement.classList.contains("staticrypt-html")&&(d.query
 var door=d&&d.getElementById("staticrypt_content");if(door&&!door.classList.contains("hidden")){o.f.style.height="620px";o.s.classList.add("ok")}
 if(n>400){$(".ub p",o.s).innerHTML='<a target="_blank" rel="noopener">Open it on its own page</a>';$(".ub p a",o.s).href=o.a.href;return}
 setTimeout(function(){wait(o,n+1)},n<60?50:250)}
-function fit(o,d){if(d.getElementById("ree-in"))return;var w=o.f.contentWindow,c=d.createElement("style");c.id="ree-in";c.textContent=CSS;d.head.appendChild(c);
+function fit(o,d){if(d.getElementById("ree-in"))return;var w=o.f.contentWindow,c=d.createElement("style");c.id="ree-in";c.textContent=CSS;d.head.appendChild(c);d.documentElement.setAttribute("data-theme","dark");
 var size=function(){var h=Math.ceil(d.body.getBoundingClientRect().height);if(h&&Math.abs(h-(o.h||0))>1){o.h=h;o.f.style.height=h+"px"}};
-o.ro&&o.ro.disconnect();o.ro=new w.ResizeObserver(size);o.ro.observe(d.body);size();o.s.classList.add("ok");
+o.ro&&o.ro.disconnect();o.ro=new w.ResizeObserver(size);o.ro.observe(d.body);size();d.body.classList.add("in");o.s.classList.add("ok");
 w.scrollTo=function(){if(o.live)top(o.s)};setTimeout(function(){o.live=true},400);                      /* Next and Back start at the top of the new part */
-new w.MutationObserver(function(){var b=d.getElementById("toBoard");if(b&&b.textContent.indexOf("Sent")===0){try{localStorage.setItem("ree-sent:"+o.a.href.split("/").pop().split(/[?#]/)[0],"1")}catch(x){}window.dispatchEvent(new Event("ree-sent"))}}).observe(d.body,{childList:true,subtree:true,characterData:true});
+new w.MutationObserver(function(){var b=d.getElementById("toBoard");if(b&&/^(Sent|Finished)/.test(b.textContent)){try{localStorage.setItem("ree-sent:"+o.a.href.split("/").pop().split(/[?#]/)[0],"1")}catch(x){}window.dispatchEvent(new Event("ree-sent"))}}).observe(d.body,{childList:true,subtree:true,characterData:true});
 see()}
 function see(){if(!now||!now.h)return;try{var y=innerHeight-now.f.getBoundingClientRect().top-90;now.f.contentDocument.documentElement.style.setProperty("--see",Math.max(60,Math.min(now.h-60,y))+"px")}catch(x){}}
 addEventListener("scroll",see,{passive:true});
-function shut(){if(!now)return;var o=now;now=null;o.ro&&o.ro.disconnect();o.a.setAttribute("aria-expanded","false");o.s.remove();return o}
+function shut(){if(!now)return;var o=now;now=null;o.ro&&o.ro.disconnect();o.a.setAttribute("aria-expanded","false");
+/* what was written is saved once more before the page goes (reeSave: homework that sends itself) */
+var w=null;try{w=o.f.contentWindow.reeSave&&o.f.contentWindow.reeSave()}catch(x){}
+if(w&&w.then){o.s.className="";o.s.style.cssText="position:absolute;visibility:hidden;height:0;overflow:hidden";o.s.setAttribute("aria-hidden","true");var gone=function(){o.s.remove()};w.then(gone,gone);setTimeout(gone,5000)}else o.s.remove();return o}
 addEventListener("popstate",function(){var o=shut();if(o){history.scrollRestoration="auto";var p=place(o.a),r=p.getBoundingClientRect();if(p.hidden||r.top<0||r.top>innerHeight-80)p.scrollIntoView({block:"center"});window.dispatchEvent(new Event("ree-shut"))}});
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href*="/exercises/"]');
 if(!a||a.hasAttribute("download")||a.target==="_blank"||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
@@ -339,7 +345,10 @@ if(!now){history.scrollRestoration="manual";history.pushState({ree:1},"")}open(a
 if(history.state&&history.state.ree)history.replaceState(null,"");
 })()</script>"""
 
-DEMO_DOOR = """<script>if(location.search==="?class"){var e=document.querySelector(".steps [data-t]");e.setAttribute("data-t",new Date(Date.now()+10*6e4).toISOString());e.setAttribute("data-ts","")}</script>"""
+# How long before class homework is due (Bianca, Dec 29, 2026: "a countdown to when the homework will be sent to ensure I always get it with enough time to deliver
+# feedback"). A calm line, no ticking clock. It follows the calendar by itself. On for students with "deadline": true. The teacher board has the same number (HWH in hw.js).
+DEADLINE_HOURS = 24
+DEMO_DOOR = """<script>if({"?class":1,"?today":1,"?late":1}[location.search]){var e=document.querySelector(".steps [data-t]");e.setAttribute("data-t",new Date(Date.now()+{"?class":10,"?today":26.5*60,"?late":20*60}[location.search]*6e4).toISOString());e.setAttribute("data-ts","")}</script>"""
 
 
 def present_js(st):
@@ -829,6 +838,24 @@ var due=h.getAttribute("data-due");
 return due&&now-new Date(due+"T23:59:59")>864e5?c||h:h}
 function mark(){$("p",h).textContent="Sent";$("a",h).textContent="Open";if(cur)cur.className="done"}if(sent)mark();
 if(rev)all('a[href$="'+f+'"]').forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("ree-seen:"+f,"1")}catch(x){}})});
+/* the deadline: so many hours before the class this homework is for, which is the first class after the day it was made. A moved class moves it. Homework made less than
+   two days before class gets half that time, so nobody opens it already late */
+var dl=null,DH=h&&!rev&&+h.getAttribute("data-dl"),cz=c&&c.getAttribute("data-z")||undefined;
+/* the day a homework was made and the day of a class are Bianca's days (as on the board); what the student reads is in their own time */
+function bday(x){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Vancouver",year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
+function day(x){return new Intl.DateTimeFormat("en-CA",{timeZone:cz,year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
+function deadline(){dl=null;if(!DH||!c)return;var made=h.getAttribute("data-made"),due=h.getAttribute("data-due"),was=due&&bday(new Date(new Date(due+"T20:00:00Z").getTime()+864e5)),
+L=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).sort(function(a,b){return a-b}),k=L.filter(function(x){return bday(x)>made})[0];
+if(!k||was&&was<bday(now)&&bday(k)>was){try{localStorage.removeItem("ree-dl:"+f)}catch(x){}return}                /* its class is already over */
+dl=new Date(k-(k-new Date(made+"T20:00:00Z")<48*36e5?DH/2:DH)*36e5);
+try{localStorage.setItem("ree-dl:"+f,String(+dl))}catch(x){}
+var t=dl.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit",timeZone:cz}).replace(":00",""),n=Math.round((new Date(day(dl))-new Date(day(now)))/864e5),p=$("p",h),
+d=dl.toLocaleDateString("en-US",n<7?{weekday:"long",timeZone:cz}:{weekday:"short",month:"short",day:"numeric",timeZone:cz});p.className="";
+if(sent)return;
+if(dl<=now){p.textContent="You can still send it. You\u2019ll get your review, maybe after class.";return}
+if(!n){p.textContent="Your answers are sent today at "+t;p.className="hot";return}
+p.textContent="";var b=document.createElement("b");b.textContent=n+(n===1?" day left":" days left");p.append(b,document.createElement("br"),"Your answers are sent "+(n===1?"tomorrow":d)+", "+t)}
+deadline();
 var N;function step(){N=pick();K.forEach(function(k){k.hidden=k!==N});
 if(J)J.hidden=N===c}                                    /* one Join at a time */
 step();
@@ -841,7 +868,7 @@ all("a[data-rk]").forEach(function(a){a.addEventListener("click",function(){try{
 /* close to class: once a minute look if the class was moved or cancelled, so an open page never counts down to a class that is not there */
 var look=function(){if(!c||!next||next-Date.now()>75*6e4||document.hidden||location.search)return;fetch(location.href.split("#")[0],{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){if(!t)return;
 var n=new DOMParser().parseFromString(t,"text/html").querySelector(".steps [data-t]"),w=function(e){return e?e.getAttribute("data-t")+"|"+e.getAttribute("data-ts"):""};if(w(n)!==w(c))location.reload()}).catch(function(){})};
-var tick=function(){now=new Date();next=null;dates();step()};
+var tick=function(){now=new Date();next=null;dates();deadline();step()};
 /* sent, or folded away: the step for now follows at once */
 var after=function(){if(h&&!rev&&!sent&&get("ree-sent:"+f)){sent=true;mark()}tick();word()};addEventListener("ree-sent",after);addEventListener("ree-shut",after);
 look();setInterval(function(){tick();look()},6e4);
@@ -856,7 +883,7 @@ function fold(on){G.classList.toggle("shut",on);F.setAttribute("aria-expanded",S
 F.onclick=function(){var on=!G.classList.contains("shut");fold(on);try{localStorage.setItem("ree-fold",on?"1":"")}catch(x){}};
 if(get("ree-fold"))fold(true);
 if($(".paybar.due")){G.classList.add("due");var q=$('[data-open="p-pay"]',G);q.classList.add("due");q.setAttribute("aria-label","Payments: something to pay")}
-all("[data-go]").forEach(function(b){b.onclick=function(){if(b.getAttribute("data-go")==="share")$("#share").click();else $("#rest").scrollIntoView()}});
+all("[data-go]").forEach(function(b){b.onclick=function(){if(b.getAttribute("data-go")==="share"){var w=$("#share"),o=$('[data-open="p-share"]');if(w)w.click();else{if(o.getAttribute("aria-expanded")!=="true")o.click();$(".tools").scrollIntoView()}}else $("#rest").scrollIntoView()}});
 var pd=$(".paybar details");if(pd)pd.open=true;
 addEventListener("pageshow",function(e){if(!e.persisted)return;if(!IN||Date.now()-T0>6e5||(h&&!rev&&!sent&&get("ree-sent:"+f)))return location.reload();now=new Date();tick();word()});
 })()</script>"""
@@ -900,6 +927,14 @@ def store_key(c):
     return html.escape(m[1]) if m else ""
 
 
+def deadline_attrs(st, c):
+    """For the deadline line: how many hours before class, and the day this homework was made (its class is the first one after that day)."""
+    if not st.get("deadline"):
+        return ""
+    m = re.search(r'"date":\s*"([A-Z][a-z]+ \d{1,2}, \d{4})"', homework_source(c))
+    return f' data-dl="{DEADLINE_HOURS}" data-made="{datetime.datetime.strptime(m[1], "%B %d, %Y"):%Y-%m-%d}"' if m else ""
+
+
 def due_of(src):
     """(day as 2026-12-27 or "", words) from a homework's own Due line, which already follows the calendar."""
     m = re.search(r'class="due">Due: ([^<]+)<', src)
@@ -925,11 +960,58 @@ def photo_css():
     return f"<style>.rm .rv.on i{{background-image:url({m[0]})}}</style>" if m else ""
 
 
+def share_two(st, prog, first, line):
+    """Two ways to share (Bianca, Dec 29, 2026: "Two sharing options: Please help me grow (social media story post) and then the one with the coupon code for their
+    friends and family"). The story picture never carries a code, a name or an offer. The second one shows only when the student has a code ("share_code")."""
+    e = html.escape
+    wk, worked, used = prog["hist"][-1]
+    n, day = prog["cycle"], prog.get("day")
+    tall = .4 + .6 * min(1, (wk - 1) / max(1, n - 1))
+    if first:
+        top, fills = real_mountain(first, prog.get("by"), prog.get("done") or 0, tall, prog.get("reach") or 0)
+    else:
+        top, low, tall = mountain(prog)
+        fills = [("nx", low + "V240H0Z")] if used else []
+    code, name = st.get("share_code") or "", st["name"].split()[0]
+    data = {"num": prog["push_used"] if day == 1 else used, "all": worked, "top": top, "fills": fills, "code": code, "name": name, "story": line + "\nrealenglisherrors.com",
+            "gift": f"I'm working on my own English errors with Bianca at Real English Errors, and I have a gift for you: a free first consultation. Book at realenglisherrors.com and use the code {code} at checkout."}
+    row = lambda k, t, d, b: f'<div class="shx"><h3>{t}</h3><p>{d}</p><button type="button" class="ob" data-share="{k}">{b}</button></div>'
+    return (f"<div class=\"shw\" data-s='{e(json.dumps(data), quote=True)}'><h2>{LOVE}</h2>"
+            + row("story", "Please help me grow", "A picture for your social media story. It shows your number, never your errors.", "Share my story")
+            + (row("gift", "For friends and family", f"A free first consultation with your code, <b>{e(code)}</b>.", "Send the gift") if code else "") + "</div>")
+
+
+SHARE_TWO_JS = """<script>(function(){
+var P=document.querySelector(".shw");if(!P)return;var D=JSON.parse(P.getAttribute("data-s")),F={},logo=new Image();
+logo.onload=make;logo.src=document.querySelector(".topbar img").src;if(document.fonts)Promise.all([document.fonts.load("800 40px Montserrat"),document.fonts.load("600 40px Montserrat")]).then(make,make);
+function make(){if(logo.complete&&logo.naturalWidth){draw("story");if(D.code)draw("gift")}}
+function draw(kind){var gift=kind==="gift",W=1080,H=gift?1350:1920,c=document.createElement("canvas");c.width=W;c.height=H;var x=c.getContext("2d"),G="#EFBB49",Q="#CED9EF";
+function t(s,y,size,w,col,px,al){x.font=w+" "+size+"px Montserrat, Arial, sans-serif";x.fillStyle=col||"#fff";x.textAlign=al||"left";x.letterSpacing=size>60?"-0.035em":"0px";x.fillText(s,px||96,y)}
+x.fillStyle="#2B3656";x.fillRect(0,0,W,H);var ly=gift?96:250;x.drawImage(logo,96,ly,150,150*logo.naturalHeight/logo.naturalWidth);                   /* a story keeps its top and bottom free: the app puts its own buttons there */
+if(gift){t("A gift from "+D.name,470,40,600,Q);t("A free first",580,104,800);t("consultation.",692,104,800,G);
+t("Find your own real",800,42,600);t("English errors with Bianca.",856,42,600);
+x.font="800 58px Montserrat, Arial, sans-serif";x.letterSpacing="0.06em";var w=x.measureText(D.code).width+112;x.fillStyle=G;x.beginPath();x.roundRect(96,950,w,124,62);x.fill();x.fillStyle="#2B3656";x.textAlign="left";x.fillText(D.code,152,1033);
+t("Use this code at checkout",1140,36,500,Q);t("realenglisherrors.com",1250,40,700)}
+else{t(String(D.num||D.all),800,300,800,"#fff",84);t("real errors and gaps",890,52,800);t(D.num?"I now use naturally in English.":"I'm working on in English.",956,52,600,Q);
+var top=1050,tall=440,m=new DOMMatrix([W/390,0,0,tall/240,0,top]),K={nx:"rgba(255,255,255,.16)",lt:"rgba(255,255,255,.07)",fp:"rgba(239,187,73,.7)",fl:"rgba(239,187,73,.32)"},q=function(d){var o=new Path2D();o.addPath(new Path2D(d),m);return o};
+D.fills.forEach(function(f){x.fillStyle=K[f[0]];x.fill(q(f[1]))});x.strokeStyle=G;x.lineWidth=5;x.lineJoin="round";x.stroke(q(D.top));
+t("realenglisherrors.com",1610,44,700)}
+c.toBlob(function(o){if(o)F[kind]=new File([o],gift?"a-gift-for-you.png":"my-english-story.png",{type:"image/png"})},"image/png")}
+[].forEach.call(P.querySelectorAll("[data-share]"),function(b){b.onclick=function(){var k=b.getAttribute("data-share"),f=F[k],T=k==="gift"?D.gift:D.story;if(!f)return;
+var say=function(m){var o=b.textContent;b.textContent=m;setTimeout(function(){b.textContent=o},2200)};
+if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:T}).catch(function(){});return}
+var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(T).then(function(){say("Saved, text copied")},function(){say("Picture saved")});else say("Picture saved")}});
+})()</script>"""
+
+
 def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
     """The first screen (Join, mountain, the step for now), the buttons that open their part in place, the roadmap, and what is seldom needed (rest)
     at the end. panels: [(id, label, html)], empty ones are left out."""
     e = html.escape
     share = ""
+    ft = st.get("first_try") or {}
+    first = ft.get("by") if prog and st.get("inside") and int(ft.get("cycle", 1)) == int(st.get("cycle", st.get("fixfile_cycle", 1))) else None  # how each class went in the very next class
     if prog:
         wk, worked, used = prog["hist"][-1]
         ceil, floor, tall = mountain(prog)
@@ -939,6 +1021,9 @@ def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
         data = {"week": f"Session {wk} of {n}", "c": ceil, "f": floor, "tall": round(tall, 3), "used": used, "num": prog["push_used"] if prog.get("day") == 1 else used, "worked": worked, "green": prog.get("day") == 2,
                 "reach": round(prog["reach"], 3) if prog.get("day") == 1 else 0, "text": line + "\nrealenglisherrors.com"}
         share = f"<button type=\"button\" id=\"share\" data-s='{e(json.dumps(data), quote=True)}'>Share</button>"
+    if prog and st.get("inside"):
+        share, sp = "", share_two(st, prog, first, line)
+        panels = panels + [("p-share", "Share", sp)]
     panels = [x for x in panels if x[2]]
     tools = "".join(f'<button type="button" data-open="{i}" aria-controls="{i}" aria-expanded="false">{lbl}</button>' for i, lbl, _ in panels) + share
     tools = (f'<section class="tools" aria-label="Your things"><div class="tb">{tools}<button type="button" class="fold" aria-expanded="true" aria-label="Show or hide the buttons"><span>More</span><i></i></button></div>'
@@ -947,14 +1032,17 @@ def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
     join = f'<a href="../../exercises/meet-{st["id"]}.html" target="_blank" rel="noopener">Join class</a>' if st.get("meet") else ""
     bar = f'<div class="joinbar"><small></small>{join}</div>' if (join or dates) and not over else ""
     return (photo_css() + '<header class="topp"><div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar
-            + f'</div><h1 class="who">{who}</h1>' + (floor_chart(prog) if prog else "") + steps + "</header>" + tools + road
+            + f'</div><h1 class="who">{who}</h1>' + ((real_chart(prog, first) if first else floor_chart(prog)) if prog else "") + steps + "</header>" + tools + road
             + (f'<section class="rest" id="rest">{rest}</section>' if rest else "")
-            + (DEMO_DOOR if st.get("demo_door") else "") + CALM_JS + (UNFOLD_JS if st.get("inside") else "") + (SHARE_PIC_JS if share else ""))
+            + (DEMO_DOOR if st.get("demo_door") else "") + CALM_JS + (UNFOLD_JS if st.get("inside") else "") + (SHARE_PIC_JS if share else SHARE_TWO_JS if st.get("inside") else ""))
 
 
 def rk_attr(key, review):
     """On a link to a reviewed homework: whether it opens the homework (0) or the review (1). Both are the same page."""
     return f' data-rk="{key}" data-rv="{review}"' if key else ""
+
+
+LOVE = "Love your results? Please share them!"
 
 
 def step_card(ses, title, line="", button="", href="", opens="", attrs="", rk=None):
@@ -976,7 +1064,7 @@ def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
         if not rev:
             day, due = due_of(homework_source(c))
         out += step_card(ses(latest), "Homework review" if rev else "Homework", "" if rev else due, "See my review" if rev else "Start", f"../../{c['href']}",
-                         attrs=f' data-hw="{e(c["href"].split("/")[-1])}" data-rev="{int(rev)}" data-due="{day}" data-key="{store_key(c)}"', rk=(store_key(c), 1) if rev else None)
+                         attrs=f' data-hw="{e(c["href"].split("/")[-1])}" data-rev="{int(rev)}" data-due="{day}" data-key="{store_key(c)}"{deadline_attrs(st, c)}', rk=(store_key(c), 1) if rev else None)
     elif latest and week == latest:
         out += step_card(ses(latest), "No homework this session", "Look through your Fix File" if fix else "", **fixgo, attrs=" data-alt")
     if week > total and not over and fix:
@@ -989,11 +1077,11 @@ def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
                          "Join" if st.get("meet") else "", f"../../exercises/meet-{st['id']}.html" if st.get("meet") else "",
                          attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}')
     if over:
-        out += step_card(ses(min(week, total + 2)), "Your picture is complete", "", "Share", opens="rest" if sharing else "share", attrs=" data-end")
+        out += step_card(ses(min(week, total + 2)), *(("You did it!", LOVE) if st.get("inside") else ("Your picture is complete", "")), "Share", opens="rest" if sharing else "share", attrs=" data-end")
     return f'<div class="steps">{out}</div>'
 
 
-def roadmap(bywk, latest, total, week, fix, over, sharing):
+def roadmap(bywk, latest, total, week, fix, over, sharing, inside=False):
     """Every session of the round, words first (Bianca, Dec 28, 2026: "Like they see the full roadmap", "I just don't think I want it to be all pictures",
     "Only homework is bigger and homework review is smaller", "the homework should be a button and then the review a little off to the side. Maybe same row?"). Faint = not yet, gold = now, white = done. No class here: Join is at the top."""
     e = html.escape
@@ -1013,7 +1101,10 @@ def roadmap(bywk, latest, total, week, fix, over, sharing):
     for n in range(total + 1, total + 3):
         out += li("done" if week >= n or over else "", n, '<span class="hw">Production Push</span>', " data-push" if n == week + 1 and not over else "")
     out += li("done end" if over else "end", "", word("Your finished Fix File", fix if over else ""))
-    out += li("done end" if over else "end", "", f'<button type="button" class="hw bt" data-go="{"rest" if sharing else "share"}">Your picture</button>' if over else word("Your picture"))
+    if inside:  # Bianca, Dec 29, 2026: "Your Picture isn't very clear. Something like 'If you loved your results, please share'"
+        out += li("done end" if over else "end", "", f'<div class="shr">{LOVE}<button type="button" class="bt" data-go="{"rest" if sharing else "share"}">Share</button></div>')
+    else:
+        out += li("done end" if over else "end", "", f'<button type="button" class="hw bt" data-go="{"rest" if sharing else "share"}">Your picture</button>' if over else word("Your picture"))
     return f'<main class="rm"><h2>Your roadmap</h2><ol>{out}</ol></main>'
 
 
@@ -1131,18 +1222,20 @@ for st in ACTIVE:
             arch += "".join(row_html(c, k, "../../") for k, c in older)
             arch += "</div></details>"
         practice = ('<div class="sec"><h2>Practice</h2></div><div class="rows">' + "".join(row_html(c, None, "../../") for c in extra) + "</div>") if extra and st.get("show_practice") else ""
-        door = '<div class="sec"><h2>Try it</h2></div><p class="desc" style="margin-top:0"><a href="?class">10 minutes before class</a> &middot; <a href="?">Homework time</a> &middot; <a href="?page">The first version, on its own page</a></p>' if st.get("demo_door") else ""
+        door = '<div class="sec"><h2>Try it</h2></div><p class="desc" style="margin-top:0"><a href="?">Homework time</a> &middot; <a href="?today">The last day</a> &middot; <a href="?late">After the deadline</a> &middot; <a href="?class">10 minutes before class</a> &middot; <a href="?page">The first version, on its own page</a></p>' if st.get("demo_door") else ""
         more = (door + ('<div class="btns"></div>' if st["id"] == "sm" else "") + sharing + keep_pack(st) + arch + practice + pwa_hint())  # .btns: where the Sample page's notebook button goes
         week = max(latest, push_ses, total + int(final.get("day", 2)) if final else 0)
         eye = " &middot; ".join(x for x in [esc, f"{WORD} {cur_cycle}" if cur_cycle > 1 and "cycle_word" in st else "",
                                             f"Session {week} of {total + 2}" if week else ""] if x)
+        if prog and st.get("demo_hist"):  # the Sample page: a cycle in the middle, so the mountain has something to show
+            prog = {**prog, "hist": [[i + 1, sum(x[4] for x in st["first_try"]["by"][:i + 1]), sum(x[2] for x in st["first_try"]["by"][:i])] for i in range(len(st["first_try"]["by"]))]}
         if final:
             prog = after_final(prog, final)
         rnd = f"{WORD} {cur_cycle}" if cur_cycle > 1 and "cycle_word" in st else ""
         fx = fix if fix_now else ""
         steps = steps_now(st, bywk, latest, total, week, fx, over, bool(sharing), rnd)
         out = out.replace("<body>", '<body class="calm" data-inside data-key="' + saved_key(st) + '">' if st.get("inside") else '<body class="calm">')  # "inside": Sample first, then everyone (Bianca's yes)
-        out += calm_page(st, eye, prog, steps, roadmap(bywk, latest, total, week, fx, over, bool(sharing)), [
+        out += calm_page(st, eye, prog, steps, roadmap(bywk, latest, total, week, fx, over, bool(sharing), st.get("inside")), [
             ("p-fix", "Fix File", fix_card(fix, fixc, push_ses or latest) if fix_now else ""),
             ("p-pay", "Payments", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else ""),
             ("p-ses", "Schedule", site_block(st))], more, over)
