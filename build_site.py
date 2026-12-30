@@ -629,6 +629,15 @@ a{display:inline-block;margin-top:18px;padding:14px 26px;border-radius:999px;bac
 <body><div><h1 style="font-weight:600;margin:0 0 6px">Joining your class&hellip;</h1><p style="opacity:.8;margin:0">If nothing happens, tap the button.</p>
 <a id="go" href="__URL__">Open Google Meet</a></div>
 <script>setTimeout(function(){location.replace(document.getElementById("go").href)},400)</script></body></html>"""
+# Website students: Wix makes a new Meet link for each booking and emails it. This locked page holds the link of each class and opens the one for the class that is
+# next or on now, so an old room never opens. "rooms" comes from Bianca's calendar (sync_calendar.py, or the teacher board).
+ROOMS_PAGE = MEET_PAGE.replace('<a id="go" href="__URL__">Open Google Meet</a>', '<a id="go" hidden>Open Google Meet</a>').replace(
+    '<script>setTimeout(function(){location.replace(document.getElementById("go").href)},400)</script>', """<script>(function(){var R=__ROOMS__,n=Date.now(),k=Object.keys(R).map(function(t){return[+new Date(t),R[t]]}).filter(function(x){return x[0]>n-50*6e4}).sort(function(a,b){return a[0]-b[0]})[0],g=document.getElementById("go");
+if(k&&k[1]){g.href=k[1];g.hidden=false;setTimeout(function(){location.replace(g.href)},400)}
+else{document.querySelector("h1").textContent="No class link right now";document.querySelector("p").textContent="Your link is also in your booking email."}})()</script>""").replace("</style>", "[hidden]{display:none!important}</style>")
+for _st in students:
+    if _st.get("site"):
+        _st["meet"] = "rooms"
 os.makedirs(f"{ROOT}/private/meet", exist_ok=True)
 for _f in os.listdir(f"{ROOT}/private/meet"):
     os.remove(f"{ROOT}/private/meet/{_f}")
@@ -636,7 +645,9 @@ _lines = []
 _members = {m for x in students for m in x.get("members", [])}
 for _st in ACTIVE:
     if _st["meet"] and _st["id"] not in _members:
-        open(f"{ROOT}/private/meet/meet-{_st['id']}.html", "w").write(MEET_PAGE.replace("__URL__", html.escape(_st["meet"], quote=True)))
+        open(f"{ROOT}/private/meet/meet-{_st['id']}.html", "w").write(
+            ROOMS_PAGE.replace("__ROOMS__", json.dumps({**{t: "" for t in _st.get("upcoming_classes") or []}, **(_st.get("rooms") or {})}, sort_keys=True)) if _st.get("site")
+            else MEET_PAGE.replace("__URL__", html.escape(_st["meet"], quote=True)))
         _lines.append(f"meet-{_st['id']}|{_st.get('meet_pw', _st['name'])}")
 open(f"{ROOT}/private/meet/list.txt", "w").write("\n".join(_lines) + ("\n" if _lines else ""))
 
@@ -856,6 +867,7 @@ var $=function(q,e){return (e||document).querySelector(q)},all=function(q,e){ret
 var S=$(".steps"),K=all(".jc",S),c=$("[data-t]",S),h=$("[data-hw]",S),alt=$("[data-alt]",S),end=$("[data-end]",S),J=$(".joinbar"),now=new Date(),next=null,IN=document.body.hasAttribute("data-inside"),T0=Date.now();
 function get(k){try{return localStorage.getItem(k)}catch(x){return null}}
 function dates(){if(!c)return;next=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).filter(function(x){return x>now-50*6e4}).sort(function(a,b){return a-b})[0];
+var rm=c.getAttribute("data-rm");if(rm!==null){var ok=!!next&&rm.split(" ").some(function(x){return +new Date(x)===+next});[$('a[href*="/meet-"]',c),J&&$("a",J)].forEach(function(a){if(a)a.style.display=ok?"":"none"})} /* website students: no link for this class, no Join */
 if(!next&&IN&&(c.getAttribute("data-t")||c.getAttribute("data-ts"))){$("p",c).textContent="";if(J)$("small",J).textContent=""} /* the last known class is over */
 if(next){var z=c.getAttribute("data-z"),o={weekday:"short",month:"short",day:"numeric"},t={hour:"numeric",minute:"2-digit"};if(z){o.timeZone=z;t.timeZone=z}
 var D=next.toLocaleDateString("en-US",o),T=next.toLocaleTimeString("en-US",t);if(D===now.toLocaleDateString("en-US",o))D="Today";$("p",c).textContent=D+" \\u00b7 "+T;
@@ -907,7 +919,7 @@ var word=function(){if(!h||rev||sent)return;try{var v=JSON.parse(get(h.getAttrib
 all("a[data-rk]").forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem(a.getAttribute("data-rk")+":review",a.getAttribute("data-rv"))}catch(x){}})});
 /* close to class: once a minute look if the class was moved or cancelled, so an open page never counts down to a class that is not there */
 var look=function(){if(!c||!next||next-Date.now()>75*6e4||document.hidden||location.search)return;fetch(location.href.split("#")[0],{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){if(!t)return;
-var n=new DOMParser().parseFromString(t,"text/html").querySelector(".steps [data-t]"),w=function(e){return e?e.getAttribute("data-t")+"|"+e.getAttribute("data-ts"):""};if(w(n)!==w(c))location.reload()}).catch(function(){})};
+var n=new DOMParser().parseFromString(t,"text/html").querySelector(".steps [data-t]"),w=function(e){return e?e.getAttribute("data-t")+"|"+e.getAttribute("data-ts")+"|"+e.getAttribute("data-rm"):""};if(w(n)!==w(c))location.reload()}).catch(function(){})};
 var tick=function(){now=new Date();next=null;dates();deadline();step()};
 /* sent, or folded away: the step for now follows at once */
 var after=function(){if(h&&!rev&&!sent&&get("ree-sent:"+f)){sent=true;mark()}tick();word()};addEventListener("ree-sent",after);addEventListener("ree-shut",after);
@@ -1422,7 +1434,7 @@ def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
         mv = f' data-mv="{r["cycle"]}" data-mvs="{r.get("saturday") or r["cycle"]}"' if r.get("cycle") is not None else ""
         out += step_card(ses(n) if n <= total + 2 and not over else "", "Production Push" if total < n <= total + 2 and not over else "Next class", "" if latest else "Your first homework appears here after it",
                          "Join" if st.get("meet") else "", f"../../exercises/meet-{st.get('meet_id', st['id'])}.html" if st.get("meet") else "",
-                         attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}{mv}')
+                         attrs=f' data-t="{e(st.get("next_class") or "")}" data-ts="{e(" ".join(st.get("upcoming_classes") or []))}"{z}{mv}' + (f' data-rm="{e(" ".join(sorted(st.get("rooms") or {})))}"' if st.get("site") else ""))
     if over:
         out += step_card(ses(min(week, total + 2)), *(("You did it!", LOVE) if st.get("inside") else ("Your picture is complete", "")), "Share", opens="rest" if sharing else "share", attrs=" data-end")
     return f'<div class="steps">{out}</div>'
