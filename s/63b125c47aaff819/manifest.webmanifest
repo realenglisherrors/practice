@@ -1,9 +1,9 @@
 {
- "name": "Hannah & Malte · Real English Errors",
- "short_name": "Hannah & Malte",
+ "name": "Hannah · Real English Errors",
+ "short_name": "Hannah",
  "id": "./",
  "start_url": "./",
- "scope": "./",
+ "scope": "../../",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#3C518A",
