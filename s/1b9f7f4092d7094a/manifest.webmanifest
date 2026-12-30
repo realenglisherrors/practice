@@ -3,7 +3,7 @@
  "short_name": "Dasha",
  "id": "./",
  "start_url": "./",
- "scope": "./",
+ "scope": "../../",
  "display": "standalone",
  "background_color": "#ffffff",
  "theme_color": "#3C518A",
