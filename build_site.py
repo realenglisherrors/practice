@@ -452,6 +452,14 @@ def week_key(card):
     return (int(m.group(1) or 1), int(m.group(2)))
 
 
+# a pair's new homework goes live once for each of them, a few minutes apart: it is on their page when both have it, so nobody gets the other one's
+for _p in [s for s in students if s.get("members") and not s.get("shared_homework")]:
+    _w = {m: [week_key(c) for c in cards if c["student"] == m and week_key(c)] for m in _p["members"]}
+    if all(_w.values()):
+        _top = min(max(v) for v in _w.values())
+        cards = [c for c in cards if c["student"] not in _w or not week_key(c) or week_key(c) <= _top]
+
+
 def week_label(k):
     cycle, wk = k
     return f"Week {wk}" if cycle == 1 else f"{WORD} {cycle} · Week {wk}"
