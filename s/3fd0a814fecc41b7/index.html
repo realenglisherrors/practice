@@ -524,9 +524,10 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.16
 @media(max-width:374px){.calm[data-inside]{--m:20px}.calm[data-inside] .topbar{padding-left:16px}.calm[data-inside] .topbar img{width:36px}.calm[data-inside] .joinbar{gap:8px}.calm[data-inside] .joinbar small{font-size:12px}.calm[data-inside] .joinbar a{padding:0 14px;font-size:14px}
 .flc.real .flc-n{font-size:100px}.flc.real .flc-n,.flc.real .flc-l{padding:0 20px}.calm .w1{grid-template-columns:1fr 104px;padding-left:58px}.calm .nd{font-size:16px;gap:10px}.calm .ro .v{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.calm[data-inside] *{transition:none!important;animation:none!important}}
-.calm .two{display:flex;width:fit-content;margin:18px var(--m) 20px;padding:4px;border-radius:999px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-.calm .two a{display:flex;align-items:center;min-height:44px;padding:0 24px;border-radius:999px;color:var(--top-soft);font-size:16px;font-weight:500;text-decoration:none}
-.calm .two a[aria-current]{background:rgba(255,255,255,.2);color:#fff;font-weight:600}
+.calm .w1:has(.duo){height:84px;grid-template-columns:1fr 146px}.calm .duo{display:grid;grid-template-rows:30px 30px;align-content:center}.calm .duo .nd{font-size:16px}.calm [data-who][hidden]{display:none}
+.calm[data-inside] .jc .whose{margin-top:16px;font-size:15px;color:var(--top-soft)}.calm[data-inside] .jc .whose[hidden]{display:none}
+.calm[data-inside] .jc .whose button{display:inline;min-height:0;margin:0 0 0 4px;padding:10px 0;background:none;box-shadow:none;color:#fff;font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.calm .askwho{padding:22px 0 10px}.calm .askwho p{margin:0 0 14px;font-size:17px;color:#fff}.calm .askwho button{min-height:52px;margin:0 12px 0 0;padding:0 28px;border:0;border-radius:999px;background:var(--ceil);color:#2B3656;font:600 16px Montserrat,Arial,sans-serif;cursor:pointer}
 .calm .topbar .eb{margin-right:auto;padding-left:4px;font-size:15px;line-height:1.2;font-weight:600;color:#fff;max-width:104px}
 .calm .w1 em.t0.t1{border-radius:22px}
 </style>
@@ -578,7 +579,9 @@ if(J)J.classList.toggle("soon",m<=60);if(J&&m<=60)$("small",J).textContent=m>0?"
 var mv=c.getAttribute("data-mv");if(mv!==null){var sat=new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"America/Vancouver"}).format(next)==="Sat",u=new Date(next-6e4*(sat?c.getAttribute("data-mvs"):mv)),a=$(".mv");
 if(a){a.hidden=u<=now;var ud=u.toLocaleDateString("en-US",o),cd=next.toLocaleDateString("en-US",o);a.textContent="Need to move it? You can until "+u.toLocaleTimeString("en-US",t)+(ud===cd?"":", "+ud)+(sat?"":", to another time the same week")}}}}
 dates();
-var f=h&&h.getAttribute("data-hw"),rev=h&&h.getAttribute("data-rev")==="1",sent=h&&!rev&&get("ree-sent:"+f),cur=$(".rm .cur");
+var f,rev,sent,cur,DH;
+function hw(){f=h&&h.getAttribute("data-hw");rev=h&&h.getAttribute("data-rev")==="1";sent=h&&!rev&&get("ree-sent:"+f);DH=h&&!rev&&+h.getAttribute("data-dl");cur=$(".rm .cur:not([hidden])")}hw();
+/*duo*/
 /* the one step for now */
 function pick(){
 if(end&&!next)return end;
@@ -590,10 +593,10 @@ if(sent)return c||h;
 var due=h.getAttribute("data-due");
 return due&&now-new Date(due+"T23:59:59")>864e5?c||h:h}
 function mark(){$("p",h).textContent="Sent";$("a",h).textContent="Open";if(cur)cur.classList.replace("cur","done")}if(sent)mark();
-if(rev)all('a[href$="'+f+'"]').forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("ree-seen:"+f,"1")}catch(x){}})});
+all('.jc[data-rev="1"]').forEach(function(k){var g=k.getAttribute("data-hw");all('a[href$="'+g+'"]').forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("ree-seen:"+g,"1")}catch(x){}})})});
 /* the deadline: so many hours before the class this homework is for, which is the first class after the day it was made. A moved class moves it. Homework made less than
    two days before class gets half that time, so nobody opens it already late */
-var dl=null,DH=h&&!rev&&+h.getAttribute("data-dl"),cz=c&&c.getAttribute("data-z")||undefined;
+var dl=null,cz=c&&c.getAttribute("data-z")||undefined;
 /* the day a homework was made and the day of a class are Bianca's days (as on the board); what the student reads is in their own time */
 function bday(x){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Vancouver",year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
 function day(x){return new Intl.DateTimeFormat("en-CA",{timeZone:cz,year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
@@ -609,7 +612,7 @@ if(dl<=now){p.textContent="You can still send it. You’ll get your review, mayb
 if(!n){p.textContent="Your answers are sent today at "+t;p.className="hot";return}
 p.textContent="";var b=document.createElement("b");b.textContent=n+(n===1?" day left":" days left");p.append(b,document.createElement("br"),"Your answers are sent "+(n===1?"tomorrow":d)+", "+t)}
 deadline();
-var N;function step(){N=pick();K.forEach(function(k){k.hidden=k!==N});
+/*duo2*/var N;function step(){N=pick();K.forEach(function(k){k.hidden=k!==N});
 if(J)J.classList.toggle("noj",N===c)}                                    /* one Join at a time */
 step();
 if(IN){
