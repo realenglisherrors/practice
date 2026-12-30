@@ -568,6 +568,7 @@ var $=function(q,e){return (e||document).querySelector(q)},all=function(q,e){ret
 var S=$(".steps"),K=all(".jc",S),c=$("[data-t]",S),h=$("[data-hw]",S),alt=$("[data-alt]",S),end=$("[data-end]",S),J=$(".joinbar"),now=new Date(),next=null,IN=document.body.hasAttribute("data-inside"),T0=Date.now();
 function get(k){try{return localStorage.getItem(k)}catch(x){return null}}
 function dates(){if(!c)return;next=(c.getAttribute("data-ts")+" "+c.getAttribute("data-t")).split(" ").filter(Boolean).map(function(x){return new Date(x)}).filter(function(x){return x>now-50*6e4}).sort(function(a,b){return a-b})[0];
+var rm=c.getAttribute("data-rm");if(rm!==null){var ok=!!next&&rm.split(" ").some(function(x){return +new Date(x)===+next});[$('a[href*="/meet-"]',c),J&&$("a",J)].forEach(function(a){if(a)a.style.display=ok?"":"none"})} /* website students: no link for this class, no Join */
 if(!next&&IN&&(c.getAttribute("data-t")||c.getAttribute("data-ts"))){$("p",c).textContent="";if(J)$("small",J).textContent=""} /* the last known class is over */
 if(next){var z=c.getAttribute("data-z"),o={weekday:"short",month:"short",day:"numeric"},t={hour:"numeric",minute:"2-digit"};if(z){o.timeZone=z;t.timeZone=z}
 var D=next.toLocaleDateString("en-US",o),T=next.toLocaleTimeString("en-US",t);if(D===now.toLocaleDateString("en-US",o))D="Today";$("p",c).textContent=D+" \u00b7 "+T;
@@ -638,7 +639,7 @@ var word=function(){if(!h||rev||sent)return;try{var v=JSON.parse(get(h.getAttrib
 all("a[data-rk]").forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem(a.getAttribute("data-rk")+":review",a.getAttribute("data-rv"))}catch(x){}})});
 /* close to class: once a minute look if the class was moved or cancelled, so an open page never counts down to a class that is not there */
 var look=function(){if(!c||!next||next-Date.now()>75*6e4||document.hidden||location.search)return;fetch(location.href.split("#")[0],{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){if(!t)return;
-var n=new DOMParser().parseFromString(t,"text/html").querySelector(".steps [data-t]"),w=function(e){return e?e.getAttribute("data-t")+"|"+e.getAttribute("data-ts"):""};if(w(n)!==w(c))location.reload()}).catch(function(){})};
+var n=new DOMParser().parseFromString(t,"text/html").querySelector(".steps [data-t]"),w=function(e){return e?e.getAttribute("data-t")+"|"+e.getAttribute("data-ts")+"|"+e.getAttribute("data-rm"):""};if(w(n)!==w(c))location.reload()}).catch(function(){})};
 var tick=function(){now=new Date();next=null;dates();deadline();step()};
 /* sent, or folded away: the step for now follows at once */
 var after=function(){if(h&&!rev&&!sent&&get("ree-sent:"+f)){sent=true;mark()}tick();word();gold()};addEventListener("ree-sent",after);addEventListener("ree-shut",after);
