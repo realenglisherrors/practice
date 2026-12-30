@@ -146,7 +146,7 @@
 :where([data-ree~="homework"]) .howto[open] summary{margin-bottom:12px}
 
 /* ---------- the floor and ceiling chart: homework, and the student's own page (white floor on navy there). Nothing moves ---------- */
-[data-ree~="preply"]{--ceil:#FF7AAC;--ceil-num:#FF7AAC}
+[data-ree~="preply"],[data-ree~="preply"] .calm{--ceil:#FF7AAC;--ceil-num:#FF7AAC;--wk:#C97A9F;--line1:#FFA6C8;--bar1:#FF9CC1;--bar2:#F0659A}
 [data-ree~="hub"] .flc{--floor:#FFFFFF;--floor-num:#FFFFFF;--ink:#FFFFFF;--muted:#FFFFFF;--under:rgba(255,255,255,.07)}
 .flc.green{--floor:var(--done)}
 .flc-n{display:block;font:800 var(--t-big)/1 "Montserrat",sans-serif;letter-spacing:-.03em;color:var(--floor-num);font-variant-numeric:lining-nums}
@@ -276,11 +276,11 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.16
 .flc.real .flc-m{width:100%;height:270px;margin:-30px 0 0}
 .flc.real .flc-m svg{overflow:hidden}
 /* two yellows: a light one week to week, the strong one for the final push. Solid colours that look see-through, so the light one never turns brown on the navy */
-.f-all{fill:#3F4E75}.f-wk{fill:#CBB174}.f-fp{fill:#EFBB49}
+.f-all{fill:#3F4E75}.f-wk{fill:var(--wk,#CBB174)}.f-fp{fill:var(--ceil)}
 .calm .flc-x{list-style:none;display:flex;margin:0;padding:9px 0 0;font-size:14px;font-weight:600}.flc-x li{flex:1;text-align:center}
 .flc-k{max-width:430px;margin:0 auto;padding:4px 28px 6px;box-sizing:border-box;font-size:15px}.flc-k summary{display:block;width:fit-content;margin:0 auto;padding:12px 8px;font-size:14px;color:var(--top-soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}.flc-k summary::-webkit-details-marker{display:none}
-.flc-k p{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:center;margin:0 0 12px;line-height:1.35}.flc-k svg .flc-cl{stroke:#EFBB49}
-.flc.real .flc-cl{stroke-width:2.4px;stroke:#FFD57A}.flc.none .flc-cl{stroke:#7081AB}
+.flc-k p{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:center;margin:0 0 12px;line-height:1.35}.flc-k svg .flc-cl{stroke:var(--ceil)}
+.flc.real .flc-cl{stroke-width:2.4px;stroke:var(--line1,#FFD57A)}.flc.none .flc-cl{stroke:#7081AB}
 /* the sheet */
 .calm .sheet{position:relative;padding:52px 0 48px;border-top:1px solid rgba(255,255,255,.45);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0) 90px),var(--sheet)}
 .calm[data-inside] :is(.steps,.rm,.tools,.rest){box-sizing:border-box;width:100%;max-width:430px;margin:0 auto;padding:0 var(--m)}
@@ -301,7 +301,7 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.16
 .calm .w1{position:relative;display:grid;grid-template-columns:1fr 124px;align-items:center;height:56px;padding-left:64px}
 .calm .w1 em{position:absolute;left:0;top:0;bottom:0;box-sizing:border-box;width:44px;font-style:normal;background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 45%,rgba(255,255,255,.13));border:solid rgba(255,255,255,.28);border-width:0 1px}
 .calm .w1 em.t0{border-top-width:1px;border-radius:22px 22px 0 0}.calm .w1 em.t1{border-bottom-width:1px;border-radius:0 0 22px 22px}
-.calm .w1.lit em::before{content:"";position:absolute;inset:0 -1px -.5px;background:linear-gradient(90deg,#F6CF78,#EFBB49 45%,#E3AE3C)}
+.calm .w1.lit em::before{content:"";position:absolute;inset:0 -1px -.5px;background:linear-gradient(90deg,var(--bar1,#F6CF78),var(--ceil) 45%,var(--bar2,#E3AE3C))}
 .calm .w1.lit em.t0::before{top:-1px;border-radius:22px 22px 0 0}.calm .w1.lit:not(:has(~ .w1.lit)) em::before{border-bottom-left-radius:22px;border-bottom-right-radius:22px}.calm .w1.lit:not(:has(~ .w1.lit)) em.t0::before{border-radius:22px}
 .calm[data-inside] .rm .w1 em b{position:absolute;inset:0;display:grid;place-items:center;width:auto;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:15px;font-weight:500;color:var(--gray)}.calm[data-inside] .rm .w1.lit em b{color:#2B3656;font-weight:600}
 .calm .nd{-webkit-tap-highlight-color:transparent;display:flex;align-items:center;gap:12px;box-sizing:border-box;height:100%;margin:0;padding:0;border:0;background:none;color:#fff;font-size:17px;font-weight:400;line-height:1.2;text-align:left;text-decoration:none;white-space:nowrap}
@@ -312,10 +312,10 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.16
 .calm .nd.next.sel{color:#fff}.calm .nd:focus-visible{outline-offset:-4px;border-radius:14px}
 /* what opens on the road opens under its own row; one line about a gray step keeps the bar running beside it */
 .calm .rd .say{position:relative}.calm .rd .say::after{content:"";position:absolute;left:0;top:0;bottom:0;box-sizing:border-box;width:44px;background:linear-gradient(90deg,rgba(255,255,255,.2),rgba(255,255,255,.07) 45%,rgba(255,255,255,.13));border:solid rgba(255,255,255,.28);border-width:0 1px}
-.calm .rd .say:has(~ .w1.lit)::after{background:linear-gradient(90deg,#F6CF78,#EFBB49 45%,#E3AE3C);border-color:transparent}.calm .rd .w1:not(:has(em))+.say::after,.calm .rd .w1:has(em.t1)+.say::after{display:none}
+.calm .rd .say:has(~ .w1.lit)::after{background:linear-gradient(90deg,var(--bar1,#F6CF78),var(--ceil) 45%,var(--bar2,#E3AE3C));border-color:transparent}.calm .rd .w1:not(:has(em))+.say::after,.calm .rd .w1:has(em.t1)+.say::after{display:none}
 /* after the cycle: download everything */
 .calm .kp{padding:0 8px 8px 64px}.calm .kp p{margin:0 0 14px;font-size:16px;line-height:1.5;color:#fff}.calm .kp .un{color:var(--ceil);font-weight:600}
-.calm .kp button{display:block;border:0;cursor:pointer;font:600 16px/1.2 Montserrat,sans-serif;-webkit-tap-highlight-color:transparent}.calm .kp .kb{min-height:52px;padding:0 26px;border-radius:999px;background:#EFBB49;color:#2B3656}
+.calm .kp button{display:block;border:0;cursor:pointer;font:600 16px/1.2 Montserrat,sans-serif;-webkit-tap-highlight-color:transparent}.calm .kp .kb{min-height:52px;padding:0 26px;border-radius:999px;background:var(--ceil);color:#2B3656}
 .calm .kp .kl{min-height:44px;margin-top:4px;padding:0 4px;background:none;color:var(--top-soft);font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
 .calm .say{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.3,0,.1,1)}.calm .say.open{grid-template-rows:1fr}
 .calm .say>div{overflow:hidden;min-height:0}.calm .say p{padding:4px 8px 18px 64px;font-size:16px;line-height:1.5;color:#fff;opacity:0;transition:opacity .3s}.calm .say.open p{opacity:1}
@@ -354,3 +354,10 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 1px 0 0 rgba(255,255,255,.16
 @media(max-width:374px){.calm[data-inside]{--m:20px}.calm[data-inside] .topbar{padding-left:16px}.calm[data-inside] .topbar img{width:36px}.calm[data-inside] .joinbar{gap:8px}.calm[data-inside] .joinbar small{font-size:12px}.calm[data-inside] .joinbar a{padding:0 14px;font-size:14px}
 .flc.real .flc-n{font-size:100px}.flc.real .flc-n,.flc.real .flc-l{padding:0 20px}.calm .w1{grid-template-columns:1fr 104px;padding-left:58px}.calm .nd{font-size:16px;gap:10px}.calm .ro .v{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.calm[data-inside] *{transition:none!important;animation:none!important}}
+/* a pair: both names on top, glass like the bar above it. In the page, never over the number (Bianca, Dec 29, 2026: the pairs get the new style too) */
+.calm .two{display:flex;width:fit-content;margin:18px var(--m) 20px;padding:4px;border-radius:999px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.calm .two a{display:flex;align-items:center;min-height:44px;padding:0 24px;border-radius:999px;color:var(--top-soft);font-size:16px;font-weight:500;text-decoration:none}
+.calm .two a[aria-current]{background:rgba(255,255,255,.2);color:#fff;font-weight:600}
+/* English with Bianca (Preply): her name where the logo is */
+.calm .topbar .eb{margin-right:auto;padding-left:4px;font-size:15px;line-height:1.2;font-weight:600;color:#fff;max-width:104px}
+.calm .w1 em.t0.t1{border-radius:22px}
