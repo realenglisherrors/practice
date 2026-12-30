@@ -855,7 +855,9 @@ if(J){$("small",J).innerHTML="";$("small",J).append(D,document.createElement("br
 /* the classroom door: in the last hour the step is the class, with one line that counts down */
 var m=Math.ceil((next-now)/6e4);if(IN&&m<=60)$("p",c).append(document.createElement("br"),m>0?"Your class starts in "+m+(m===1?" minute":" minutes"):"Your class has started")/*bar*/}}
 dates();
-var f=h&&h.getAttribute("data-hw"),rev=h&&h.getAttribute("data-rev")==="1",sent=h&&!rev&&get("ree-sent:"+f),cur=$(".rm .cur");
+var f,rev,sent,cur,DH;
+function hw(){f=h&&h.getAttribute("data-hw");rev=h&&h.getAttribute("data-rev")==="1";sent=h&&!rev&&get("ree-sent:"+f);DH=h&&!rev&&+h.getAttribute("data-dl");cur=$(".rm .cur:not([hidden])")}hw();
+/*duo*/
 /* the one step for now */
 function pick(){
 if(end&&!next)return end;
@@ -867,10 +869,10 @@ if(sent)return c||h;
 var due=h.getAttribute("data-due");
 return due&&now-new Date(due+"T23:59:59")>864e5?c||h:h}
 function mark(){$("p",h).textContent="Sent";$("a",h).textContent="Open";if(cur)cur.className="done"}if(sent)mark();
-if(rev)all('a[href$="'+f+'"]').forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("ree-seen:"+f,"1")}catch(x){}})});
+all('.jc[data-rev="1"]').forEach(function(k){var g=k.getAttribute("data-hw");all('a[href$="'+g+'"]').forEach(function(a){a.addEventListener("click",function(){try{localStorage.setItem("ree-seen:"+g,"1")}catch(x){}})})});
 /* the deadline: so many hours before the class this homework is for, which is the first class after the day it was made. A moved class moves it. Homework made less than
    two days before class gets half that time, so nobody opens it already late */
-var dl=null,DH=h&&!rev&&+h.getAttribute("data-dl"),cz=c&&c.getAttribute("data-z")||undefined;
+var dl=null,cz=c&&c.getAttribute("data-z")||undefined;
 /* the day a homework was made and the day of a class are Bianca's days (as on the board); what the student reads is in their own time */
 function bday(x){return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Vancouver",year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
 function day(x){return new Intl.DateTimeFormat("en-CA",{timeZone:cz,year:"numeric",month:"2-digit",day:"2-digit"}).format(x)}
@@ -886,7 +888,7 @@ if(dl<=now){p.textContent="You can still send it. You\u2019ll get your review, m
 if(!n){p.textContent="Your answers are sent today at "+t;p.className="hot";return}
 p.textContent="";var b=document.createElement("b");b.textContent=n+(n===1?" day left":" days left");p.append(b,document.createElement("br"),"Your answers are sent "+(n===1?"tomorrow":d)+", "+t)}
 deadline();
-var N;function step(){N=pick();K.forEach(function(k){k.hidden=k!==N});
+/*duo2*/var N;function step(){N=pick();K.forEach(function(k){k.hidden=k!==N});
 if(J)J.hidden=N===c}                                    /* one Join at a time */
 step();
 if(IN){
@@ -1106,7 +1108,7 @@ SAY = {"hw": "What we worked on in class, for you to practice.", "rv": "Your ans
 CHEV = '<svg class="cv" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>'
 
 
-def glass_road(bywk, latest, total, week, fix, over, keep=None):
+def glass_road(bywk, latest, total, week, fix, over, keep=None, duo=None):
     """The road (Bianca, Dec 29, 2026, not the winding line): a glass bar that fills with gold, one row a session: Homework, then Review. Gray = still to come, gold = now, lit = reached.
     What opens, opens under its own row."""
     e = html.escape
@@ -1141,9 +1143,30 @@ def glass_road(bywk, latest, total, week, fix, over, keep=None):
             at += f' data-el="{kind}{k if kind in ("hw", "rv") else k - total if kind == "push" else ""}" data-name="{e(name)}" aria-label="{e(name)}{", still to come" if state == "next" else ", not on this page" if state == "past" else ""}"'
             tag = f'a href="../../{e(href)}"' if href else 'button type="button"' + (f' data-say="{e(say)}"' if say else " disabled")
             nodes += f'<{tag} class="nd k-{kind} {state}"{at}><span>{label}</span>{"<i></i>" if kind == "rv" and k == newest else ""}</{tag[:tag.index(" ")]}>'
+        if duo and k <= total:
+            nodes = duo_row(nodes, k, duo, k == newest or any(d["weeks"].get(k) and reviewed(d["weeks"][k]) for d in duo) and k == max(n for d in duo for n, c in d["weeks"].items() if reviewed(c)), latest, k == latest and week <= total)
         bar = f'<em class="{"t0" if k == 1 else "t1" if k == total + 2 else ""}" aria-hidden="true"><b>{k}</b></em>' if k <= total + 2 else ""
         rows += f'<div class="w1{" lit" if k <= upto else ""}">{bar}{nodes}</div>'
     return f'<main class="rm"><h2>{ROAD_NAME}</h2><div class="rd">{rows}</div></main>'
+
+
+def duo_row(nodes, n, duo, photo, latest, cur):
+    """One session of a pair: one Homework (the page opens the one of whoever is doing it), and a review for each, by name."""
+    e = html.escape
+    one = [(d, d["weeks"].get(n)) for d in duo]
+    if any(c for _, c in one):
+        hw = "".join(f'<a href="../../{e(c["href"])}" class="nd k-hw {"cur" if cur and not reviewed(c) else "done"}"{rk_attr(store_key(c), 0) if reviewed(c) else ""} data-who="{d["id"]}"{" hidden" if i else ""} data-el="hw{n}{"b" if i else ""}" data-name="{e(d["name"])}&rsquo;s homework {n}" aria-label="Homework {n}"><span>Homework</span></a>'
+                     for i, (d, c) in enumerate(one) if c)
+    else:
+        hw = nodes[:nodes.index('data-el="rv')].rpartition("<")[0]
+    rv, photo = "", photo
+    for i, (d, c) in enumerate(one):
+        got = c and reviewed(c)
+        state = "done" if got else "past" if n < latest - 1 else "next"
+        at = f' data-el="rv{n}{"b" if i else ""}" data-name="{e(d["name"])}&rsquo;s review {n}" aria-label="{e(d["name"])}&rsquo;s review of homework {n}{"" if got else ", still to come" if state == "next" else ", not on this page"}"'
+        rv += (f'<a href="../../{e(c["href"])}" class="nd k-rv done"{rk_attr(store_key(c), 1)}{" data-l" if n == latest else ""}{at}>' if got else
+               f'<button type="button"{"" if state == "past" else f' data-say="{e(SAY["rv"])}"'}{" disabled" if state == "past" else ""} class="nd k-rv {state}"{at}>') + f'<span>{e(d["name"])}&rsquo;s review</span></{"a" if got else "button"}>'
+    return hw + f'<div class="duo">{rv}</div>'
 
 
 def class_road(bywk):
@@ -1161,27 +1184,37 @@ def class_road(bywk):
 
 
 def pair_views(st):
-    """A pair on the new page. Separate homework (Hannah and Malte): a page each, with both names on top to go from one to the other; the class link, payments, Fix File and
-    extra material are the pair's and stand on both. One homework together ("shared_homework", Beatriz and Oscar): one page. Every old address keeps working."""
+    """A pair is one page (Bianca, Dec 29, 2026: "I've decided not to separate Hannah and Malte anymore"): one mountain, one list, one Fix File, and every old address opens it.
+    Homework: "separate homework, just in the sense of sending me their own production and their own results". So the same homework is locked once for each of them
+    (hww4, mww4): own answers, own sending, own review. "duo" holds the two names and pages. "shared_homework" (Beatriz and Oscar) has one homework done in class."""
     who = [next(x for x in students if x["id"] == m) for m in st["members"]]
-    shared = {k: st[k] for k in ("meet", "payment", "booked_dates", "upcoming_classes", "next_class", "next_minutes", "tz", "fixfile", "fixfile_cycle", "inside", "new_page", "road", "homeworks", "platform") if k in st}
+    slugs = [m["slug"] for m in who]
     if st.get("shared_homework"):
-        return [{**st, "slugs": [m["slug"] for m in who], "members": None}]
+        return [{**st, "slugs": slugs, "members": None}]
     both = [f"meet-{st['id']}.html", st["fixfile"].split("/")[-1], *(c["href"].split("/")[-1] for c in cards if c["student"] == st["id"])]
     keys = {f: key_for(st["meet_pw"]) for f in both if f}
-    return [{**m, **shared, "meet_id": st["id"], "extra_of": st["id"], "keys": keys, "names": [(x["name"], x["slug"]) for x in who], "slugs": [st["slug"]] if m is who[0] else []} for m in who]
+    keys.update({c["href"].split("/")[-1]: key_for(m["name"]) for m in who for c in cards if c["student"] == m["id"]})
+    return [{**st, "id": who[0]["id"], "members": None, "meet_id": st["id"], "extra_of": st["id"], "keys": keys, "slugs": slugs,
+             "duo": [{"id": m["id"], "name": m["name"], "slug": m["slug"], "weeks": {week_key(c)[1]: c for c in cards if c["student"] == m["id"] and week_key(c) and week_key(c)[0] == int(st.get("cycle", 1))}} for m in who]}]
 
 
-def pair_bar(st):
-    """Both names on top of a pair's page: the other one is a tap away, and the phone remembers whose page it is."""
-    if not st.get("names"):
-        return ""
-    own = st["slug"]
-    return ('<nav class="two" aria-label="Whose homework">' + "".join(f'<a href="../{s}/"{" aria-current=page" if s == own else ""}>{html.escape(n)}</a>' for n, s in st["names"]) + "</nav>"
-            f'<script>(function(){{var L={json.dumps([s for _, s in st["names"]])},own="{own}",here=location.pathname.split("/").filter(Boolean).pop(),w="";try{{w=localStorage.getItem("ree-pair")||""}}catch(x){{}}'
-            'if(here!==own&&L.indexOf(w)>=0&&w!==own)return location.replace("../"+w+"/");'  # the pair's own address opens the page this phone used last
-            'if(here===own)try{localStorage.setItem("ree-pair",own)}catch(x){}'
-            '[].forEach.call(document.querySelectorAll(".two a"),function(a,i){a.addEventListener("click",function(){try{localStorage.setItem("ree-pair",L[i])}catch(x){}})})})()</script>')
+DUO_JS = """/* one page for two: whose homework this is. Their own address already says it; the shared one asks once, on the first tap. Remembered on this phone, one tap to change */
+var DU=JSON.parse(document.body.getAttribute("data-duo")||"null"),WHO="",HAD=0;
+function duoSet(w,keep){WHO=w;if(keep)try{localStorage.setItem("ree-who",w)}catch(x){}
+var o=DU.filter(function(d){return d.id===(w||DU[0].id)})[0],z=DU.filter(function(d){return d!==o})[0];
+all("[data-who]").forEach(function(e){if(!e.classList.contains("jc"))e.hidden=e.getAttribute("data-who")!==o.id});
+var H=all('.jc[data-hw][data-who="'+o.id+'"]')[0]||$(".jc[data-hw]");h=H;hw();
+all(".whose").forEach(function(e){e.hidden=!w;$("span",e).textContent=o.name+"\u2019s homework.";$("button",e).textContent="I\u2019m "+z.name})}
+function duoAsk(a){all(".askwho").forEach(function(e){e.remove()});var d=document.createElement("div"),r=a.closest(".w1")||a;d.className="askwho";d.innerHTML='<p>Who\u2019s doing this one?</p>';
+DU.forEach(function(x){var b=document.createElement("button");b.type="button";b.textContent=x.name;b.onclick=function(){var old=a,n=a.closest(".w1")?a.getAttribute("data-el"):"";d.remove();duoSet(x.id,1);tick0();
+var t=n?all('.nd[data-el^="'+n.replace(/b$/,"")+'"]').filter(function(e){return e.getAttribute("data-who")===x.id})[0]:$("a",h);if(t)t.click();else old.click()};d.append(b)});
+r.after(d);$("button",d).focus({preventScroll:true})}
+function tick0(){if(sent)mark();now=new Date();next=null;dates();deadline();step();word()}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".jc[data-who] a,a.k-hw[data-who]");if(a&&!WHO){e.preventDefault();e.stopImmediatePropagation();duoAsk(a)}},true);
+all(".whose button").forEach(function(b){b.onclick=function(){if(document.body.classList.contains("busy"))history.back();duoSet(DU.filter(function(d){return d.id!==WHO})[0].id,1);tick0()}});
+"""
+DUO_START = """var here=location.pathname.split("/").filter(Boolean).pop(),W0=get("ree-who"),W1=DU.filter(function(d){return d.id===W0||!W0&&d.slug===here})[0];duoSet(W1?W1.id:"");if(sent)mark();deadline();
+"""
 
 
 def glass_chart(prog, first, color="yellow"):
@@ -1218,6 +1251,8 @@ def glass_page(st, who, prog, steps, road, lines, rest, over):
     join = f'<a href="../../exercises/meet-{st.get("meet_id", st["id"])}.html" target="_blank" rel="noopener">Join class</a>' if st.get("meet") else ""
     bar = f'<div class="joinbar"><small></small>{join}</div>' if (join or st.get("next_class") or st.get("upcoming_classes")) and not over else ""
     js = CALM_JS
+    if st.get("duo"):
+        js = js.replace("/*duo*/", DUO_JS).replace("/*duo2*/", DUO_START)
     a, b = js.index("/* the buttons on the front"), js.index("addEventListener(\"pageshow\"")
     js = js[:a] + GLASS_JS + js[b:]
     if ' data-mv="' in steps:  # under the class time, and on the front all week: the Schedule line opens the same page
@@ -1233,7 +1268,7 @@ if(a){a.hidden=u<=now;var ud=u.toLocaleDateString("en-US",o),cd=next.toLocaleDat
         assert js.count(x) == 1, x
         js = js.replace(x, y)
     return (photo_css().replace(".rm .rv.on i", ".rm .k-rv:is(.done,.past) i") + '<div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar + f'</div><h1 class="who">{who}</h1>'
-            + '<header class="topp">' + pair_bar(st) + glass_chart(prog, first, "pink" if st.get("look") == "preply" else "yellow") + '</header><div class="sheet">' + steps + road + '<section class="tools" aria-label="Your things">' + "".join(glass_line(*x) for x in lines if x[2] or x[3] or x[4])
+            + '<header class="topp">' + glass_chart(prog, first, "pink" if st.get("look") == "preply" else "yellow") + '</header><div class="sheet">' + steps + road + '<section class="tools" aria-label="Your things">' + "".join(glass_line(*x) for x in lines if x[2] or x[3] or x[4])
             + "</section>" + (f'<section class="rest" id="rest">{rest}</section>' if rest else "") + "</div>"
             + (DEMO_DOOR if st.get("demo_door") else "") + js + UNFOLD_JS + SHARE_TWO_JS + (KEEP_JS if "data-keep=" in road else ""))
 
@@ -1338,11 +1373,11 @@ def rk_attr(key, review):
 LOVE = "Love your results? Please share them!"
 
 
-def step_card(ses, title, line="", button="", href="", opens="", attrs="", rk=None):
+def step_card(ses, title, line="", button="", href="", opens="", attrs="", rk=None, more=""):
     """One possible step for now: which session, what it is, one line, one button. The page shows one of them (CALM_JS)."""
     b = (f'<a href="{href}"{" target=_blank rel=noopener" if "/meet-" in href else ""}{rk_attr(*rk) if rk else ""}>{button}</a>' if href else
          f'<button type="button" data-go="{opens}">{button}</button>' if opens else "")
-    return f'<section class="jc"{attrs}>{f"<small>{ses}</small>" if ses else ""}<h2>{title}</h2><p>{line}</p>{b}</section>'
+    return f'<section class="jc"{attrs}>{f"<small>{ses}</small>" if ses else ""}<h2>{title}</h2><p>{line}</p>{b}{more}</section>'
 
 
 def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
@@ -1351,15 +1386,20 @@ def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
     ses = lambda n: "" if st.get("road") == "class" else (f"{name} &middot; " if name else "") + f"Session {n} of {total + 2}"
     fixgo = dict(button="Open my Fix File", href=f"../../{e(fix)}") if fix else {}
     out = ""
-    c = None if over else bywk.get(latest)  # after Push day 2 no homework is waiting
-    if c:
+    each = [] if over else [(d["id"], d["weeks"].get(latest)) for d in st["duo"]] if st.get("duo") else [("", bywk.get(latest))]
+    for who, c in each:  # after Push day 2 no homework is waiting. A pair: the same homework for each of them, one card a person
+        if not c:
+            continue
         rev, day, due = reviewed(c), "", ""
         if not rev:
             day, due = due_of(homework_source(c)) if st.get("road") != "class" else ("", "We do it together in class")
             if st.get("paused"):
                 day, due = "", ""
         out += step_card(ses(latest), "Homework review" if rev else "Homework", "" if rev else due, "See my review" if rev else "Start", f"../../{c['href']}",
-                         attrs=f' data-hw="{e(c["href"].split("/")[-1])}" data-rev="{int(rev)}" data-due="{day}" data-key="{store_key(c)}"{deadline_attrs(st, c)}', rk=(store_key(c), 1) if rev else None)
+                         attrs=(f' data-who="{who}"' if who else "") + f' data-hw="{e(c["href"].split("/")[-1])}" data-rev="{int(rev)}" data-due="{day}" data-key="{store_key(c)}"{deadline_attrs(st, c)}', rk=(store_key(c), 1) if rev else None,
+                         more='<div class="whose" hidden><span></span> <button type="button">Change</button></div>' if who else "")
+    if out:
+        pass
     elif latest and week == latest and not over:
         out += step_card(ses(latest), "No homework this session", "Look through your Fix File" if fix else "", **fixgo, attrs=" data-alt")
     if st.get("road") == "class":
@@ -1497,6 +1537,8 @@ for st in [v for x in ACTIVE if x["id"] not in _new for v in (pair_views(x) if x
         cur_cycle = max([k[0] for k, _ in weekly] + [st_cycle])
         total = int(st.get("homeworks", 10))
         bywk = {k[1]: c for k, c in weekly if k[0] == cur_cycle}
+        for d in st.get("duo", []):
+            bywk = {**d["weeks"], **bywk}
         nohw = {int(n) for n in st.get("no_homework", []) if int(n) not in bywk}  # sessions held with no homework (this cycle)
         latest = max(set(bywk) | nohw | {0})
         fix_now = bool(fix) and int(st.get("fixfile_cycle", cur_cycle)) >= cur_cycle
@@ -1538,10 +1580,10 @@ for st in [v for x in ACTIVE if x["id"] not in _new for v in (pair_views(x) if x
         rnd = f"{WORD} {cur_cycle}" if cur_cycle > 1 and "cycle_word" in st else ""
         fx = fix if fix_now else ""
         steps = steps_now(st, bywk, latest, total, week, fx, over, bool(sharing), rnd)
-        out = out.replace("<body>", '<body class="calm" data-inside data-key="' + saved_key(st) + '"' + (f" data-keys='{json.dumps(st['keys'])}'" if st.get("keys") else "") + '>' if st.get("inside") else '<body class="calm">')  # "inside": Sample first, then everyone (Bianca's yes)
+        out = out.replace("<body>", '<body class="calm" data-inside data-key="' + saved_key(st) + '"' + (f" data-keys='{json.dumps(st['keys'])}'" if st.get("keys") else "") + (f" data-duo='{html.escape(json.dumps([{k: d[k] for k in ('id', 'name', 'slug')} for d in st['duo']]), quote=False)}'" if st.get("duo") else "") + '>' if st.get("inside") else '<body class="calm">')  # "inside": Sample first, then everyone (Bianca's yes)
         if st.get("inside"):
             demo = f'<div class="btns"></div>' if st["id"] == "sm" else ""
-            out += glass_page(st, eye, prog, steps, class_road(bywk) if st.get("road") == "class" else glass_road(bywk, latest, total, week, fx, over, keep_of(st, over)), [
+            out += glass_page(st, eye, prog, steps, class_road(bywk) if st.get("road") == "class" else glass_road(bywk, latest, total, week, fx, over, keep_of(st, over), st.get("duo")), [
                 ("p-fix", "Fix File", f'{fixc["total"]} cards' if fixc else "", "", fix if fix_now else ""),
                 ("p-pay", "Payments", "", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") and not through_preply(st) else "", ""),
                 ("p-ses", "Schedule", "", site_block(st), ""),
@@ -1559,7 +1601,7 @@ for st in [v for x in ACTIVE if x["id"] not in _new for v in (pair_views(x) if x
         for sl in [st["slug"], *st.get("slugs", [])]:
             os.makedirs(f"{ROOT}/s/{sl}", exist_ok=True)
             open(f"{ROOT}/s/{sl}/index.html", "w").write(out)
-            pwa_files(sl, st["name"] if st.get("shared_homework") else st["name"].split()[0], st["name"], st.get("inside"), st.get("look") == "preply")
+            pwa_files(sl, st["name"] if st.get("shared_homework") or st.get("duo") else st["name"].split()[0], st["name"], st.get("inside"), st.get("look") == "preply")
         continue
     btns = ""
     if st["meet"]:
