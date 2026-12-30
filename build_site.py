@@ -937,7 +937,7 @@ def store_key(c):
 
 def deadline_attrs(st, c):
     """For the deadline line: how many hours before class, and the day this homework was made (its class is the first one after that day)."""
-    if not st.get("deadline"):
+    if not st.get("deadline") or "/*ree-auto*/" not in homework_source(c):  # homework made before Dec 30, 2026 does not send by itself: its own Due line stays
         return ""
     m = re.search(r'"date":\s*"([A-Z][a-z]+ \d{1,2}, \d{4})"', homework_source(c))
     if not m:
@@ -1017,12 +1017,18 @@ def photo_css():
 # Asking for a code (Bianca, Dec 29, 2026: "they can reach out and ask me for a code each time they have someone so it could be like FROMPAULA1").
 ASK = "Hi Bianca! I know someone who would like to work on their English with you. Could I have a code for them?"
 # The thank-you (Bianca, Dec 29, 2026: "each person who signs up after the consultation should get my original student 10% off their next cycle or a free class to chat and practice their words again", "each friend compounds").
-THANKS = "If your friend joins, you choose a thank-you: 10% off your next cycle, or a free class to chat and practice your words again. It adds up with every friend."
+# Same words as in the finished Fix File (Bianca said yes to them on Dec 29, 2026, 5:06 PM).
+THANKS = "you get 10% off your next one, or a free class with me to chat and practice your words again."
 
 
 # The public code on the picture (Bianca, Dec 29, 2026: "the generic code that links to my student as well, so that they still get the benefits if they share it on their page
 # to a broader audience"). Never the student's name ("I don't want the shared coupon code to give away their name, really"): "share_code" in private/students.json; no code for students who pay through Preply. The offer is set here, once, and on Wix.
 SHARE_OFFER = "50% off"  # settled Dec 29, 2026. Never an amount here: publish.sh stops on amounts
+
+
+def through_preply(st):
+    """Pays through Preply: no codes and no thank-yous (Bianca, Dec 29, 2026: "preply people don't count"). Anna is on the Real English Errors cycle but pays there too."""
+    return (st.get("platform") or "").lower() == "preply" or "preply" in ((st.get("payment") or {}).get("via") or "").lower()
 
 
 SHARE_LINES = ["Built from my own errors", "Homework made just for me", "All my fixes, mine to keep forever"]  # never "Fix File" here: strangers don't know the word
@@ -1035,19 +1041,19 @@ def share_two(st, prog, first, line):
     wk, worked, used = prog["hist"][-1]
     n, day = prog["cycle"], prog.get("day")
     num = prog["push_used"] if day == 1 else used
-    kinds = prog.get("kinds") or st.get("demo_kinds")  # grammar, words, pronunciation: shown only when they add up to the number
+    kinds = prog.get("kinds") or (st.get("first_try") or {}).get("kinds")  # grammar, words, pronunciation: shown only when they add up to the number
     kinds = kinds if kinds and num and sum(kinds) == num else None
-    code = "" if (st.get("platform") or "").lower() == "preply" else st.get("share_code") or ""
+    code = "" if through_preply(st) else st.get("share_code") or ""
     data = {"num": num, "all": worked, "kinds": kinds, "lines": SHARE_LINES, "story": line + "\n" + (f"Use my code {code} for {SHARE_OFFER} your first consultation.\n" if code else "") + "realenglisherrors.com", "ask": ASK, "code": code, "offer": f"for {SHARE_OFFER} your first consultation"}
-    pre = (st.get("platform") or "").lower() == "preply"  # "preply people don't count" (Bianca, Dec 29, 2026): only the picture, no codes and no thank-yous
+    pre = through_preply(st)  # "preply people don't count" (Bianca, Dec 29, 2026): only the picture, no codes and no thank-yous
     here = st.get("site")
     ask = (f'<button type="button" class="ob" data-ask>Copy a message to me</button>' if here else
            f'<a class="ob" href="https://wa.me/{WHATSAPP}?text={urllib.parse.quote(ASK)}" target="_blank" rel="noopener">Ask me for a code</a>')
     row = lambda k, t, d, b: f'<div class="shx"><h3>{t}</h3><p>{d}</p><button type="button" class="ob" data-share="{k}">{b}</button></div>'
     return (f"<div class=\"shw\" data-s='{e(json.dumps(data), quote=True)}'><h2>{LOVE}</h2>"
             + row("story", "Please help me grow", "A picture to post on your story or anywhere you like. It shows your number, never your errors."
-                  + (f" When someone signs up for a cycle with your code {e(code)}, you get 10% off your next one." if code else ""), "Share on social media")
-            + f'<div class="shx"><h3>Have someone in mind?</h3><p>Ask me for a code, just for them.{" Paste the message to me in our chat." if here else ""}</p><p>{THANKS}</p>{ask}</div>' * (not pre) + "</div>")
+                  + (f" For every person who signs up for a cycle with your code {e(code)}, {THANKS}" if code else ""), "Share on social media")
+            + f'<div class="shx"><h3>Have someone in mind?</h3><p>Ask me for a special code, just for them.{" Paste the message to me in our chat." if here else ""} The same thank-you counts, and it adds up with every person.</p>{ask}</div>' * (not pre) + "</div>")
 
 
 SHARE_TWO_JS = """<script>(function(){
@@ -1228,7 +1234,7 @@ var TB=$(".topbar"),TP=$(".topp"),bar=function(){TB.classList.toggle("fl",TP.get
 var B=all("[data-open]");
 function open(id){B.forEach(function(b){var i=b.getAttribute("data-open"),on=i===id,p=document.getElementById(i);b.setAttribute("aria-expanded",String(on));p.classList.toggle("open",on);p.inert=!on})}
 B.forEach(function(b){b.onclick=function(){open(b.getAttribute("aria-expanded")==="true"?"":b.getAttribute("data-open"))}});
-var pay=$('[data-open="p-pay"]'),pb=$(".paybar .pb-head");if(pay&&pb)$(".v",pay).textContent=pb.textContent.replace(/^Payments go through/,"Through").replace(/^All your classes are paid$/,"All paid");
+var pay=$('[data-open="p-pay"]'),pb=$(".paybar .pb-head");if(pay&&pb)$(".v",pay).textContent=pb.textContent.replace(/^Payments go through/,"Through").replace(/^All your classes are paid$/,"All paid").replace(/ \\(.*$|, .*$/,"");
 if($(".paybar.due")){pay.classList.add("due");pay.setAttribute("aria-label","Payments: something to pay")}
 var pd=$(".paybar details");if(pd)pd.open=true;
 /* a step that is still to come says in one line what it will be */
