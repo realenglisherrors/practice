@@ -4,6 +4,13 @@ Usage: python3 site_look.py page.html [more.html ...]   (works anywhere: repo, C
 Generated from restyle.py (the repo runs restyle.py over src/exercises on every build.sh)."""
 
 import glob, math, re, sys
+
+KEEP_WEEKS = 14  # the one place for how long a page stays (student page and finished Fix File)
+
+
+def through_preply(st):
+    """Pays through Preply: no codes and no thank-yous (Bianca, Dec 29, 2026: "preply people don't count"). Anna is on the Real English Errors cycle but pays there too."""
+    return (st.get("platform") or "").lower() == "preply" or "preply" in ((st.get("payment") or {}).get("via") or "").lower()
 START, END = "<!--ree-site-look-->", "<!--/ree-site-look-->"
 LOOK_URL = "https://realenglisherrors.github.io/practice/look.css"
 FONT = '<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
@@ -372,7 +379,7 @@ def real_mountain(first, by, done, tall, reach=0):
     return line, [(k, area(L)) for k, L in parts.items() if L]
 
 
-def real_chart(p, first):
+def real_chart(p, first, color="yellow"):
     """The number, the mountain, the class numbers and the folded key, for the page where everything opens inside ("inside" in private/students.json). The number
     always says what the yellow shows, in one short line; the key is closed ("if it's really clear, it doesn't really need the key as much")."""
     n, day, week = p["cycle"], p.get("day"), p["hist"][-1][0]
@@ -384,12 +391,16 @@ def real_chart(p, first):
     ic = lambda d: f'<svg viewBox="0 0 34 20" width="34" height="20" aria-hidden="true">{d}</svg>'
     dip = "M0,20V4H3C10,4 9,11 15,11H19C25,11 24,4 31,4H34V20Z"
     kinds = {k for k, _ in fills}
-    key = [(ic('<path class="flc-cl" d="M1,18L12,9L20,8L33,2"/>'), "What you worked on in each class")]
-    if "fp" in kinds:
-        key += [(ic(f'<path class="f-fp" d="M0,4H34V20H0Z"/>'), "Right in your final push"), (ic(f'<path class="f-fp" d="{dip}"/>'), "A dip: not right in the push yet")]
-        key += [(ic('<path class="f-wk" d="M0,4H34V20H0Z"/>'), "Still to come (your class results)")] if "wk" in kinds else []
-    elif "wk" in kinds:
-        key += [(ic('<path class="f-wk" d="M0,4H34V20H0Z"/>'), "Right in the very next class"), (ic(f'<path class="f-wk" d="{dip}"/>'), "A dip: missed")]
+    # Bianca, Dec 29, 2026: "it just could be a little bit clearer". Short words, a sample beside each line, and only what this mountain shows now.
+    key = [(ic('<path class="flc-cl" d="M1,18L12,9L20,8L33,2"/>'), "<b>The line:</b> everything we’ve worked on so far.")]
+    full = '<path class="f-{}" d="M0,2H34V20H0Z"/>'
+    pushed = "fp" in kinds
+    if "wk" in kinds:
+        key.append((ic(full.format("wk")), f"<b>Light {color}:</b> what you got right in the next class."))
+    if pushed:
+        key.append((ic(full.format("fp")), f"<b>Strong {color}:</b> what you can use on your own, from your Production Push."))
+    if any(r[1] < r[2] for r in p.get("by") or []) if pushed else any(x[1] < x[3] for x in first):
+        key.append((ic(f'<path class="f-{"fp" if pushed else "wk"}" d="{dip}"/>'), "<b>A dip:</b> something that still needs practice." if pushed else "<b>A dip:</b> something you missed in the next class."))
     alt = f"{num} {words}. {every} worked on in {len(first)} classes."
     return (f'<div class="flc real"><b class="flc-n">{num}</b><span class="flc-l">{words}</span><div class="flc-m">'
             f'<svg viewBox="0 0 {MW} {MH}" preserveAspectRatio="none" role="img" aria-label="{alt}">' + "".join(f'<path class="f-{k}" d="{d}"/>' for k, d in fills)
