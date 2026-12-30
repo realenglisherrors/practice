@@ -9,7 +9,7 @@ Run:  python3 build_site.py
 """
 import urllib.request
 import datetime, json, re, html, os, shutil, hashlib, secrets, unicodedata, urllib.parse
-from site_look import after_final, floor_chart, look_links, mountain, progress_of, real_chart, real_mountain
+from site_look import KEEP_WEEKS, through_preply, after_final, floor_chart, look_links, mountain, progress_of, real_chart, real_mountain
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 students = json.load(open(f"{ROOT}/private/students.json"))
@@ -725,7 +725,7 @@ import zipfile
 
 def keep_pack(st, members=None):
     """One zip with the student's Fix File and every homework as a blank copy (the locked pages: no unlocked copy ever goes into the public repo)."""
-    if not st.get("handover"):  # only from hand-over until offboarding (keeps the public repo small)
+    if not st.get("handover") or st.get("keep"):  # "Download everything" on the road has it already. Only from hand-over until offboarding (keeps the public repo small)
         return ""
     # Nov 26 2026: the final Fix File holds every homework page (embed_homework.py), so the student downloads ONE file.
     if st.get("fixfile") and os.path.exists(f"{ROOT}/{st['fixfile']}"):
@@ -1048,11 +1048,6 @@ THANKS = "you get 10% off your next one, or a free class with me to chat and pra
 SHARE_OFFER = "50% off"  # settled Dec 29, 2026. Never an amount here: publish.sh stops on amounts
 
 
-def through_preply(st):
-    """Pays through Preply: no codes and no thank-yous (Bianca, Dec 29, 2026: "preply people don't count"). Anna is on the Real English Errors cycle but pays there too."""
-    return (st.get("platform") or "").lower() == "preply" or "preply" in ((st.get("payment") or {}).get("via") or "").lower()
-
-
 SHARE_LINES = ["Built from my own errors", "Homework made just for me", "All my fixes, mine to keep forever"]  # never "Fix File" here: strangers don't know the word
 
 
@@ -1189,7 +1184,7 @@ def pair_bar(st):
             '[].forEach.call(document.querySelectorAll(".two a"),function(a,i){a.addEventListener("click",function(){try{localStorage.setItem("ree-pair",L[i])}catch(x){}})})})()</script>')
 
 
-def glass_chart(prog, first):
+def glass_chart(prog, first, color="yellow"):
     """The big number and the mountain behind the glass: blue = worked on, gold = right (a dip = missed in the very next class). Before the first homework: all gray."""
     if not prog:
         line = "M0,240C60,214 92,150 140,132S214,96 246,92S330,60 390,20"
@@ -1197,7 +1192,7 @@ def glass_chart(prog, first):
                 f'<path class="f-all" d="{line}V240H0Z"/><path class="flc-cl" d="{line}"/></svg></div></div>')
     if not first:
         return floor_chart(prog)
-    return real_chart(prog, first)
+    return real_chart(prog, first, color)
 
 
 def glass_line(i, label, value="", body="", href=""):
@@ -1238,14 +1233,13 @@ if(a){a.hidden=u<=now;var ud=u.toLocaleDateString("en-US",o),cd=next.toLocaleDat
         assert js.count(x) == 1, x
         js = js.replace(x, y)
     return (photo_css().replace(".rm .rv.on i", ".rm .k-rv:is(.done,.past) i") + '<div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar + f'</div><h1 class="who">{who}</h1>'
-            + '<header class="topp">' + pair_bar(st) + glass_chart(prog, first) + '</header><div class="sheet">' + steps + road + '<section class="tools" aria-label="Your things">' + "".join(glass_line(*x) for x in lines if x[2] or x[3] or x[4])
+            + '<header class="topp">' + pair_bar(st) + glass_chart(prog, first, "pink" if st.get("look") == "preply" else "yellow") + '</header><div class="sheet">' + steps + road + '<section class="tools" aria-label="Your things">' + "".join(glass_line(*x) for x in lines if x[2] or x[3] or x[4])
             + "</section>" + (f'<section class="rest" id="rest">{rest}</section>' if rest else "") + "</div>"
             + (DEMO_DOOR if st.get("demo_door") else "") + js + UNFOLD_JS + SHARE_TWO_JS + (KEEP_JS if "data-keep=" in road else ""))
 
 
 # "Download everything" (Bianca, Dec 29, 2026: "it should instruct them to open it on a computer and then download everything there. And then a smaller option for a PDF as
 # well", "My goal is to remove everything afterwards", "3 months is fine"). The page stays until one week after the last spaced review (13 weeks after Push day 2).
-KEEP_WEEKS = 14  # the one place for how long a page stays
 
 
 def keep_of(st, over):
@@ -1331,7 +1325,7 @@ def calm_page(st, who, prog, steps, road, panels, rest="", over=False):
     join = f'<a href="../../exercises/meet-{st.get("meet_id", st["id"])}.html" target="_blank" rel="noopener">Join class</a>' if st.get("meet") else ""
     bar = f'<div class="joinbar"><small></small>{join}</div>' if (join or dates) and not over else ""
     return (photo_css() + '<header class="topp"><div class="topbar"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">' + bar
-            + f'</div><h1 class="who">{who}</h1>' + ((real_chart(prog, first) if first else floor_chart(prog)) if prog else "") + steps + "</header>" + tools + road
+            + f'</div><h1 class="who">{who}</h1>' + ((real_chart(prog, first, "pink" if st.get("look") == "preply" else "yellow") if first else floor_chart(prog)) if prog else "") + steps + "</header>" + tools + road
             + (f'<section class="rest" id="rest">{rest}</section>' if rest else "")
             + (DEMO_DOOR if st.get("demo_door") else "") + CALM_JS + (UNFOLD_JS if st.get("inside") else "") + (SHARE_PIC_JS if share else SHARE_TWO_JS if st.get("inside") else ""))
 
@@ -1357,7 +1351,7 @@ def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
     ses = lambda n: "" if st.get("road") == "class" else (f"{name} &middot; " if name else "") + f"Session {n} of {total + 2}"
     fixgo = dict(button="Open my Fix File", href=f"../../{e(fix)}") if fix else {}
     out = ""
-    c = bywk.get(latest)
+    c = None if over else bywk.get(latest)  # after Push day 2 no homework is waiting
     if c:
         rev, day, due = reviewed(c), "", ""
         if not rev:
@@ -1366,7 +1360,7 @@ def steps_now(st, bywk, latest, total, week, fix, over, sharing, name=""):
                 day, due = "", ""
         out += step_card(ses(latest), "Homework review" if rev else "Homework", "" if rev else due, "See my review" if rev else "Start", f"../../{c['href']}",
                          attrs=f' data-hw="{e(c["href"].split("/")[-1])}" data-rev="{int(rev)}" data-due="{day}" data-key="{store_key(c)}"{deadline_attrs(st, c)}', rk=(store_key(c), 1) if rev else None)
-    elif latest and week == latest:
+    elif latest and week == latest and not over:
         out += step_card(ses(latest), "No homework this session", "Look through your Fix File" if fix else "", **fixgo, attrs=" data-alt")
     if st.get("road") == "class":
         total = 10 ** 6  # no cycle that ends: the next class is just the next class
@@ -1430,7 +1424,7 @@ for st in [v for x in ACTIVE if x["id"] not in _new for v in (pair_views(x) if x
                 f'<div><p class="eyebrow">Your shared page</p><h1 class="hi">Hi, {html.escape(st["name"])}</h1>'
                 + ('<p class="lede">One page for your shared class: payments and one shared homework each session.</p>' if st.get("shared_homework") else
                    '<p class="lede">One page for your shared class: payments for everyone, and a homework column each.</p>') +
-                f'{btn}</div>{next_chip(st)}</div></header><main class="main">' + (pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else "") + site_block(st))
+                f'{btn}</div>{next_chip(st)}</div></header><main class="main">' + (pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") and not through_preply(st) else "") + site_block(st))
         # shared_homework: one homework page per session for the whole pair (cards use the pair's id), so one column
         cols = [dict(st, name="Your homework")] if st.get("shared_homework") else names
         out += '<div class="duo">' if len(cols) > 1 else '<div>'
@@ -1549,7 +1543,7 @@ for st in [v for x in ACTIVE if x["id"] not in _new for v in (pair_views(x) if x
             demo = f'<div class="btns"></div>' if st["id"] == "sm" else ""
             out += glass_page(st, eye, prog, steps, class_road(bywk) if st.get("road") == "class" else glass_road(bywk, latest, total, week, fx, over, keep_of(st, over)), [
                 ("p-fix", "Fix File", f'{fixc["total"]} cards' if fixc else "", "", fix if fix_now else ""),
-                ("p-pay", "Payments", "", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else "", ""),
+                ("p-pay", "Payments", "", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") and not through_preply(st) else "", ""),
                 ("p-ses", "Schedule", "", site_block(st), ""),
                 ("p-keep", "Keep your work", "", sharing + keep_pack(st), ""),
                 ("p-arch", "Your archive", f"Previous {WORD.lower()}{'s' if cur_cycle > 2 else ''}" if arch else "", re.sub(r"^.*?</summary>|</details>$", "", arch), ""),
@@ -1557,7 +1551,7 @@ for st in [v for x in ACTIVE if x["id"] not in _new for v in (pair_views(x) if x
         else:
             out += calm_page(st, eye, prog, steps, roadmap(bywk, latest, total, week, fx, over, bool(sharing), st.get("inside")), [
             ("p-fix", "Fix File", fix_card(fix, fixc, push_ses or latest) if fix_now else ""),
-            ("p-pay", "Payments", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else ""),
+            ("p-pay", "Payments", pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") and not through_preply(st) else ""),
             ("p-ses", "Schedule", site_block(st))], more, over)
         out += TAIL.replace("</body>", present_js(st) + "</body>")
         if st.get("look") == "preply":
@@ -1583,7 +1577,7 @@ for st in [v for x in ACTIVE if x["id"] not in _new for v in (pair_views(x) if x
     out += ('<header class="band"><div class="band-in"><img src="../../logo-vertical-transparent.png" alt="Real English Errors">'
             f'<div><p class="eyebrow">Your personal page</p><h1 class="hi">Hi, {esc}</h1>'
             f'<p class="lede">{lede}</p>'
-            f'{btns}</div>{next_chip(st)}</div></header><main class="main">' + (pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") else "") + site_block(st))
+            f'{btns}</div>{next_chip(st)}</div></header><main class="main">' + (pay_bar(st["payment"], st.get("booked_dates")) if st.get("payment") and not through_preply(st) else "") + site_block(st))
     if weekly:
         cur_cycle = max([k[0] for k, _ in weekly] + [st_cycle])
         this = weekly[0]
